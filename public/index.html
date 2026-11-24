@@ -1522,6 +1522,24 @@
   /* A pinned header would take a fifth of a phone screen, so it scrolls away; the filter bar pins at the top instead.
      It is "relative", not "static": z-index does nothing on a static box, and the Tonight list opens from inside the header, so it has to sit above the search bar below it. */
   @media (max-width:760px){ header{position:relative;top:auto;} }
+  /* Pinned navigation. On a wide screen the whole bar (tabs, search, account) pins under the logo header. On a phone the header scrolls away and only
+     the tab row stays (the bar itself dissolves into the page there, so the tab row can pin on its own and the search row scrolls away).
+     --nav-h is the height that stays pinned; it is measured in pinOffset(). */
+  .nav-bar{position:sticky;top:var(--hdr-h,0px);z-index:90;background:var(--bg);}
+  .bd-bar{top:calc(var(--hdr-h,0px) + var(--nav-h,0px));}
+  .result-sidebar{top:calc(var(--hdr-h,0px) + var(--nav-h,0px) + 16px);}
+  .input-card,.matchup-input-row{scroll-margin-top:calc(var(--hdr-h,0px) + var(--nav-h,0px) + 12px);}
+  .nav-tools{display:contents;}
+  @media (max-width:760px){
+    .nav-bar{display:contents;}
+    .nav-tabs{position:sticky;top:0;z-index:90;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--border);}
+    .nav-tools{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);}
+  }
+  /* The form a search pick just filled in: a plain outline for a moment (no animation, so reduced motion changes nothing). */
+  .form-flash{outline:2px solid var(--viz);outline-offset:3px;border-radius:12px;}
+  /* Strips that scroll sideways fade out on the side that has more (the script sets --fl and --fr to 1 or 0). */
+  .fade-x{--fl:0;--fr:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 calc(var(--fl) * 28px),#000 calc(100% - var(--fr) * 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 calc(var(--fl) * 28px),#000 calc(100% - var(--fr) * 28px),transparent 100%);}
+  .day-nav{color:var(--text);border-color:var(--border2);}
   .td-bar{display:inline-block;width:64px;height:7px;background:var(--surface3);border-radius:4px;vertical-align:middle;margin-right:8px;overflow:hidden;}
   .td-bar i{display:block;height:100%;background:var(--viz);border-radius:4px;}
   .td-bf{padding:10px 12px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
@@ -1628,12 +1646,13 @@
   </div>
 </header>
 
-<nav class="nav-bar" aria-label="Sections">
-  <div class="nav-tabs">
+<div class="nav-bar">
+  <nav class="nav-tabs" aria-label="Sections">
     <button type="button" class="nav-tab" data-section="board" aria-current="page" onclick="goSection('board')"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg><span>Board</span></button>
     <button type="button" class="nav-tab" data-section="analyze" onclick="goSection('analyze')"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.6"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg><span>Analyze</span></button>
     <button type="button" class="nav-tab" data-section="track" onclick="goSection('track')"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5l1.6 1.6L8 3.8M3.5 11l1.6 1.6L8 9.8M11 5.5h6M11 11.5h6M3.5 16.5h13"/></svg><span>Track</span><span class="nav-count" id="betslip-count" style="display:none;">0</span></button>
-  </div>
+  </nav>
+  <div class="nav-tools">
   <div class="gs" id="gs">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <input type="search" id="gs-q" placeholder="Search players, teams, pages" autocomplete="off" aria-label="Search players, teams and pages" role="combobox" aria-expanded="false" aria-controls="gs-res">
@@ -1641,7 +1660,8 @@
     <div class="gs-res" id="gs-res" role="listbox" hidden></div>
   </div>
   <div class="acct-slot" id="acct-slot"></div>
-</nav>
+  </div>
+</div>
 <div class="fresh-banner" id="fresh-banner" role="status" hidden></div>
 
 <main id="main" tabindex="-1">
@@ -4009,6 +4029,20 @@ function initMatchupDayPicker() {
   renderDayStrip();   // the day's games are fetched when the Games tab is first opened (see switchTab), not at startup
 }
 
+// Marks a sideways-scrolling strip so its edges fade where there is more to scroll to.
+function fadeEdges(el) {
+  if (!el || el._fadeOn) return;
+  el._fadeOn = true; el.classList.add('fade-x');
+  const upd = () => {
+    el.style.setProperty('--fl', el.scrollLeft > 2 ? '1' : '0');
+    el.style.setProperty('--fr', el.scrollLeft + el.clientWidth < el.scrollWidth - 2 ? '1' : '0');
+  };
+  el.addEventListener('scroll', upd, { passive: true });
+  window.addEventListener('resize', upd);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(upd).observe(el);
+  if (typeof MutationObserver === 'function') new MutationObserver(upd).observe(el, { childList: true });
+  upd();
+}
 function renderDayStrip() {
   const strip = document.getElementById('day-strip');
   if (!strip) return;
@@ -4023,6 +4057,9 @@ function renderDayStrip() {
     const isSel = ds === toDateStr(matchupSelectedDate);
     return `<div class="day-chip ${isSel ? 'active' : ''}" aria-pressed="${isSel ? 'true' : 'false'}" onclick="selectMatchupDay('${ds}')">${fmtDayLabel(d)}</div>`;
   }).join('');
+  fadeEdges(strip); fadeEdges(document.getElementById('schedule-strip'));
+  const on = strip.querySelector('.day-chip.active');   // keep the chosen day in view when the strip is wider than the screen
+  if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
 }
 
 function shiftMatchupWeek(dir) {
@@ -4125,9 +4162,9 @@ function populateMatchupTeamSelects() {
   const league = document.getElementById('matchup-league').value;
   const list = league === 'wnba' ? WNBA_TEAMS : NBA_TEAMS;
   const opts = list.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-  document.getElementById('matchup-team1').innerHTML = opts;
-  document.getElementById('matchup-team2').innerHTML = opts;
-  if (list.length > 1) document.getElementById('matchup-team2').selectedIndex = 1;
+  // Both start empty ("Team" / "Opponent") instead of two arbitrary teams; Scan Matchup asks for two when either is empty.
+  document.getElementById('matchup-team1').innerHTML = '<option value="">Team</option>' + opts;
+  document.getElementById('matchup-team2').innerHTML = '<option value="">Opponent</option>' + opts;
 }
 
 function prefillMatchup(t1, t2, league) {
@@ -4881,8 +4918,14 @@ paintNav('today');   // the page that is showing when the site opens
 (function pinOffset() {
   const h = document.querySelector('header'); if (!h) return;
   const set = () => document.documentElement.style.setProperty('--hdr-h', getComputedStyle(h).position === 'sticky' ? h.offsetHeight + 'px' : '0px');
-  set(); window.addEventListener('resize', set);
-  if (typeof ResizeObserver === 'function') new ResizeObserver(set).observe(h);
+  const nav = document.querySelector('.nav-bar'), tabs = nav && nav.querySelector('.nav-tabs');
+  const setNav = () => {
+    if (!nav || !tabs) return;
+    const phone = matchMedia('(max-width:760px)').matches, root = document.documentElement.style;
+    root.setProperty('--nav-h', (phone ? tabs.offsetHeight : nav.offsetHeight) + 'px');
+  };
+  set(); setNav(); window.addEventListener('resize', () => { set(); setNav(); });
+  if (typeof ResizeObserver === 'function') { new ResizeObserver(() => { set(); setNav(); }).observe(h); if (nav) new ResizeObserver(setNav).observe(nav); }
 })();
 // Adds a history entry for a page the visitor navigated to (not for one the address already names, and not while answering Back/Forward).
 function pushPageUrl(name) {
@@ -5552,6 +5595,15 @@ function gsSearch() {
   box.innerHTML = h || '<div class="gs-none">Nothing matches. Try a last name or a team.</div>';
   box.hidden = false; document.getElementById('gs-q').setAttribute('aria-expanded', 'true');
 }
+// Brings a form into view below the pinned bars and outlines it for a moment, so a search pick visibly lands somewhere.
+function showForm(el, focusEl) {
+  if (!el) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  el.classList.remove('form-flash'); void el.offsetWidth; el.classList.add('form-flash');
+  setTimeout(() => el.classList.remove('form-flash'), 2200);
+  if (focusEl) focusEl.focus({ preventScroll: true });
+}
 function gsPick(i) {
   if (!i) return;
   document.getElementById('gs-res').hidden = true; document.getElementById('gs-q').value = '';
@@ -5559,13 +5611,15 @@ function gsPick(i) {
   if (i.t === 'Players') {
     switchTab(i.league === 'wnba' ? 'wnba' : 'analyzer');
     const el = elFor(i.league, 'player-name');
-    el.value = i.n; el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.value = i.n; el.dispatchEvent(new Event('input', { bubbles: true }));   // the input event also starts the opponent lookup
+    closeSuggestions(i.league === 'wnba' ? 'wnba' : 'nba');                    // but the name is already chosen, so the suggestion list is closed
     syncAnalyzeUrl(i.league === 'wnba' ? 'wnba' : 'nba');
-    return elFor(i.league, 'prop-line')?.focus();
+    return showForm(el.closest('.input-card'), elFor(i.league, 'prop-line'));
   }
   switchTab('matchups');
   document.getElementById('matchup-league').value = i.league; populateMatchupTeamSelects();
-  document.getElementById('matchup-team1').value = i.n; document.getElementById('matchup-team2').focus();
+  document.getElementById('matchup-team1').value = i.n;
+  showForm(document.querySelector('#panel-matchups .matchup-input-row'), document.getElementById('matchup-team2'));
 }
 (function bindGlobalSearch() {
   const q = document.getElementById('gs-q'), box = document.getElementById('gs-res');
