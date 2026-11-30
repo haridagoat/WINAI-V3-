@@ -1416,6 +1416,13 @@
   .td-gm-f{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:10px;color:var(--muted2);font-size:14px;}
   /* tap targets: at least 40px tall on the controls that were 16 to 30px */
   .td-seg button{min-height:40px}
+  /* On a phone the league and Model/Blend toggles each take a full-width row under the heading (equal-width buttons) instead of floating right on two ragged rows. */
+  @media (max-width:760px){
+    .td-title{align-items:stretch;}
+    .td-ctl{flex:1 1 100%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;}
+    .td-ctl .td-seg{display:flex;width:100%;}
+    .td-ctl .td-seg button{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;}
+  }
   .td-link{min-height:40px;display:inline-flex;align-items:center}
   .day-nav{min-width:40px;min-height:40px}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
@@ -3629,7 +3636,7 @@ function v2Injuries(ctx, league, oppLabel) {
   const photo = (p) => {
     if (!p.id) return `<div class="ph">${escapeHtml(initials(p.name))}</div>`;
     const url = `https://a.espncdn.com/i/headshots/${league === 'wnba' ? 'wnba' : 'nba'}/players/full/${encodeURIComponent(p.id)}.png`;
-    return `<img src="${url}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;ph&quot;>${escapeHtml(initials(p.name))}</div>'">`;
+    return `<img src="${url}" alt="${escapeHtml(p.name || 'Player')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;ph&quot;>${escapeHtml(initials(p.name))}</div>'">`;
   };
   const me = (ctx?.playerStats?.player?.name || '').toLowerCase();
   const card = (title, list, note) => {
@@ -4195,7 +4202,7 @@ function tmImplied(ml) {
 function tmTone(rank, of) { return rank <= 5 ? 'pos' : rank >= of - 4 ? 'neg' : 'mid'; }
 function tmLogo(league, name, cls) {
   const url = teamLogoUrl(league, name);
-  return url ? `<img class="tm-logo ${cls || ''}" src="${url}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="tm-logo ${cls || ''}"></span>`;
+  return url ? `<img class="tm-logo ${cls || ''}" src="${url}" alt="${escapeHtml(name || 'Team')} logo" onerror="this.style.visibility='hidden'">` : `<span class="tm-logo ${cls || ''}"></span>`;
 }
 function tmHeadshot(p) {
   const fb = escapeHtml(initials(p.name));
@@ -5237,9 +5244,9 @@ function tdGameCard(g) {
   else if (TD.data.fallback[g.league]) pickSec = '<div class="td-gp-empty">no live lines yet, model projections only</div>';
   else pickSec = '<div class="td-gp-empty">no pick for this game yet</div>';
   const aL = teamLogoUrl(g.league, g.away), hL = teamLogoUrl(g.league, g.home);
-  const logo = u => u ? `<img class="td-lg" src="${u}" alt="" onerror="this.style.display='none'">` : '';
+  const logo = (u, team) => u ? `<img class="td-lg" src="${u}" alt="${escapeHtml(team || 'Team')} logo" onerror="this.style.display='none'">` : '';
   return `<div class="td-card td-gm" data-gm="${escapeHtml(key)}">
-    <div class="td-gm-t"><div class="td-teams">${logo(aL)}<span>${escapeHtml(g.away.split(' ').pop())}</span><em>@</em>${logo(hL)}<span>${escapeHtml(g.home.split(' ').pop())}</span></div><span class="td-hint">${escapeHtml(g.gameTime || g.status || 'TBD')}</span></div>
+    <div class="td-gm-t"><div class="td-teams">${logo(aL, g.away)}<span>${escapeHtml(g.away.split(' ').pop())}</span><em>@</em>${logo(hL, g.home)}<span>${escapeHtml(g.home.split(' ').pop())}</span></div><span class="td-hint">${escapeHtml(g.gameTime || g.status || 'TBD')}</span></div>
     <div class="td-lines" data-lines="${escapeHtml(key)}"></div>
     ${pickSec}
     <div class="td-gm-f"><span>${TD.data.loadingBoard || TD.data.locked ? '' : `<b>${pk.length}</b> props priced`}</span><button type="button" class="td-link" data-matchup="${escapeHtml(g.away)}|${escapeHtml(g.home)}|${g.league}">Matchup</button></div></div>`;
@@ -5572,7 +5579,7 @@ function gsSearch() {
   let last = '', h = '';
   _gsRes.forEach((i, k) => {
     if (i.t !== last) { h += `<div class="gs-g">${i.t}</div>`; last = i.t; }
-    const lead = i.t === 'Teams' ? (teamLogoUrl(i.league, i.n) ? `<img class="gs-lg" src="${teamLogoUrl(i.league, i.n)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="gs-lg"></span>') : i.t === 'Players' ? `<span class="gs-av">${escapeHtml(initials(i.n))}</span>` : '<span class="gs-lg"></span>';
+    const lead = i.t === 'Teams' ? (teamLogoUrl(i.league, i.n) ? `<img class="gs-lg" src="${teamLogoUrl(i.league, i.n)}" alt="${escapeHtml(i.n)} logo" onerror="this.style.visibility='hidden'">` : '<span class="gs-lg"></span>') : i.t === 'Players' ? `<span class="gs-av">${escapeHtml(initials(i.n))}</span>` : '<span class="gs-lg"></span>';
     h += `<div class="gs-i" role="option" aria-selected="${k === _gsSel}" data-k="${k}">${lead}<span>${escapeHtml(i.n)}</span><small>${i.d}</small></div>`;
   });
   box.innerHTML = h || '<div class="gs-none">Nothing matches. Try a last name or a team.</div>';
@@ -5703,7 +5710,7 @@ function pickAvatar(league, id, name) {
   const ini = (name || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const url = id ? playerHeadshotUrl(league, id) : null;
   return url
-    ? `<img class="pk-av" src="${url}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;pk-av ph&quot;>${escapeHtml(ini)}</div>'">`
+    ? `<img class="pk-av" src="${url}" alt="${escapeHtml(name || 'Player')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;pk-av ph&quot;>${escapeHtml(ini)}</div>'">`
     : `<div class="pk-av ph">${escapeHtml(ini)}</div>`;
 }
 function pkTeamCode(league, team) {
