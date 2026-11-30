@@ -345,6 +345,7 @@
   .gl2-tip{position:absolute;pointer-events:none;background:#1d1d22;border:1px solid var(--border2);border-radius:9px;padding:9px 11px;min-width:150px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,0.45);opacity:0;transition:opacity .12s;}
   .gl2-tip.show{opacity:1;}
   .gl2-th{font-size:11px;color:var(--gold);margin-bottom:6px;white-space:nowrap;letter-spacing:0.3px;}
+  .gl2-ts{font-size:11px;color:var(--muted);margin:-2px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums;} .gl2-ts b{color:var(--text);font-weight:600;margin-left:3px;}
   .gl2-tg{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11px;color:var(--muted);white-space:nowrap;}
   .gl2-tg b{color:var(--text);font-weight:600;margin-left:3px;}
   .gl2-tf{margin-top:7px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;font-weight:600;}
@@ -747,6 +748,14 @@
   .v2-ic.ok{background:var(--pos-bg);color:var(--pos);border:1px solid var(--pos-line);}
   .v2-ic.bad{background:var(--neg-bg);color:var(--neg);border:1px solid var(--neg-line);}
   .v2-none{color:var(--muted);font-size:12.5px;margin:0;}
+  /* How much of the plain evidence points the same way as the pick (public/signals.js). Colour is never the only cue: the label and counts say it too. */
+  .v2-agree{margin:12px 0 0;padding:8px 0 0 10px;border-left:3px solid var(--border2);}
+  .v2-agree b{display:block;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;}
+  .v2-agree .n{color:var(--muted);font-size:12px;margin-top:2px;}
+  .v2-agree .why{color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px;}
+  .v2-agree.agree{border-left-color:var(--pos);} .v2-agree.agree b{color:var(--pos);}
+  .v2-agree.mixed{border-left-color:#e8b04a;} .v2-agree.mixed b{color:#e8b04a;}
+  .v2-agree.conflict{border-left-color:var(--neg);} .v2-agree.conflict b{color:var(--neg);}
 
   /* written analysis */
   .v2-wa h4{font-family:var(--display);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:16px;margin:0 0 10px;color:var(--text);}
@@ -1879,6 +1888,7 @@
 
 <footer><p class="rg-foot">WIN AI is analytics, not betting advice. Must be 21+. If gambling is a problem, call <a href="tel:18004262537">1-800-GAMBLER</a>.</p></footer>
 
+<script src="/signals.js"></script>
 <script>
 // Owner preview of the free plan: ?plan=free turns it on for this browser and ?plan=pro turns it off. While it is on, every request carries a header that makes the
 // server answer as it would for a free account (and the page shows a banner). It only ever takes things away from the browser that sends it.
@@ -2885,9 +2895,20 @@ const GL_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','
 // Server game logs are newest-first; the chart reads oldest -> newest.
 function glChron(arr) {
   const a = (arr || []).slice();
-  const dated = a.length && a.every(g => /^\d{4}-\d{2}-\d{2}/.test(g.date || ''));
-  return dated ? a.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)) : a.reverse();
+  const dated = a.length && a.every(g => glISO(g));
+  return dated ? a.sort((x, y) => (glISO(x) < glISO(y) ? -1 : glISO(x) > glISO(y) ? 1 : 0)) : a.reverse();
 }
+// A game's date. Rows carry "2026-11-22" (WNBA, nba.com) or "Nov 22, 2026" (the ESPN game log, which is what the live site uses): both are read here,
+// so the axis and the tooltip show the date whichever source the game came from.
+function glDateParts(g) {
+  const raw = String((g && g.date) || '');
+  let m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return { y: +m[1], m: +m[2], d: +m[3] };
+  m = raw.match(/^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/);
+  if (m) { const mi = GL_MONTHS.findIndex(x => x.toLowerCase() === m[1].toLowerCase()); if (mi >= 0) return { y: +m[3], m: mi + 1, d: +m[2] }; }
+  return null;
+}
+function glISO(g) { const p = glDateParts(g); return p ? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : ''; }
 // NBA rows carry nba_api's "PHX vs. PHI" / "PHX @ PHI"; WNBA rows carry a
 // full team name plus a home flag. Normalize both to {abbr, home}.
 function glGameMeta(g) {
@@ -2900,8 +2921,17 @@ function glGameMeta(g) {
   return { abbr, home };
 }
 const GL_WNBA_ABBR = { Dream:'ATL', Sky:'CHI', Sun:'CON', Wings:'DAL', Valkyries:'GS', Fever:'IND', Aces:'LV', Sparks:'LA', Lynx:'MIN', Liberty:'NY', Mercury:'PHX', Fire:'POR', Storm:'SEA', Tempo:'TOR', Mystics:'WSH' };
-function glMD(g) { const m = String(g.date || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${+m[1]}/${+m[2]}` : '—'; }
-function glLongDate(g) { const m = String(g.date || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${GL_MONTHS[+m[1]-1]} ${+m[2]}` : '—'; }
+// withYear: a head-to-head chart can reach back across seasons, where "11/22" alone is ambiguous.
+function glMD(g, withYear) { const p = glDateParts(g); return p ? `${p.m}/${p.d}${withYear ? '/' + String(p.y).slice(-2) : ''}` : '—'; }
+function glLongDate(g, withYear) { const p = glDateParts(g); return p ? `${GL_MONTHS[p.m - 1]} ${p.d}${withYear ? ', ' + p.y : ''}` : '—'; }
+// "W 118–105" (the player's team first), or just "W" when only the result is known, or nothing.
+function glScore(g) {
+  const a = Number(g.teamScore), b = Number(g.oppScore), wl = /^[WL]$/i.test(String(g.wl || '')) ? String(g.wl).toUpperCase() : '';
+  if (g.teamScore != null && g.oppScore != null && isFinite(a) && isFinite(b)) return `${wl || (a > b ? 'W' : a < b ? 'L' : '')} ${a}–${b}`.trim();
+  return wl;
+}
+// True when the games in a set span more than about ten months.
+function glSpansSeasons(set) { const t = set.map(g => glISO(g)).filter(Boolean).sort(); return t.length > 1 && (Date.parse(t[t.length - 1]) - Date.parse(t[0])) / 864e5 > 300; }
 function glFmt(n) { return (Math.round(n * 10) / 10).toString(); }
 function glMedian(a) { const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
 function glHit(v, L, side) { return side === 'over' ? v > L : v < L; }
@@ -3046,6 +3076,7 @@ function glChartSVG(league) {
   const top = Math.max(Math.max(...vals), L, showProj ? st.proj.v : 0) * 1.08, step = glNiceStep(top), yMax = Math.ceil(top / step) * step;
   const y = v => mt + ph - (v / yMax) * ph;
   const slot = pw / (vals.length + (showProj ? 1 : 0)), bw = Math.min(58, slot * 0.66);
+  const spans = glSpansSeasons(set);
   const showVals = slot >= 19, xEvery = slot < 22 ? 3 : slot < 34 ? 2 : 1, fs = slot < 26 ? 9 : 11;
   let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Game-by-game chart against a line of ${glFmt(L)}">`;
   for (let t = 0; t <= yMax + 1e-9; t += step) {
@@ -3061,7 +3092,7 @@ function glChartSVG(league) {
     out += `<rect data-i="${i}" x="${cx - slot / 2}" y="${mt}" width="${slot}" height="${ph + mb}" fill="transparent"/>`;
     if (showVals) out += `<text class="gl2-val" x="${cx}" y="${yt - 6}" fill="${col}" style="font-size:${fs}px">${glFmt(v)}</text>`;
     if (i % xEvery === 0 || i === vals.length - 1 && xEvery === 1) {
-      out += `<text class="gl2-xd" x="${cx}" y="${H - mb + 16}" text-anchor="middle">${glMD(g)}</text>`;
+      out += `<text class="gl2-xd" x="${cx}" y="${H - mb + 16}" text-anchor="middle">${glMD(g, spans)}</text>`;
       out += `<text class="gl2-xo" x="${cx}" y="${H - mb + 29}" text-anchor="middle">${meta.home === null ? '' : (meta.home ? 'vs ' : '@ ')}${escapeHtml(meta.abbr)}</text>`;
     }
   });
@@ -3129,7 +3160,9 @@ function glHover(league, e) {
   const L = st.lines[st.stat], val = gameStatValue(g, st.stat), diff = val - L, meta = glGameMeta(g);
   const statLabel = (st.tabs.find(x => x[0] === st.stat) || [])[1] || '';
   const col = diff === 0 ? 'var(--gold)' : glHit(val, L, st.side) ? 'var(--green)' : 'var(--red)';
-  tip.innerHTML = `<div class="gl2-th">${glLongDate(g)} · ${meta.home === null ? '' : (meta.home ? 'vs ' : '@ ')}${escapeHtml(meta.abbr)}</div>`
+  const score = glScore(g);
+  tip.innerHTML = `<div class="gl2-th">${glLongDate(g, glSpansSeasons(st.sets[st.range]))} · ${meta.home === null ? '' : (meta.home ? 'vs ' : '@ ')}${escapeHtml(meta.abbr)}</div>`
+    + (score ? `<div class="gl2-ts">Final <b>${escapeHtml(score)}</b></div>` : '')
     + `<div class="gl2-tg"><span>PTS<b>${g.pts ?? '—'}</b></span><span>REB<b>${g.reb ?? '—'}</b></span><span>AST<b>${g.ast ?? '—'}</b></span><span>3PM<b>${g.fg3m ?? '—'}</b></span><span>MIN<b>${g.min ?? '—'}</b></span><span>${statLabel}<b>${glFmt(val)}</b></span></div>`
     + `<div class="gl2-tf" style="color:${col}">${diff > 0 ? '+' : ''}${glFmt(diff)} vs line ${glFmt(L)}${diff === 0 ? ' · push' : glHit(val, L, st.side) ? ' · hit' : ' · miss'}</div>`;
   const br = tip.parentElement.getBoundingClientRect();
@@ -3172,98 +3205,28 @@ function v2PropAvg(obj, propType) {
 }
 function v2Pct(x) { const n = parseFloat(x); if (!isFinite(n)) return null; return n <= 1 ? n * 100 : n; }
 
+// The signals themselves (and their weights) live in public/signals.js, shared with the server. This builds that module's input from the analysis
+// context, then adds the neutral context lines that are only for reading.
 function v2Facts(ctx, propType, line, edge, projection, league, oppName) {
   const stats = ctx?.playerStats || {}, mp = ctx?.mathProjection || {}, gc = ctx?.gameContext || {}, ranks = ctx?.oppRanks || {};
-  const L = parseFloat(line), proj = parseFloat(projection);
-  const side = edge >= 0 ? 'over' : 'under', oppSide = side === 'over' ? 'under' : 'over';
   const T = ctx?.totalTeamsInLeague || (league === 'wnba' ? 15 : 30);
   const opp = (oppName || '').split(' ').pop() || 'The opponent';
   const gv = (g) => gameStatValue(g, propType);
-  const vals10 = (stats.last10Games || []).map(gv).filter(v => isFinite(v));
-  const vals5 = (stats.last5Games || []).map(gv).filter(v => isFinite(v));
-  const avg10 = v2Mean(vals10), avg5 = vals5.length >= 3 ? v2Mean(vals5) : null;
-  const facts = [];
-  const add = (favors, id, title, text, w) => facts.push({ favors, id, title, text, w: Math.max(0, Math.min(1, w)) });
-
-  // Hit rate against the line
-  if (vals10.length >= 5 && L > 0) {
-    const n = vals10.length, o = vals10.filter(v => v > L).length, u = vals10.filter(v => v < L).length;
-    const tail = ` Average ${v2F(avg10)}${avg5 != null ? `, last 5 ${v2F(avg5)}` : ''}.`;
-    if (o / n >= 0.6) add('over', 'hit', `Clears the line ${o} of ${n}`, `More than ${v2F(L)} in ${o} of the last ${n} games.${tail}`, (o / n - 0.5) * 2);
-    else if (u / n >= 0.6) add('under', 'hit', `Stays under ${u} of ${n}`, `Under ${v2F(L)} in ${u} of the last ${n} games.${tail}`, (u / n - 0.5) * 2);
-  }
-  // Season average against the line
-  const season = v2PropAvg(stats.seasonAvg, propType);
-  if (season != null && L > 0) {
-    const rel = (season - L) / L;
-    if (Math.abs(rel) >= 0.04) add(rel > 0 ? 'over' : 'under', 'season', rel > 0 ? 'Line below season average' : 'Line above season average',
-      `Season average ${v2F(season)} is ${v2F(Math.abs(season - L))} ${rel > 0 ? 'above' : 'below'} the line.`, Math.abs(rel) * 6);
-  }
-  // Opponent defense (stat-appropriate rank; 1 = toughest)
-  const defKey = V2_SCORING.includes(propType) ? 'defRating' : propType === 'rebounds' ? 'oppReb' : propType === 'assists' ? 'oppAst' : null;
-  const dr = defKey ? ranks[defKey] : null, defLabel = defKey === 'defRating' ? 'defensive rating' : defKey === 'oppReb' ? 'rebounds allowed' : 'assists allowed';
-  if (dr) {
-    const rt = defKey === 'defRating' && ctx?.oppAdvanced?.DEF_RATING != null ? ` (${ctx.oppAdvanced.DEF_RATING})` : '';
-    if (dr <= 5) add('under', 'def', 'Tough defense', `${opp} rank ${v2Ord(dr)} of ${T} in ${defLabel}${rt}.`, (6 - dr) / 5 * 0.9);
-    else if (dr > T - 5) add('over', 'def', 'Soft defense', `${opp} rank ${v2Ord(dr)} of ${T} in ${defLabel}${rt}.`, (dr - (T - 5)) / 5 * 0.9);
-  }
-  // Pace (1 = fastest)
-  if (ranks.pace && !['steals', 'blocks'].includes(propType)) {
-    const pc = ctx?.oppAdvanced?.PACE != null ? ` (${(+ctx.oppAdvanced.PACE).toFixed(1)})` : '';
-    if (ranks.pace <= 3) add('over', 'pace', 'Fast pace', `${opp} rank ${v2Ord(ranks.pace)} of ${T} in pace${pc}, which adds possessions.`, 0.5);
-    else if (ranks.pace >= T - 2) add('under', 'pace', 'Slow pace', `${opp} rank ${v2Ord(ranks.pace)} of ${T} in pace${pc}. Fewer possessions trims volume.`, 0.5);
-  }
-  // Head to head
   const h2h = ctx?.h2hStats, h2hAvg = v2PropAvg(h2h, propType);
-  if (h2h && h2h.gamesVsOpp >= 3 && h2hAvg != null && L > 0) {
-    const rel = (h2hAvg - L) / L;
-    if (Math.abs(rel) >= 0.05) add(rel > 0 ? 'over' : 'under', 'h2h', rel > 0 ? 'Strong against this team' : 'Down against this team',
-      `${v2F(h2hAvg)} per game in ${h2h.gamesVsOpp} meetings${h2h.h2hTrend ? `, trend ${String(h2h.h2hTrend).toLowerCase()}` : ''}.`, Math.min(1, Math.abs(rel) * 5) * 0.8);
-  }
-  // Minutes outlook
-  if (isFinite(mp.projectedMinutes) && isFinite(mp.baselineMinutes)) {
-    const d = mp.projectedMinutes - mp.baselineMinutes;
-    if (Math.abs(d) >= 1.5) add(d > 0 ? 'over' : 'under', 'min', d > 0 ? 'Minutes trending up' : 'Minutes trending down',
-      `Projected ${v2F(mp.projectedMinutes)} minutes against a ${v2F(mp.baselineMinutes)}-minute baseline.`, Math.min(1, Math.abs(d) / 4));
-  }
-  // Usage shift from teammate absences (already limited to absences the baseline has not absorbed)
-  const ud = (mp.drivers || []).find(d => /usage/i.test(d.label || ''));
-  if (ud && Math.abs(ud.value) >= 0.5) add(ud.value > 0 ? 'over' : 'under', 'usage', ud.value > 0 ? 'Usage boost' : 'Usage drop',
-    `Teammate changes move the projection ${ud.value > 0 ? '+' : ''}${ud.value}.`, Math.min(1, Math.abs(ud.value) / 3) * 0.7);
-  // Game script
   const spread = isFinite(parseFloat(gc.spread)) ? parseFloat(gc.spread) : (isFinite(parseFloat(mp.spread)) ? parseFloat(mp.spread) : null);
   const total = gc.total ?? mp.gameTotal ?? null;
-  if (spread != null) {
-    if (Math.abs(spread) <= 4) add('over', 'script', 'Close game expected', `Spread of ${Math.abs(spread)} keeps starters on the floor${total ? `. Total ${total}` : ''}.`, 0.4);
-    else if (Math.abs(spread) >= 10) add('under', 'script', 'Blowout risk', `Spread of ${Math.abs(spread)} raises the chance starters sit late${total ? `. Total ${total}` : ''}.`, Math.min(1, (Math.abs(spread) - 8) / 8));
-  }
-  if (gc.isBackToBack || mp.isBackToBack) add('under', 'b2b', 'Back-to-back', 'Second night in a row, which usually trims minutes and efficiency.', 0.6);
-  if (stats.form === 'HOT') add('over', 'form', 'Hot streak', 'Recent scoring is running above the 10-game average.', 0.3);
-  else if (stats.form === 'COLD') add('under', 'form', 'Cold streak', 'Recent scoring is running below the 10-game average.', 0.3);
-  const pl = ctx?.propLines;
-  if (side === 'over' && pl && pl.softestLine != null && pl.consensusLine != null && pl.bookCount >= 3 && pl.consensusLine - pl.softestLine >= 0.5)
-    add('over', 'soft', 'Soft line', `Best price is ${v2F(pl.softestLine)} at ${pl.softestBook}; the ${pl.bookCount}-book consensus is ${v2F(pl.consensusLine)}.`, 0.4);
-
-  // Reliability risks (not tied to a side)
-  if (vals10.length >= 5 && avg10 > 0) {
-    const sd = v2Sd(vals10), cv = sd / avg10;
-    if (cv >= 0.28) add('risk', 'swing', 'Wide swings', `Ranged ${v2F(Math.min(...vals10))} to ${v2F(Math.max(...vals10))} over ${vals10.length} games (std dev ${v2F(sd)}). One quiet night flips the result.`, Math.min(1, cv / 0.5));
-  }
-  if (pl && pl.consensusLine != null && pl.bookCount >= 2 && isFinite(proj)) {
-    const gap = proj - pl.consensusLine;
-    if (Math.abs(gap) >= Math.max(2, 0.1 * pl.consensusLine)) add('risk', 'market', 'Far from the market', `The model says ${v2F(proj)}; the ${pl.bookCount}-book consensus is ${v2F(pl.consensusLine)}. Books may know about news the model does not.`, Math.min(1, Math.abs(gap) / (0.3 * pl.consensusLine)));
-  }
-  if (avg10 > 0 && isFinite(proj) && Math.abs(proj - avg10) / avg10 >= 0.12)
-    add('risk', 'history', 'Projection away from recent form', `The model says ${v2F(proj)}, against ${v2F(avg10)} over the last ${vals10.length} games${h2hAvg != null && h2h?.gamesVsOpp >= 3 ? ` and ${v2F(h2hAvg)} against ${opp}` : ''}.`, Math.min(1, Math.abs(proj - avg10) / avg10 * 4));
-  const cb = mp.confidenceBreakdown || {};
-  if (cb.minutes != null && cb.minutes < 0.35) add('risk', 'minstab', 'Unstable minutes', 'Playing time has varied a lot recently, so the volume is harder to pin down.', 0.6);
-  if (cb.depth != null && cb.depth < 0.5) add('risk', 'sample', 'Small sample', 'Few games back the baseline, so it can move quickly.', 0.6);
-  if (cb.coverage != null && cb.coverage < 0.55) add('risk', 'coverage', 'Missing data feeds', 'Some data sources were unavailable, so parts of the model fell back to defaults.', 0.5);
-  const ev = ctx?.liveMarket?.realEdge?.expectedValue;
-  if (ev != null && ev * 100 >= EV_TRUST_LIMIT) add('risk', 'bigedge', 'Edge looks too large', 'A gap this big is more often the model being overconfident than a real mispricing.', 0.8);
-
-  const key = facts.filter(f => f.favors === side && f.w >= 0.12).sort((a, b) => b.w - a.w).slice(0, 4);
-  const risk = facts.filter(f => (f.favors === oppSide || f.favors === 'risk') && f.w >= 0.12).sort((a, b) => b.w - a.w).slice(0, 5);
+  const usage = (mp.drivers || []).find(d => /usage/i.test(d.label || ''));
+  const sig = WinSignals.collectSignals({
+    propType, line, projection, edge, league, opp, totalTeams: T,
+    vals10: (stats.last10Games || []).map(gv), vals5: (stats.last5Games || []).map(gv),
+    season: v2PropAvg(stats.seasonAvg, propType),
+    h2h: h2h ? { avg: h2hAvg, games: h2h.gamesVsOpp, trend: h2h.h2hTrend } : null,
+    ranks, defRatingValue: ctx?.oppAdvanced?.DEF_RATING, paceValue: ctx?.oppAdvanced?.PACE,
+    projectedMinutes: mp.projectedMinutes, baselineMinutes: mp.baselineMinutes, usage: usage ? usage.value : null,
+    spread, total, isB2B: !!(gc.isBackToBack || mp.isBackToBack), form: stats.form,
+    propLines: ctx?.propLines, ev: ctx?.liveMarket?.realEdge?.expectedValue, cb: mp.confidenceBreakdown,
+  });
+  const { side, key, risk } = sig;
 
   // Neutral context lines for the written analysis
   const usg = v2Pct(ctx?.playerAdvancedStats?.USG_PCT), tsp = v2Pct(ctx?.playerAdvancedStats?.TS_PCT);
@@ -3282,7 +3245,7 @@ function v2Facts(ctx, propType, line, edge, projection, league, oppName) {
     context.push({ title: 'Teammates out', text: `${out.length ? 'Without ' + out.join(', ') : ''}${out.length && dtd.length ? '; ' : ''}${dtd.length ? dtd.join(', ') + ' day-to-day' : ''}.` }); }
   if ((mp.drivers || []).length) context.push({ title: 'Model drivers', text: 'In ' + (V2_PROP[propType] || 'points').toLowerCase() + ': ' + mp.drivers.map(d => `${String(d.label).replace(' (teammate/role)', '').replace('projected minutes vs baseline', 'minutes')} ${d.value > 0 ? '+' : ''}${d.value}`).join(', ') + '.' });
 
-  return { side, key, risk, context };
+  return { side, key, risk, context, agreement: sig.agreement, facts: sig.facts };
 }
 
 function v2Header(ctx, player, opp, propType, line, projection, edge, league, playerId) {
@@ -3601,6 +3564,25 @@ function v2JumpToWhy(btn) {
   side.setAttribute('tabindex', '-1'); side.focus({ preventScroll: true });          // keyboard and screen reader users land on it too
 }
 
+// "Signals agree / Mixed / Conflict": how much of the plain evidence (hit rate, season average, defense, minutes ...) points the same way as the model's pick.
+// The model decides the side; this only says whether the simple numbers back it. When they do not, say what the model is leaning on instead.
+function v2Agreement(facts, ctx, propType, line, projection) {
+  const a = facts && facts.agreement; if (!a) return '';
+  const word = { agree: 'Signals agree', mixed: 'Mixed signals', conflict: 'Signals conflict', few: 'Few signals' }[a.label];
+  const note = { agree: 'The plain evidence points the same way as the model.', mixed: 'Part of the plain evidence points the other way.', conflict: 'More of the plain evidence points the other way than this way.', few: 'Not enough simple signals to say either way.' }[a.label];
+  if (!word) return '';
+  let why = '';
+  if (a.label === 'mixed' || a.label === 'conflict') {
+    const st = ctx?.playerStats || {}, mp = ctx?.mathProjection || {};
+    const v10 = (st.last10Games || []).map(g => gameStatValue(g, propType)).filter(isFinite), l10 = v10.length >= 3 ? v2Mean(v10) : null;
+    const ssn = v2PropAvg(st.seasonAvg, propType);
+    const nums = [`Model ${v2F(parseFloat(projection))}`, l10 != null ? `last 10 ${v2F(l10)}` : '', ssn != null ? `season ${v2F(ssn)}` : '', `line ${escapeHtml(String(line))}`].filter(Boolean).join(', ');
+    const drv = (mp.drivers || []).filter(d => isFinite(d.value) && Math.abs(d.value) >= 0.3).sort((x, y) => Math.abs(y.value) - Math.abs(x.value)).slice(0, 2)
+      .map(d => `${escapeHtml(String(d.label))} ${d.value > 0 ? '+' : '−'}${Math.abs(d.value)}`).join(', ');
+    why = `<div class="why">${nums}.${drv ? ` Biggest model adjustments: ${drv}.` : ''}</div>`;
+  }
+  return `<div class="v2-agree ${a.label}"><b>${word}</b><div class="n">${a.forN} for · ${a.againstN} against. ${note}</div>${why}</div>`;
+}
 function v2Sidebar(ctx, facts, edge, projection, line, propType, verdict, vc, confidence) {
   const cb = ctx?.mathProjection?.confidenceBreakdown;
   const parts = cb ? [['Consistency', cb.consistency], ['Minutes', cb.minutes], ['Sample depth', cb.depth], ['Data coverage', cb.coverage], ['Situation', cb.situation]] : [];
@@ -3625,9 +3607,10 @@ function v2Sidebar(ctx, facts, edge, projection, line, propType, verdict, vc, co
       <h3 class="v2-label ${sideCls === 'over' ? 'g' : sideCls === 'under' ? 'r' : ''}">Recommendation</h3>
       <div class="v ${sideCls}">${word}${vc === 'pass' ? '' : ' ' + escapeHtml(String(line))}</div>
       <p>${escapeHtml(sentence)}</p>
+      ${v2Agreement(facts, ctx, propType, line, projection)}
     </section>
-    <section class="v2-card"><h3 class="v2-label g">Key factors</h3>${v2FactorList(facts.key, true, 'No strong signals support this side right now.')}</section>
-    <section class="v2-card v2-risk"><h3 class="v2-label r">Risk factors</h3>${v2FactorList(facts.risk, false, 'No major risks flagged by the numbers.')}</section>`;
+    <section class="v2-card"><h3 class="v2-label g">For this pick</h3>${v2FactorList(facts.key, true, 'No strong signals support this side right now.')}</section>
+    <section class="v2-card v2-risk"><h3 class="v2-label r">Against this pick</h3>${v2FactorList(facts.risk, false, 'No major risks flagged by the numbers.')}</section>`;
 }
 
 function v2WrittenAnalysis(facts, verdictWord, line) {

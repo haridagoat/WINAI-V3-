@@ -27,6 +27,7 @@ const mainLineOf = market.mainLine;   // not `market.mainLine` at the call sites
 const evaluateLib = require('./lib/evaluate');
 const { buildGradingReport, top3Result } = require('./lib/report');
 const picksLib = require('./lib/picks');
+const signalsLib = require('./public/signals.js');   // the same rules the analyzer page uses for its For / Against lists
 const modelParams = require('./lib/params');
 const dvpLib = require('./lib/dvp');
 const bestBets = require('./lib/bestbets');
@@ -1595,7 +1596,7 @@ async function fetchPlayerStats(playerName) {
         date:     g.date || 'N/A',
         opponent: g.matchup || 'N/A',
         pts: g.pts, reb: g.reb, ast: g.ast, stl: g.stl, blk: g.blk, tov: g.tov,
-        fg3m: g.fg3m, min: g.min, home: g.home,
+        fg3m: g.fg3m, min: g.min, home: g.home, wl: g.wl, teamScore: g.teamScore, oppScore: g.oppScore,
         fga: g.fga, fgm: g.fgm, fg3a: g.fg3a, fta: g.fta, ftm: g.ftm,
         fg_pct: g.fg_pct ? g.fg_pct + '%' : 'N/A',
       })),
@@ -1604,7 +1605,7 @@ async function fetchPlayerStats(playerName) {
         opponent: g.matchup || 'N/A',
         oppTeamId: null,
         pts: g.pts, reb: g.reb, ast: g.ast, stl: g.stl, blk: g.blk, tov: g.tov,
-        fg3m: g.fg3m, min: g.min, home: g.home,
+        fg3m: g.fg3m, min: g.min, home: g.home, wl: g.wl, teamScore: g.teamScore, oppScore: g.oppScore,
         fga: g.fga, fgm: g.fgm, fg3a: g.fg3a, fta: g.fta, ftm: g.ftm,
         fg_pct: g.fg_pct ? g.fg_pct + '%' : 'N/A',
         plus_minus: g.plus_minus,
@@ -1612,7 +1613,7 @@ async function fetchPlayerStats(playerName) {
       gameLog20: bridgeData.games.slice(0, 20).map(g => ({
         date: g.date || 'N/A', opponent: g.matchup || 'N/A',
         pts: g.pts, reb: g.reb, ast: g.ast, stl: g.stl, blk: g.blk, tov: g.tov,
-        fg3m: g.fg3m, min: g.min, home: g.home,
+        fg3m: g.fg3m, min: g.min, home: g.home, wl: g.wl, teamScore: g.teamScore, oppScore: g.oppScore,
       })),
       gamesAnalyzed: bridgeData.games.length,
       _bridgeEnhanced: true,
@@ -2898,12 +2899,43 @@ function buildRealEdge(o) {
 // Shared by the NBA and WNBA slate scans: turns one candidate and its raw projection into the result row everything downstream reads.
 // `scan` is a compact record of the numbers behind it, kept for every scanned prop (not just the ones that look good) so the model can be
 // judged fairly later.
-function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, rawProjection }) {
+// Team rankings take a pass over every team's stats; the slate scan needs them once per candidate, so they are worked out once per stats file.
+const nbaRankingsMemo = new WeakMap();
+function nbaOppRanksFor(nbaStats, opponent) {
+  if (!nbaStats) return null;
+  if (!nbaRankingsMemo.has(nbaStats)) nbaRankingsMemo.set(nbaStats, calcTeamRankings(nbaStats));
+  return getTeamRanks(opponent, nbaRankingsMemo.get(nbaStats));
+}
+// How much of the plain evidence (hit rate, season average, defense, minutes ...) points the same way as a pick: the agreement score recorded with every
+// logged pick, so that after a few hundred graded picks we can check whether agreement predicts wins (see lib/signalrecord.js). Never throws: a pick is logged without it.
+function signalAgreementFor({ league, cand, playerStats, rawProjection, gameContext, h2hStats, oppRanks, oppAdvanced, line, edge, ev, totalTeams }) {
+  try {
+    if (edge == null || !rawProjection) return null;
+    const st = playerStats || {}, gc = gameContext || {}, propType = cand.propType;
+    const usage = (rawProjection.drivers || []).find(d => /usage/i.test(d.label || ''));
+    const h2hAvg = h2hStats ? signalsLib.propAvg(h2hStats, propType) : null;
+    const out = signalsLib.collectSignals({
+      propType, line, projection: rawProjection.projection, edge, league, totalTeams,
+      vals10: (st.last10Games || []).map(g => signalsLib.statValue(g, propType)), vals5: (st.last5Games || []).map(g => signalsLib.statValue(g, propType)),
+      season: signalsLib.propAvg(st.seasonAvg, propType),
+      h2h: h2hStats ? { avg: h2hAvg, games: h2hStats.gamesVsOpp, trend: h2hStats.h2hTrend } : null,
+      ranks: oppRanks || {}, defRatingValue: oppAdvanced?.DEF_RATING, paceValue: oppAdvanced?.PACE,
+      projectedMinutes: rawProjection.projectedMinutes, baselineMinutes: rawProjection.baselineMinutes, usage: usage ? usage.value : null,
+      spread: isFinite(parseFloat(gc.spread)) ? gc.spread : rawProjection.spread, total: gc.total ?? rawProjection.gameTotal ?? null,
+      isB2B: !!(gc.isBackToBack || rawProjection.isBackToBack), form: st.form,
+      propLines: { softestLine: cand.line, softestBook: cand.book, consensusLine: cand.consensusLine, bookCount: cand.bookCount },
+      ev, cb: rawProjection.confidenceBreakdown,
+    });
+    return out.agreement;
+  } catch (_) { return null; }
+}
+function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, rawProjection, signalCtx }) {
   const projection = blendWithMarket(rawProjection, cand.consensusLine, cand.bookCount, cand.propType);
   const a = assessProp({ propType: cand.propType, rawProjection: rawProjection.projection, sd: rawProjection.stdDev, books: cand.books });
   const best = a && a.best, value = a && a.value;          // best = the call (the projection's side); value = the better-price side
   const line = best ? best.line : cand.line;
   const edge = calcEdgeScore(rawProjection.projection, line);
+  const signals = signalCtx ? signalAgreementFor({ league, cand, rawProjection, line, edge, ev: best ? buildRealEdge(best)?.expectedValue : null, ...signalCtx }) : null;
   const prob = best
     ? { overProbability: round3(best.side === 'over' ? best.prob : 1 - best.prob), underProbability: round3(best.side === 'under' ? best.prob : 1 - best.prob), pushProbability: best.push }
     : null;
@@ -2934,6 +2966,7 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
     projection: rawProjection.projection, modelProjection: rawProjection.projection, blendedProjection: projection.marketBlendProjection ?? rawProjection.projection, confidence: projection.confidence,
     edge, ...(prob || {}),
     realEdge: best ? buildRealEdge(best) : null,
+    signals,
     scan,
   };
 }
@@ -4178,7 +4211,8 @@ async function evaluateNBACandidate(cand) {
   // version of that same pick are always the same number as what the
   // analyzer would show for it, instead of two silently different
   // definitions of "the projection" living side by side in the app.
-  return buildCandidateResult({ league: 'nba', cand, playerName: playerStats.player.name, playerTeam, opponent, rawProjection });
+  return buildCandidateResult({ league: 'nba', cand, playerName: playerStats.player.name, playerTeam, opponent, rawProjection,
+    signalCtx: { playerStats, gameContext, h2hStats: null, oppRanks: nbaOppRanksFor(nbaStats, opponent), oppAdvanced, totalTeams: 30 } });
 }
 
 async function evaluateWNBACandidate(cand) {
@@ -4213,7 +4247,8 @@ async function evaluateWNBACandidate(cand) {
     nbaPlayerStats: wnbaStats?.playerAdvanced || [], league: 'wnba',
   }, cand.propType);
   if (!rawProjection) return null;
-  return buildCandidateResult({ league: 'wnba', cand, playerName: playerStats.player.name, playerTeam, opponent, rawProjection });
+  return buildCandidateResult({ league: 'wnba', cand, playerName: playerStats.player.name, playerTeam, opponent, rawProjection,
+    signalCtx: { playerStats, gameContext, h2hStats, oppRanks: getWNBARanksFromFields(oppAdvanced, findTeam(wnbaStats?.teamOppShooting), findTeam(wnbaStats?.teamFourFactors), findTeam(wnbaStats?.teamMisc)), oppAdvanced, totalTeams: Object.keys(WNBA_ABBR_TO_NAME).length || wnbaStats?.teamAdvanced?.length || 13 } });
 }
 
 // Shared by /api/top-plays and /api/team-picks — both are just different
@@ -4472,6 +4507,7 @@ function autoLogSlatePicks(league, results) {
       // the logged side, the price it was compared to, and the EV that implied.
       modelProb: r.realEdge?.modelProb ?? null, price: r.realEdge?.price ?? null, ev: r.realEdge?.expectedValue ?? null,
       marketProb: r.realEdge?.fairMarketProb ?? null, finalProb: r.realEdge?.finalProb ?? null,
+      signals: r.signals ?? null,   // how much of the plain evidence pointed the same way (public/signals.js); read back by lib/signalrecord.js once enough picks are graded
     });
     added++;
   }
@@ -6800,6 +6836,8 @@ app.get('/api/admin/health', requireAdmin, async (req, res) => {
   res.json({ generatedAt: new Date().toISOString(), ...h, creditUse: oddsCreditUse(), jobs: jobRuns, alertWebhookConfigured: alerts.configured, events: store.recentEvents(25) });
 });
 app.get('/api/admin/events', requireAdmin, (req, res) => res.json({ events: store.recentEvents(Math.min(200, parseInt(req.query.limit, 10) || 50)) }));
+// Win rate of the auto-logged picks by how much of the plain evidence agreed with them (lib/signalrecord.js). Read only.
+app.get('/api/admin/signal-agreement', requireAdmin, (req, res) => res.json(require('./lib/signalrecord').agreementRecord(systemPicks())));
 app.get('/api/admin/backtest', requireAdmin, (req, res) => {
   const latest = store.latestBacktest();
   res.json({
