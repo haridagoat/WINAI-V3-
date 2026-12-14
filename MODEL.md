@@ -207,5 +207,19 @@ The rest of a row (player, propType, line, book, direction, projection, edge, re
 3. **The replay leaves out live-only inputs** (injuries, opponent stats, totals/spreads, head-to-head in the slate scan). The live model may score differently from the replayed one. About 24% of replayed projections land more than 1 unit from what was stored.
 4. **Calibration and bias are in-sample.** They were fitted on 2026-11-23 on the same days.
 5. **PLAY counts four factor ids only.** Defense, pace, usage and game script show as factors but do not count until they can be backtested. To make that possible, start storing each scan's opponent ranks, injury list and total/spread with the row.
-6. **The over/under gap is unsolved.** The fix that passed (the call scale) is off pending the owner's decision.
+6. **The over/under gap is unsolved.** The fix that passed (the call scale, `nbaCall.scale` 0.88) is kept off by the owner's decision, so it ships at 1.
 7. **`minutes_volatile` is always high severity** when the signal fires, so volatile-minutes props are never PLAYs. That is intended, but untested against a softer rule.
+
+## Known limitations (backend, UI, narrative)
+
+1. **The narrative prompt has not been run against the live API.** It was tested only with a stand-in, so no Anthropic credits were spent.
+   - `output_config` with a JSON schema is sent first. A 400 that names the format falls back to plain JSON once.
+   - Check the first live answers and the fallback rate on `/api/admin/errors` (MANUAL_CHECKS.md 4c-1).
+2. **The made-up-number check is strict.** A correct sentence that writes a number another way (for example "seven of ten" as "70%") falls back to the template. The fallback rate shows how often that happens.
+3. **The narrative cache and the feed cache are in memory.** A restart or deploy empties them, and each pick then costs one call again.
+4. **Picks are matched to narratives by signature** (date, player, stat, line, side, projection). A Board row whose projection changes between scans gets a new signature and a new call.
+5. **The preseason gate depends on ESPN's scoreboard.** If that read fails, the old in-season window applies and the failure is logged.
+6. **The set-aside script has not been run on production.** The 227 ungradable picks still count as unsettled there until the owner runs `scripts/admin/set_aside_ungradable.js --apply`.
+7. **Only the NBA feed functions use the retrying client.** Shared helpers that WNBA also calls (for example `getEspnScoreboard`) keep their old behaviour, so WNBA is not changed.
+8. **The pick card needs live lines.** With no odds, there is no `pick` and no card; the analyzer shows its usual numbers. The layout was checked with sample picks drawn in the page. Steps against real lines are in MANUAL_CHECKS.md 4d-1.
+9. **The stretch UI items were not built:** PLAY sorting/filtering and the last-5/10 hit-rate chart.
