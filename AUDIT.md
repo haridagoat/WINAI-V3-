@@ -145,6 +145,12 @@ The row already carries `league`. There is no `factors[]` (but `drivers[]` is cl
 10. **Design brief versus code.** The brief says "dark navy palette, Bebas Neue / DM Sans / DM Mono". The code uses a near-black neutral palette (`--bg:#0a0a0b`) with Barlow / Barlow Condensed / Barlow Semi Condensed. I need your decision before the UI phase.
 11. **Monoliths.** `server.js` is 7,094 lines and `public/index.html` is 6,997, which makes parallel 4b/4d work need careful file coordination: both touch `server.js` unless the backend work lives in `lib/`.
 
-## 8. What Phase 2 needs from you
+**Found while running the Phase 2 backtest** (details in BACKTEST_BASELINE.md):
 
-Real historical lines exist only in the production database. To backtest on them offline I need **a copy of `winai.db`** from Railway (or a recent backup), placed outside the repo, for example `~/winai-backup/winai.db`. I would only read it. Without it, the honest options are a replay on game logs with **no lines** (grading projection error only, no hit rate or ROI against real prices), or spending Odds API historical-endpoint credits.
+12. **The Track tab logs negative-EV picks.** Auto-logged picks are the top 3 per game by EV with no floor (`lib/picks.js isPickable` only needs a finite EV). Only 4 of 2,120 scanned props cleared the app's own 3% pick bar. This ranks with item 1 in impact.
+13. **Preseason and opening-week picks were logged and never graded.** 227 NBA auto picks were set aside as "no matching game after 3 days", mostly from 2026-10-21 to 10-23 and on preseason dates (09-29, 10-05, 10-07).
+14. **Unders beat overs.** On every scanned prop, unders hit 56.7% (n = 845) against 49.1% for overs (n = 1,275), yet 79% of logged picks are overs.
+
+## 8. Data for Phase 2
+
+Real historical lines exist only in the app database. On your instruction to provide a copy, the baseline uses a backup already on this computer: `~/Downloads/WIN-AI-main/backups/winai-2026-11-24.db`. It was read from a temp copy only. A fresh production copy (about three more weeks of picks) should be run through the same command before final decisions.
