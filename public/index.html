@@ -567,7 +567,7 @@
   .pc-empty{color:var(--text-2);font-size:var(--fs-body);padding:var(--sp-6) var(--sp-4);text-align:center;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg)}
   .pc-error{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-4);border:1px solid var(--neg-line);background:var(--neg-soft);border-radius:var(--r-md);color:var(--text)}.pc-error span{color:var(--text-2);font-size:var(--fs-small)}
   .pc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}
-  .pk-play{background:var(--pos-bg);color:var(--green);border:1px solid var(--pos-line)}
+  .pk-play{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);font-family:var(--font-label);letter-spacing:.12em}
   .bd-why{min-width:44px;min-height:44px;background:none;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);font-size:12px;cursor:pointer}
   .bd-card{grid-column:1/-1;margin-top:8px;cursor:default}
   .bd-side{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
@@ -904,8 +904,9 @@
 
   /* pills: the same bordered pill for every over / under / pass label */
   .h-verdict,.pk-pill{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:2px 10px;border-radius:5px;border:1px solid var(--border2);color:var(--muted);background:transparent;}
-  .h-verdict.over,.h-verdict.lean-over,.pk-pill.over{color:var(--pos);background:var(--pos-bg);border-color:var(--pos-line);}
-  .h-verdict.under,.h-verdict.lean-under,.pk-pill.under{color:var(--neg);background:var(--neg-bg);border-color:var(--neg-line);}
+  .h-verdict.over,.h-verdict.lean-over,.pk-pill.over{color:var(--over);background:var(--over-soft);border-color:var(--over-line);}   /* direction: blue over, violet under */
+  .pk-pill.pk-play{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line);font-family:var(--font-label);letter-spacing:.12em}
+  .h-verdict.under,.h-verdict.lean-under,.pk-pill.under{color:var(--under);background:var(--under-soft);border-color:var(--under-line);}
   /* confidence bars are always the chart green */
 
   /* pick avatar (Top 3 cards and Today rows) */
@@ -914,7 +915,7 @@
 
   /* Top 3 cards */
   .top-plays-box{background:transparent;border:0;padding:0;margin-bottom:14px;}
-  .top-plays-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .top-plays-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);}
   @media(max-width:900px){.top-plays-grid{grid-template-columns:minmax(0,1fr);}}
   .pk-card{position:relative;display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0;}
   .pk-card.over{border-color:var(--pos-line);background:linear-gradient(180deg,var(--pos-wash),var(--surface) 80%);}
@@ -934,6 +935,49 @@
   .pk-edge{font-family:var(--display);font-weight:800;font-size:20px;}
   .pk-edge.pos{color:var(--pos);} .pk-edge.neg{color:var(--neg);}
   .pk-edge small{font-size:11px;letter-spacing:.1em;color:var(--muted);margin-left:5px;font-weight:700;}
+  /* ── Shared pick pieces and the Top 3 card (design/DESIGN.md §4.2–4.4) ── */
+  .dir-pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:var(--r-pill);border:1px solid var(--border-strong);font-family:var(--font-label);font-weight:700;font-size:var(--fs-small);letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
+  .dir-pill.over{color:var(--over);border-color:var(--over-line);background:var(--over-soft)}
+  .dir-pill.under{color:var(--under);border-color:var(--under-line);background:var(--under-soft)}
+  .edge-chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:var(--r-pill);border:1px solid transparent;font-weight:600;font-size:15px;white-space:nowrap}
+  .edge-chip.sm{height:24px;padding:0 8px;font-size:var(--fs-small)}
+  .edge-chip.strong-over{background:var(--over-soft);border-color:var(--over-line);color:var(--over);font-weight:700}
+  .edge-chip.lean-over{border-color:var(--over-line);color:var(--over)}
+  .edge-chip.neutral{background:var(--surface-2);color:var(--text-2)}
+  .edge-chip.lean-under{border-color:var(--under-line);color:var(--under)}
+  .edge-chip.strong-under{background:var(--under-soft);border-color:var(--under-line);color:var(--under);font-weight:700}
+  .cm{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+  .cm-bar{flex:1;min-width:48px;height:var(--meter-h);border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden;display:block}
+  .cm-bar i{display:block;height:100%;border-radius:var(--r-pill)}
+  .cm-low{background:var(--conf-low)}.cm-fair{background:var(--conf-fair)}.cm-good{background:var(--conf-good)}.cm-high{background:var(--conf-high)}
+  .cm b{font-weight:600;font-size:var(--fs-num-m);white-space:nowrap}
+  .cm-w{font-family:var(--font-label);font-size:var(--fs-label);font-weight:600;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-2);min-width:3.4em}
+  .cm.mini .cm-bar{flex:none;width:48px;height:6px}.cm.mini b{font-size:15px}
+  .t3{display:flex;flex-direction:column;gap:var(--sp-3);position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:var(--sp-4);min-width:0}
+  .t3[role="button"]{cursor:pointer}
+  @media (hover:hover){.t3[role="button"]:hover{background:var(--surface-2);border-color:var(--border-strong)}}
+  .t3-h{display:flex;align-items:center;gap:var(--sp-3)}
+  .t3-rk{font-family:var(--font-display);font-weight:800;font-size:var(--fs-h2);line-height:1;color:var(--text-3);min-width:1.5em}
+  .t3 .pk-av{width:var(--avatar);height:var(--avatar);border-width:1px}
+  .t3 .pk-av.ph{font-size:14px}
+  .t3-who{min-width:0}
+  .t3-n{font-weight:600;font-size:17px;line-height:var(--lh-snug)}
+  .t3-n small{color:var(--text-3);font-size:var(--fs-small);font-weight:600}
+  .t3-s{color:var(--text-2);font-size:var(--fs-small)}
+  .t3-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .t3-call{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+  .t3-call .pk-pill{height:28px;display:inline-flex;align-items:center}
+  .t3-lp{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3)}
+  .t3-nums{font-weight:600;font-size:var(--fs-num-l);line-height:1}
+  .t3-nums span:first-child{color:var(--text-2)}
+  .t3-nums i{font-style:normal;color:var(--text-3);margin:0 6px;font-size:18px}
+  .t3-k{font-family:var(--font-label);font-size:var(--fs-label);font-weight:600;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3);white-space:nowrap}
+  .t3-cf{display:grid;gap:6px}
+  .t3-ev{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--sp-2)}
+  .t3-ev b{font-weight:600;font-size:var(--fs-num-m)}.t3-ev b.pos{color:var(--pos)}.t3-ev b.neg{color:var(--neg)}
+  .t3-ev small{color:var(--text-3);font-size:var(--fs-small)}
+  .t3 .td-model,.t3 .bd-mkt,.t3 .bd-flip{font-size:var(--fs-small);color:var(--text-2)}
+  .t3.td-out{border-color:var(--neg-line)}
 
   /* Prop List cards share the history / pick-card system */
   .pl-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;}
@@ -1448,7 +1492,7 @@
   .td-chip[aria-pressed="true"]{background:#e6e6ea;border-color:#e6e6ea;color:#0a0a0b;}
   #today-root button:focus-visible,#today-root [role="button"]:focus-visible,#today-root tr:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
   .td-banner{border:1px dashed var(--border2);border-radius:10px;padding:8px 14px;font-size:13.5px;color:var(--muted2);text-align:center;}
-  .td-tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .td-tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);}
   .td-tp{display:flex;flex-direction:column;gap:12px;position:relative;cursor:pointer;}
   .td-tp:hover{border-color:var(--border2);}
   .td-rk{position:absolute;top:14px;right:16px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.1em;color:var(--dim);}
@@ -5241,16 +5285,20 @@ function tdMatchup(p, team, opp) {
 }
 function tdTopCard(p, i) {
   const idx = tdOpenIdx(p), conf = tdShown(p), fb = p.line == null;
-  const over = p.direction === 'OVER', ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT;
+  const ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT;
   const opp = (p.opponent || '').split(' ').pop(), team = (p.team || '').split(' ').pop();
-  return `<div class="td-card td-tp${p.injuryStatus === 'out' || p.injuryStatus === 'doubtful' ? ' td-out' : ''}" data-pick="${idx}" role="button" tabindex="0">
-    <span class="td-rk">#${i + 1}</span>
-    <div class="td-tp-h">${pickAvatar(p.league, p.playerId, p.player)}<div><div class="td-tp-n">${escapeHtml(p.player)}${injBadge(p)}${p.bestBet ? ' <span class="td-best">BEST BET</span>' : ''}${p.play === true ? ' ' + playBadge(p) : ''}</div><div class="td-tp-s">${escapeHtml(tdMatchup(p, team, opp))}</div></div></div>
-    <div class="td-call">${fb ? `<span class="td-big">≈ PROJ ${escapeHtml(p.projection)}</span>` : `<span class="td-big ${over ? 'pos' : 'neg'}">${escapeHtml(p.direction)} ${escapeHtml(p.line)}</span>`}<span class="td-pill">${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())}</span></div>
-    ${lineSource(p)}${priceNote(p)}
-    <div class="td-m"><div><span>${TD.projMode === 'blend' ? 'Market blend' : 'Projection'}</span><b>${escapeHtml(tdProj(p))}</b>${lineGap(p)}${modelNote(p)}</div>
-      <div><span title="${escapeHtml(confTitle(p))}">${confLabel(p)}</span><b>${fmtConf(conf)}</b><div class="td-cbar"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div></div>
-      <div><span>EV</span><b${hot || (ev != null && ev < 0) ? ' class="neg"' : ''} title="${hot ? 'Unusually large: more often the model being overconfident than free money, so no stake is suggested.' : ev != null && ev < 0 ? 'Below break-even at the best posted price' : 'Expected profit per $1 at the best posted price'}">${ev == null && fb ? 'n/a' : fmtEv(ev)}${hot ? ' ⚠' : ''}</b>${ev != null && ev < 0 ? '<small class="td-model">below break-even</small>' : ev == null && fb ? '<small class="td-model">no line yet</small>' : ''}</div></div>${injNote(p)}</div>`;
+  const stat = PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase());
+  const evCls = ev == null ? '' : hot || ev < 0 ? 'neg' : 'pos';
+  // DESIGN.md §4.2: who, the call and PLAY, line → projection with the edge, the chance with its level, then EV. The whole card opens the analysis.
+  return `<div class="td-card td-tp t3${p.injuryStatus === 'out' || p.injuryStatus === 'doubtful' ? ' td-out' : ''}" data-pick="${idx}" role="button" tabindex="0" aria-label="${escapeHtml(`Pick ${i + 1}: ${p.player}, ${fb ? 'projection ' + n1(p.projection) : `${p.direction} ${n1(p.line)}`} ${stat}. Open the analysis.`)}">
+    <div class="t3-h"><span class="t3-rk">#${i + 1}</span>${pickAvatar(p.league, p.playerId, p.player)}<div class="t3-who"><div class="t3-n">${escapeHtml(p.player)}</div><div class="t3-s">${escapeHtml(tdMatchup(p, team, opp))}</div></div></div>
+    ${injBadge(p) || p.bestBet ? `<div class="t3-tags">${injBadge(p)}${p.bestBet ? '<span class="td-best">BEST BET</span>' : ''}</div>` : ''}
+    <div class="t3-call">${fb ? `<span class="dir-pill">≈ PROJ ${n1(p.projection)} ${stat}</span>` : dirPill(p, `${escapeHtml(p.direction)} ${n1(p.line)} ${stat}`)}${playBadge(p)}</div>
+    ${fb ? '' : `<div class="t3-lp"><span class="t3-nums"><span title="Line">${n1(p.line)}</span><i aria-hidden="true">→</i><span title="${TD.projMode === 'blend' ? 'Market-blend projection' : 'Projection'}">${n1(tdProj(p))}</span></span>${edgeChip(p, tdEdge(p), true)}</div>`}
+    ${lineSource(p)}${priceNote(p)}${modelNote(p)}
+    <div class="t3-cf"><span class="t3-k">${confLabel(p)}</span>${confMeter(p, conf)}</div>
+    <div class="t3-ev"><span class="t3-k">EV</span><b class="${evCls}" title="${hot ? 'Unusually large: more often the model being overconfident than free money, so no stake is suggested.' : ev != null && ev < 0 ? 'Below break-even at the best posted price' : 'Expected profit per $1 at the best posted price'}">${ev == null && fb ? 'n/a' : fmtEv(ev)}${hot ? ' ⚠' : ''}</b>${ev != null && ev < 0 ? '<small>below break-even</small>' : ev == null && fb ? '<small>no line yet</small>' : ''}</div>
+    ${injNote(p)}</div>`;
 }
 
 // One row per pick in a game's top three: who, which side and number, our chance, and the expected value at the best price.
@@ -5827,6 +5875,30 @@ function renderMarketValue(ctx, userLine) {
 const isChanceConf = p => !!p && Number(p.confVersion) === 3;
 const confLabel = p => (isChanceConf(p) ? 'Chance to win' : 'Confidence');
 const confTitle = p => (isChanceConf(p) ? 'The model\'s chance that this side wins, at this line.' : 'Strength: how reliable the numbers behind this are. It is not the chance of winning.');
+// ── Shared pick pieces (design/DESIGN.md): the direction pill, the edge chip, the confidence meter and one-decimal numbers, used by the
+// Top 3 cards and the Board rows so one pick reads the same everywhere. ──
+const n1 = x => (x == null || x === '' || !isFinite(Number(x)) ? '—' : Number(x).toFixed(1));   // line and projection: one decimal, always
+// Over is blue with ↑, under violet with ↓: direction never uses green or red, which mean good and bad.
+const pickDir = p => (p && p.direction === 'OVER' ? 'over' : p && p.direction === 'UNDER' ? 'under' : '');
+const dirPill = (p, text) => { const d = pickDir(p); return `<span class="dir-pill${d ? ' ' + d : ''}">${d ? `<span aria-hidden="true">${d === 'over' ? '↑' : '↓'}</span> ` : ''}${text}</span>`; };
+// The edge (shown projection minus line) on the five-step scale, from the side and PLAY only (PickCard.edgeStep). When the shown projection sits on
+// the other side of the line from the call (the market blend), the chip is neutral and says why.
+function edgeChip(p, edge, small) {
+  if (edge == null || !isFinite(edge)) return '';
+  const d = pickDir(p), agree = !d || (edge >= 0) === (d === 'over') || Math.round(edge * 10) === 0;
+  const step = agree && window.PickCard ? PickCard.edgeStep(p, edge) : 'neutral';
+  const txt = `${edge > 0 ? '+' : edge < 0 ? '−' : ''}${Math.abs(edge).toFixed(1)}`;
+  return `<span class="edge-chip ${step}${small ? ' sm' : ''}" title="${agree ? 'Edge: the projection minus the line' : 'The shown projection is on the other side of the line. The call follows the model\'s own projection.'}">${step === 'neutral' ? '' : `<span aria-hidden="true">${d === 'over' ? '↑' : '↓'}</span>`}<span class="sr-only">Edge </span>${txt}</span>`;
+}
+// Confidence: v3 is the chance to win, a percent with its level (the /api/clv bands); older picks show their score as a plain number.
+const CONF_WORD = { low: 'Low', fair: 'Fair', good: 'Good', high: 'High' };
+const confLevelOf = c => (c < 50 ? 'low' : c < 55 ? 'fair' : c < 60 ? 'good' : 'high');
+const confText = (p, c) => (c == null || isNaN(c) ? '—' : fmtConf(c) + (isChanceConf(p) ? '%' : ''));
+function confMeter(p, c, opts = {}) {
+  if (c == null || isNaN(c)) return '<span class="cm"><b>—</b></span>';
+  const v = Math.max(0, Math.min(100, Number(c))), chance = isChanceConf(p), lv = chance ? confLevelOf(v) : 'fair';
+  return `<span class="cm${opts.mini ? ' mini' : ''}" title="${escapeHtml(confTitle(p))}"><span class="cm-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" aria-label="${escapeHtml(`${confLabel(p)}, ${confText(p, c)}${chance ? ', ' + CONF_WORD[lv].toLowerCase() : ''}`)}"><i class="cm-${lv}" style="width:${v}%"></i></span><b>${confText(p, c)}</b>${chance && !opts.mini ? `<span class="cm-w">${CONF_WORD[lv]}</span>` : ''}</span>`;
+}
 const playBadge = p => (p && p.play === true ? `<span class="pk-pill pk-play" title="${escapeHtml(p.playReason || 'Two or more strong factors for this side, no high risk, and the price is good enough.')}">PLAY</span>` : '');
 const whyDetails = p => (p && p.schemaVersion && window.PickCard ? `<details class="pk-more"><summary>Why</summary>${PickCard.render(p)}</details>` : '');
 function fmtConf(conf) { return (conf == null || isNaN(conf)) ? '—' : (Math.round(conf * 10) / 10).toFixed(1); }
@@ -5845,25 +5917,19 @@ function pkTeamCode(league, team) {
 }
 function topPlayCard(p, i, league, conf, fallback) {
   const code = pkTeamCode(league, p.team), oppShort = (p.opponent || '').split(' ').pop();
-  const dir = /^(over|under)$/i.test(p.direction || '') ? p.direction.toLowerCase() : '';   // a class name: only the known values
-  const sign = p.edge > 0 ? 'pos' : p.edge < 0 ? 'neg' : '';
-  return `<div class="pk-card ${fallback ? '' : dir}${p.injuryStatus === 'out' || p.injuryStatus === 'doubtful' ? ' td-out' : ''}">
-    <span class="pk-rank">#${i + 1}</span>
-    ${pickAvatar(league, p.playerId, p.player)}
-    <div class="pk-body">
-      <div class="pk-name">${escapeHtml(p.player)}${injBadge(p)}${code ? `<small>${escapeHtml(code)}</small>` : ''}</div>
-      <div class="pk-prop">${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())} · vs ${escapeHtml(oppShort)}${!fallback && p.book ? ` · ${escapeHtml(p.book)}` : ''}</div>
-      <div class="pk-row">${fallback ? `<span>Projection <b>${escapeHtml(p.projection)}</b></span>` : `<span>Line <b>${escapeHtml(p.line)}</b></span><span>Proj <b>${escapeHtml(p.projection)}</b></span>`}</div>
-      <div class="pk-row"><span title="${escapeHtml(confTitle(p))}">${confLabel(p)}</span><b>${fmtConf(conf)}%</b></div>
-      <div class="pk-bar"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div>
-      <div class="pk-foot">
-        ${fallback ? '<span class="pk-pill">≈ PROJ</span>' : `<span class="pk-pill ${dir}">${escapeHtml(p.direction)}</span>${playBadge(p)}`}
-        ${!fallback && p.edge != null ? `<span class="pk-edge ${sign}">${p.edge > 0 ? '+' : ''}${escapeHtml(p.edge)}<small>EDGE</small></span>` : ''}
-      </div>
-      ${fallback ? '' : evChip(p)}
-      ${injNote(p)}
-      ${fallback ? '' : whyDetails(p)}
-    </div>
+  const stat = PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase());
+  const ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT;
+  const edge = p.edge != null && isFinite(p.edge) ? Number(p.edge) : null;
+  // The same Top 3 card as the Board (DESIGN.md §4.2), with the full pick card one tap away under "Why".
+  return `<div class="pk-card t3${p.injuryStatus === 'out' || p.injuryStatus === 'doubtful' ? ' td-out' : ''}">
+    <div class="t3-h"><span class="t3-rk">#${i + 1}</span>${pickAvatar(league, p.playerId, p.player)}<div class="t3-who"><div class="t3-n">${escapeHtml(p.player)}${code ? ` <small>${escapeHtml(code)}</small>` : ''}</div><div class="t3-s">vs ${escapeHtml(oppShort)}${!fallback && p.book ? ` · ${escapeHtml(p.book)}` : ''}</div></div></div>
+    ${injBadge(p) ? `<div class="t3-tags">${injBadge(p)}</div>` : ''}
+    <div class="t3-call">${fallback ? `<span class="dir-pill">≈ PROJ ${n1(p.projection)} ${stat}</span>` : dirPill(p, `${escapeHtml(p.direction)} ${n1(p.line)} ${stat}`)}${fallback ? '' : playBadge(p)}</div>
+    ${fallback ? '' : `<div class="t3-lp"><span class="t3-nums"><span title="Line">${n1(p.line)}</span><i aria-hidden="true">→</i><span title="Projection">${n1(p.projection)}</span></span>${edgeChip(p, edge, true)}</div>`}
+    <div class="t3-cf"><span class="t3-k">${confLabel(p)}</span>${confMeter(p, conf)}</div>
+    ${fallback || ev == null ? '' : `<div class="t3-ev"><span class="t3-k">EV</span><b class="${hot || ev < 0 ? 'neg' : 'pos'}" title="${hot ? 'Unusually large edge: usually the model missing news or being overconfident, not free money. No stake suggested.' : 'Model-estimated expected value per $1 at the best posted price.'}">${fmtEv(ev)}${hot ? ' ⚠' : ''}</b>${ev < 0 ? '<small>below break-even</small>' : ''}</div>`}
+    ${injNote(p)}
+    ${fallback ? '' : whyDetails(p)}
   </div>`;
 }
 async function renderTopPlays(league='nba') {

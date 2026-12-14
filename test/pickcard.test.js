@@ -20,7 +20,7 @@ test('the card shows the call, line and projection as the hero, edge, EV, price,
   assert.match(h, /pc-call pc-dir-under"><span aria-hidden="true">↓<\/span> UNDER 26\.5 PTS/); assert.match(h, /pc-price">−110 DraftKings/); assert.match(h, /pc-badge pc-play">PLAY/);
   assert.match(h, /<div class="pc-hero"><span>Line<\/span><b>26\.5<\/b><\/div>/); assert.match(h, /<span>Projection<\/span><b>24\.1<\/b>/);
   assert.match(h, /pc-edge pc-strong-under"[^>]*><span>Edge<\/span><i aria-hidden="true">↓<\/i><b>−2\.4<\/b>/); assert.match(h, /EV at price<\/span><b class="pc-pos">\+1\.2%/);
-  assert.match(h, /role="meter" aria-label="Chance to win, 58 percent, good"[^>]*aria-valuenow="58"/); assert.match(h, /<b>58%<\/b><span class="pc-lv">Good<\/span>/);
+  assert.match(h, /role="meter" aria-label="Chance to win, 58\.0 percent, good"[^>]*aria-valuenow="58"/); assert.match(h, /<b>58\.0%<\/b><span class="pc-lv">Good<\/span>/);
   assert.match(h, /aria-label="Line 26\.5, projection 24\.1"/);
   assert.ok(h.indexOf('pc-hero') < h.indexOf('pc-scale') && h.indexOf('pc-scale') < h.indexOf('pc-meter') && h.indexOf('pc-meter') < h.indexOf('pc-chips') && h.indexOf('pc-chips') < h.indexOf('pc-why'), 'numbers, bar, chance, reasons, write-up');
 });
@@ -44,9 +44,9 @@ test('edge on five steps from the side and the PLAY flag only: strong for a PLAY
 
 test('an older pick (confVersion 2) shows its score as a score, never as a chance', () => {
   const c = PC.confidenceOf(pick({ confidence: 74.3, confVersion: 2 }));
-  assert.deepEqual(c, { value: 74, isChance: false, label: 'Confidence score', level: null });
+  assert.deepEqual(c, { value: 74.3, isChance: false, label: 'Confidence score', level: null });
   const h = PC.render(pick({ confidence: 74.3, confVersion: 2 }));
-  assert.match(h, /Confidence score<\/span>[\s\S]*?<b>74<\/b><\/div>/, 'a score: no %, no level word'); assert.match(h, /pc-fill pc-lv-fair/); assert.doesNotMatch(h, /<b>74%<\/b>/);
+  assert.match(h, /Confidence score<\/span>[\s\S]*?<b>74\.3<\/b><\/div>/, 'a score: no %, no level word'); assert.match(h, /pc-fill pc-lv-fair/); assert.doesNotMatch(h, /<b>74(\.3)?%<\/b>/);
   assert.equal(PC.confidenceOf(pick({ confidence: null })), null);
 });
 

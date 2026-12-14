@@ -36,7 +36,10 @@ test('error messages shown in the page are escaped', () => {
 
 test('stored verdicts and class names only take known values', () => {
   assert.match(html, /function safeVerdict\(/);
-  assert.match(html, /const dir = \/\^\(over\|under\)\$\/i\.test\(p\.direction/);
+  // Direction class names come from pickDir, which only ever returns 'over', 'under' or ''.
+  assert.match(html, /const pickDir = p => \(p && p\.direction === 'OVER' \? 'over' : p && p\.direction === 'UNDER' \? 'under' : ''\);/);
+  const pickDir = new Function(html.match(/const pickDir = [^\n]+/)[0] + '; return pickDir;')();
+  for (const d of ['OVER', 'UNDER', 'over" onmouseover="x', null, undefined, '<b>']) assert.ok(['over', 'under', ''].includes(pickDir({ direction: d })));
 });
 
 test('clickable divs get keyboard behaviour, and the page has its landmarks', () => {
@@ -193,7 +196,7 @@ test('no lines: no "0 props" chip or "0 props across N games", a plain empty boa
 });
 
 test('a pick with no line shows "n/a, no line yet" for EV instead of a bare dash, and a real EV is untouched', () => {
-  assert.match(html, /\$\{ev == null && fb \? 'n\/a' : fmtEv\(ev\)\}/); assert.match(html, /ev == null && fb \? '<small class="td-model">no line yet<\/small>'/);
+  assert.match(html, /\$\{ev == null && fb \? 'n\/a' : fmtEv\(ev\)\}/); assert.match(html, /ev == null && fb \? '<small>no line yet<\/small>'/);
 });
 
 test('pick cards say "away @ home" like the game cards, found from the pick\'s two teams, and keep "team vs opponent" when the game is not on the slate', () => {
@@ -224,8 +227,9 @@ test('a flagged pick shows a badge, says what it means for the pick, and is mark
   for (const p of [{}, null, undefined, { injuryStatus: 'healthy' }, { injuryStatus: '<img onerror=x>' }]) { assert.equal(f.injBadge(p), ''); assert.equal(f.injNote(p), ''); }
   assert.match(f.injNote({ injuryStatus: 'out' }), /Listed out on the injury report\. If he does not play, this pick is graded as no bet and left out of the record\./);
   assert.match(f.injNote({ injuryStatus: 'questionable' }), /check lineup news before tip/); assert.match(f.injNote({ injuryStatus: 'day-to-day' }), /Listed day-to-day on the injury report: check lineup news before tip\. If he does not play/);
-  assert.match(html, /class="td-card td-tp\$\{p\.injuryStatus === 'out' \|\| p\.injuryStatus === 'doubtful' \? ' td-out' : ''\}"/);
-  assert.match(html, /\$\{escapeHtml\(p\.player\)\}\$\{injBadge\(p\)\}\$\{p\.bestBet/); assert.match(html, /<b>\$\{escapeHtml\(p\.player\)\}<\/b>\$\{injBadge\(p\)\}<small>/); assert.match(html, /pk-name">\$\{escapeHtml\(p\.player\)\}\$\{injBadge\(p\)\}/);
+  assert.match(html, /class="td-card td-tp t3\$\{p\.injuryStatus === 'out' \|\| p\.injuryStatus === 'doubtful' \? ' td-out' : ''\}"/);
+  assert.match(html, /class="pk-card t3\$\{p\.injuryStatus === 'out' \|\| p\.injuryStatus === 'doubtful' \? ' td-out' : ''\}"/);
+  assert.match(html, /<div class="t3-tags">\$\{injBadge\(p\)\}\$\{p\.bestBet/, 'Board Top 3 card'); assert.match(html, /<b>\$\{escapeHtml\(p\.player\)\}<\/b>\$\{injBadge\(p\)\}<small>/, 'ranks 4-10 rows'); assert.match(html, /<div class="t3-tags">\$\{injBadge\(p\)\}<\/div>/, 'Analyze Top 3 card');
   assert.equal((html.match(/\$\{injNote\(p\)\}/g) || []).length, 2, 'the note is on the Board card and the Analyze card');
   assert.match(html, /\.td-out \.pk-av\{filter:grayscale\(1\);\}/); assert.ok(!/\.td-out\{[^}]*opacity/.test(html), 'dimmed by colour, not by opacity, so the text stays readable');
 });

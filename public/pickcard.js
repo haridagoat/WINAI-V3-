@@ -65,7 +65,7 @@
     const c = num(pick && pick.confidence);
     if (c == null) return null;
     const isChance = Number(pick.confVersion) === 3;
-    const value = Math.max(0, Math.min(100, Math.round(c)));
+    const value = Math.max(0, Math.min(100, Math.round(c * 10) / 10));   // one decimal, as on the Board and the Top 3 cards
     return { value, isChance, label: isChance ? 'Chance to win' : 'Confidence score', level: isChance ? confLevel(value) : null };
   }
   function factorChips(pick) {
@@ -123,8 +123,8 @@
         <div class="pc-mark pc-proj" style="left:${sc.proj}%"><span>Proj ${esc(fmt(proj))}</span></div>
       </div>` : '<p class="pc-none">No projection for this line.</p>';
     const meter = conf ? `<div class="pc-conf"><span class="pc-k">${esc(conf.label)}</span>
-        <div class="pc-meter" role="meter" aria-label="${esc(conf.label)}${conf.isChance ? `, ${conf.value} percent, ${LEVEL_WORD[conf.level].toLowerCase()}` : `, ${conf.value}`}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${conf.value}"><div class="pc-fill pc-lv-${conf.level || 'fair'}" style="width:${conf.value}%"></div></div>
-        <b>${conf.value}${conf.isChance ? '%' : ''}</b>${conf.isChance ? `<span class="pc-lv">${LEVEL_WORD[conf.level]}</span>` : ''}</div>` : '';
+        <div class="pc-meter" role="meter" aria-label="${esc(conf.label)}${conf.isChance ? `, ${conf.value.toFixed(1)} percent, ${LEVEL_WORD[conf.level].toLowerCase()}` : `, ${conf.value.toFixed(1)}`}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${conf.value}"><div class="pc-fill pc-lv-${conf.level || 'fair'}" style="width:${conf.value}%"></div></div>
+        <b>${conf.value.toFixed(1)}${conf.isChance ? '%' : ''}</b>${conf.isChance ? `<span class="pc-lv">${LEVEL_WORD[conf.level]}</span>` : ''}</div>` : '';
     const priceTxt = price != null ? `<span class="pc-price">${esc(money(price))}${pick.book ? ` ${esc(pick.book)}` : ''}</span>` : pick.book ? `<span class="pc-price">${esc(pick.book)}</span>` : '';
     return `<article class="pick-card pc-tone-${edgeTone(pick)}" aria-label="${esc(side)} ${esc(fmt(line))} ${esc(stat)} pick"><div class="pc-in">
       <div class="pc-head">${head}${badge}</div>
