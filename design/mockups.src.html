@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="live">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WINAI design mockups</title>
+<!-- Built by design/build-mockups.js from design/mockups.src.html: tokens.css and the before screenshots are inlined. Fonts load from Google Fonts and fall back to system fonts offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow+Semi+Condensed:wght@500;600;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>/*@@TOKENS@@*/</style>
+<style>
+/* ── Page chrome (the mockup document itself, not part of the product) ── */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:var(--sp-6) var(--sp-4) var(--sp-12)}
+.doc-head{position:sticky;top:0;z-index:var(--z-sticky);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.doc-head .in{max-width:1240px;margin:0 auto;padding:var(--sp-3) var(--sp-4);display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-6);align-items:center}
+.doc-title{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);font-size:var(--fs-h2);text-transform:uppercase;margin:0}
+.doc-note{font-size:var(--fs-small);color:var(--text-2)}
+.doc-toc{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);font-size:var(--fs-small)}
+.doc-toc a{color:var(--text-2);text-decoration:none}.doc-toc a:hover{color:var(--text);text-decoration:underline}
+.doc h2.sec{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);text-transform:uppercase;font-size:var(--fs-h1);margin:var(--sp-12) 0 var(--sp-2)}
+.doc h3.sub{font-size:var(--fs-h3);margin:var(--sp-8) 0 var(--sp-3);font-weight:600}
+.doc p.lead{color:var(--text-2);max-width:70ch;margin:0 0 var(--sp-4)}
+.state-tag{display:inline-block;font-family:var(--font-label);font-size:var(--fs-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3);margin:0 0 var(--sp-2);font-weight:600}
+.frames{display:flex;flex-wrap:wrap;gap:var(--sp-6);align-items:flex-start}
+.frame{container-type:inline-size;background:var(--bg);border:1px dashed var(--border-strong);border-radius:var(--r-md);padding:var(--sp-4)}
+.frame-m{width:390px;max-width:100%}
+.frame-d{width:1180px;max-width:100%}
+.frame-cap{font-size:var(--fs-small);color:var(--text-3);margin:0 0 var(--sp-3)}
+.scroll-x{overflow-x:auto;max-width:100%}
+.grid-states{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:var(--sp-6)}
+.gallery{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center}
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:var(--sp-6);align-items:start}
+.ba img{width:390px;max-width:100%;border-radius:var(--r-md);border:1px solid var(--border-strong);display:block}
+.ba-cap{font-weight:600;margin:0 0 var(--sp-2)}
+.ba-cap small{display:block;font-weight:400;color:var(--text-2);font-size:var(--fs-small)}
+.brand-switch{margin-left:auto}
+
+/* ── Tokens display ── */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--sp-3)}
+.sw{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface-1)}
+.sw .chip-c{height:56px;border-bottom:1px solid var(--border)}
+.sw .meta{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-small)}
+.sw .meta b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:var(--num-weight)}
+.sw .meta span{color:var(--text-2)}
+.typerow{display:grid;grid-template-columns:150px 1fr;gap:var(--sp-4);align-items:baseline;border-bottom:1px solid var(--border);padding:var(--sp-3) 0}
+.typerow code{color:var(--text-3);font-size:var(--fs-small)}
+.spacebar{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-small);color:var(--text-2);margin:var(--sp-1) 0}
+.spacebar i{display:block;height:12px;background:var(--accent);border-radius:2px}
+.radii{display:flex;gap:var(--sp-4);flex-wrap:wrap}
+.radii div{width:96px;height:64px;background:var(--surface-2);border:1px solid var(--border-strong);display:grid;place-items:center;font-size:var(--fs-small);color:var(--text-2)}
+
+/* ═════════ Product components (what Phase 3 builds) ═════════ */
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:var(--num-weight)}
+.display{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);text-transform:uppercase;line-height:var(--lh-tight)}
+.lbl{font-family:var(--font-label);font-size:var(--fs-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+button{font:inherit;color:inherit}
+
+/* avatar */
+.av{width:var(--avatar);height:var(--avatar);border-radius:50%;background:var(--surface-3);color:var(--text-2);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;border:1px solid var(--border)}
+.av.sm{width:32px;height:32px;font-size:12px}
+
+/* badges & pills */
+.badge-play{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:var(--r-pill);background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);font-family:var(--font-label);font-size:var(--fs-label);font-weight:700;letter-spacing:.12em}
+.call{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-pill);font-family:var(--font-label);font-size:13px;font-weight:700;letter-spacing:.04em;border:1px solid}
+.call.over{color:var(--over);border-color:var(--over-line);background:var(--over-soft)}
+.call.under{color:var(--under);border-color:var(--under-line);background:var(--under-soft)}
+
+/* edge chip: five steps */
+.edge{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:var(--r-pill);font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:var(--num-weight);font-size:15px;border:1px solid transparent;white-space:nowrap}
+.edge.sm{height:22px;padding:0 8px;font-size:13px}
+.edge.strong-over{background:var(--over-soft);border-color:var(--over-line);color:var(--over);font-weight:700}
+.edge.lean-over{border-color:var(--over-line);color:var(--over)}
+.edge.neutral{background:var(--surface-2);color:var(--text-2)}
+.edge.lean-under{border-color:var(--under-line);color:var(--under)}
+.edge.strong-under{background:var(--under-soft);border-color:var(--under-line);color:var(--under);font-weight:700}
+
+/* edge bar */
+.ebar{position:relative;height:40px;margin:0 6px}
+.ebar .tr{position:absolute;left:0;right:0;top:10px;height:6px;border-radius:var(--r-pill);background:var(--surface-3)}
+.ebar .gap{position:absolute;top:10px;height:6px;border-radius:var(--r-pill)}
+.ebar .gap.strong-over{background:var(--over)}.ebar .gap.lean-over{background:var(--over);opacity:.5}
+.ebar .gap.strong-under{background:var(--under)}.ebar .gap.lean-under{background:var(--under);opacity:.5}
+.ebar .gap.neutral{background:var(--text-3)}
+.ebar .tick{position:absolute;top:4px;width:2px;height:18px;background:var(--text-2);transform:translateX(-1px)}
+.ebar .dot{position:absolute;top:7px;width:12px;height:12px;border-radius:50%;background:var(--text);border:2px solid var(--bg);transform:translateX(-6px)}
+.ebar .t{position:absolute;top:24px;font-size:var(--fs-label);color:var(--text-3);transform:translateX(-50%);white-space:nowrap}
+
+/* confidence meter */
+.conf{display:flex;align-items:center;gap:var(--sp-3)}
+.conf .lbl{flex:none}
+.meter{flex:1;min-width:64px;height:var(--meter-h);background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:var(--r-pill)}
+.meter i.low{background:var(--conf-low)}.meter i.fair{background:var(--conf-fair)}.meter i.good{background:var(--conf-good)}.meter i.high{background:var(--conf-high)}
+.conf .v{font-size:var(--fs-num-m)}
+.conf .w{font-size:var(--fs-label);color:var(--text-2);font-family:var(--font-label);font-weight:600;letter-spacing:var(--tracking-label);text-transform:uppercase;min-width:3.6em}
+.ev{font-size:var(--fs-num-m)}.ev.pos{color:var(--pos)}.ev.neg{color:var(--neg)}
+
+/* factor chips */
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;margin:0;padding:0}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px;border-radius:var(--r-pill);font-size:var(--fs-small);line-height:1.3}
+.chip.for{background:var(--accent-soft);color:var(--text);border:1px solid var(--accent-line)}
+.chip.for .ic{color:var(--accent)}
+.chip.against{background:var(--surface-2);color:var(--text-2);border:1px solid var(--border-strong)}
+.chip .strong{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.chip.for .strong{background:var(--accent)}
+.chip.more{background:none;border:1px dashed var(--border-strong);color:var(--text-2)}
+.chip.is-hover{border-color:var(--text-3)}
+
+/* risk badges */
+.risks{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;margin:0;padding:0}
+.risk{display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:2px 10px;border-radius:var(--r-sm);font-size:var(--fs-small);color:var(--text);border:1px solid transparent}
+.risk b{font-family:var(--font-label);font-size:var(--fs-label);letter-spacing:var(--tracking-label);font-weight:700}
+.risk.high{background:var(--neg-soft);border-color:var(--neg-line)}.risk.high b{color:var(--neg)}
+.risk.medium{background:var(--warn-soft);border-color:var(--warn-line)}.risk.medium b{color:var(--warn)}
+.risk.low{background:var(--surface-2)}.risk.low b{color:var(--text-3)}
+
+/* pick card */
+.pc{position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:var(--sp-4);display:grid;gap:var(--sp-4);transition:background var(--dur),border-color var(--dur)}
+.pc.is-hover{background:var(--surface-2);border-color:var(--border-strong)}
+.pc.is-selected{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow-card)}
+.pc-head{display:flex;align-items:center;gap:var(--sp-3)}
+.pc-head .who{min-width:0}
+.pc-name{font-size:var(--fs-h3);font-weight:600;line-height:var(--lh-snug)}
+.pc-meta{font-size:var(--fs-small);color:var(--text-2)}
+.pc-head .badge-play{margin-left:auto}
+.pc-nums{display:flex;align-items:flex-end;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5)}
+.hero{display:flex;flex-direction:column;gap:2px}
+.hero .v{font-size:var(--fs-hero);line-height:1}
+.hero .v.proj{color:var(--text)}
+.hero .v.line{color:var(--text-2)}
+.sep{font-size:28px;color:var(--text-3);line-height:1;padding-bottom:4px}
+.pc-nums .edge{margin-bottom:4px}
+.pc-money{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);align-items:baseline;font-size:var(--fs-small);color:var(--text-2)}
+.pc-money .ev{font-size:var(--fs-num-m)}
+.pc-sec{display:grid;gap:var(--sp-2)}
+.pc-why{border-top:1px solid var(--border);padding-top:var(--sp-2)}
+.pc-why summary{list-style:none;cursor:pointer;min-height:var(--tap);display:flex;align-items:center;gap:8px;color:var(--text-2);font-weight:600;font-size:var(--fs-small)}
+.pc-why summary::-webkit-details-marker{display:none}
+.pc-why summary::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--dur)}
+.pc-why[open] summary::before{transform:rotate(45deg)}
+.pc-why .body{color:var(--text-2);font-size:var(--fs-body);display:grid;gap:var(--sp-2);padding-bottom:var(--sp-2)}
+.pc-why .auto{font-size:var(--fs-small);color:var(--text-3)}
+.pc-left,.pc-right{display:grid;gap:var(--sp-4);align-content:start}
+@container (min-width: 700px){
+  .pc{grid-template-columns:1.1fr 1fr;column-gap:var(--sp-8);padding:var(--sp-5)}
+  .pc-head,.pc-why{grid-column:1/-1}
+}
+
+/* skeleton / empty / error */
+.skel{display:grid;gap:var(--sp-3)}
+.sk{background:var(--surface-3);border-radius:var(--r-sm);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.sk{animation:none}}
+.loading-txt{font-size:var(--fs-small);color:var(--text-2);display:flex;align-items:center;gap:8px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--surface-3);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{color:var(--text-2);text-align:center;padding:var(--sp-6) var(--sp-4);font-size:var(--fs-body)}
+.err{background:var(--neg-soft);border:1px solid var(--neg-line);border-radius:var(--r-md);padding:var(--sp-4);display:grid;gap:var(--sp-2)}
+.err b{color:var(--text)}.err span{color:var(--text-2);font-size:var(--fs-small)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-sm);font-family:var(--font-label);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid transparent;cursor:pointer;transition:background var(--dur-fast),border-color var(--dur-fast)}
+@media (hover:hover) and (pointer:fine){.btn{height:var(--ctl-h)}}
+.btn.primary{background:var(--accent);color:var(--text-on-accent)}
+.btn.primary.is-hover{background:color-mix(in srgb,var(--accent) 88%,white)}
+.btn.primary.is-pressed{box-shadow:inset 0 0 0 2px var(--accent-line)}
+.btn.secondary{background:var(--surface-2);border-color:var(--border-strong);color:var(--text)}
+.btn.secondary.is-hover{background:var(--surface-3)}
+.btn.secondary.is-pressed{border-color:var(--accent)}
+.btn.ghost{background:none;color:var(--text-2);padding:0 var(--sp-2)}
+.btn.ghost.is-hover{color:var(--text);text-decoration:underline}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn .spin{border-color:color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor}
+.ibtn{position:relative;width:36px;height:36px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);display:grid;place-items:center;font-size:18px;line-height:1;cursor:pointer;flex:none}
+.ibtn::after{content:'';position:absolute;inset:-4px}
+.ibtn.is-hover{background:var(--surface-3)}
+.ibtn.is-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ibtn.is-focus,.btn.is-focus,.tab.is-focus{box-shadow:var(--ring)}
+
+/* tabs */
+.tabs{display:flex;gap:var(--sp-5);border-bottom:1px solid var(--border)}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--font-label);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);cursor:pointer;padding:0 2px}
+.tab.is-hover{color:var(--text)}
+.tab.is-sel{color:var(--text);border-bottom-color:var(--accent)}
+.tabs.sub .tab{font-size:14px}
+.tab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* filters */
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:3px;gap:3px}
+.seg button{height:34px;padding:0 var(--sp-3);border-radius:6px;border:1px solid transparent;background:none;color:var(--text-2);font-family:var(--font-label);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.seg button.is-sel{background:var(--surface-1);color:var(--text);border-color:var(--border-strong)}
+.seg button.is-hover{color:var(--text)}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+.fchip{height:32px;padding:0 12px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);font-family:var(--font-label);font-weight:700;font-size:13px;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.fchip.is-sel{background:var(--accent-soft);border-color:var(--accent-line);color:var(--text)}
+.fchip.is-hover{border-color:var(--border-strong);color:var(--text)}
+.fbar{display:flex;gap:var(--sp-2);align-items:center;overflow-x:auto;padding:var(--sp-2) 0;scrollbar-width:none}
+.fbar .ibtn,.fbar .btn{flex:none}
+
+/* top 3 card */
+.t3grid{display:grid;gap:var(--sp-3)}
+@container (min-width: 700px){.t3grid{grid-template-columns:repeat(3,1fr);gap:var(--sp-4)}}
+.t3{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:var(--sp-4);display:grid;gap:var(--sp-3);position:relative}
+.t3.is-hover{background:var(--surface-2);border-color:var(--border-strong)}
+.t3.is-selected{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow-card)}
+.t3-head{display:flex;align-items:center;gap:var(--sp-3)}
+.t3-rank{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--fs-h2);color:var(--text-3);line-height:1;min-width:1.6em}
+.t3-calls{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
+.t3-nums{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.t3-nums .lp{font-size:var(--fs-num-l)}
+.t3-nums .lp .arr{color:var(--text-3);margin:0 6px}
+.t3-foot{display:flex;justify-content:space-between;align-items:center}
+
+/* board: mobile rows */
+.app-head{display:flex;align-items:center;gap:var(--sp-3);padding-bottom:var(--sp-3);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--font-display);font-weight:var(--display-weight);font-size:26px;letter-spacing:var(--display-tracking);font-style:italic;line-height:1}
+.logo small{display:block;font-family:var(--font-label);font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--text-3);font-weight:600}
+[data-brand="navy"] .logo{font-style:normal}
+.app-head .right{margin-left:auto;display:flex;gap:var(--sp-2);align-items:center}
+.pg-title{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;margin:var(--sp-4) 0 var(--sp-1)}
+.pg-title h1{font-size:var(--fs-h1);margin:0}
+.pg-sub{font-size:var(--fs-small);color:var(--text-2)}
+.status{display:flex;align-items:center;gap:8px;font-size:var(--fs-small);color:var(--text-2);margin:var(--sp-3) 0}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:var(--sp-6) 0 var(--sp-3)}
+.sec-title h2{font-size:var(--fs-h2);margin:0}
+.sec-title span{font-size:var(--fs-small);color:var(--text-2)}
+.brows{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.brow{position:relative;display:grid;grid-template-columns:1fr auto;gap:var(--sp-2) var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);border-bottom:1px solid var(--border)}
+.brow:last-child{border-bottom:0}
+.brow.is-play::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.brow.is-hover{background:var(--surface-2)}
+.brow .main{display:grid;gap:var(--sp-2);min-width:0}
+.brow .l1{display:flex;align-items:center;gap:var(--sp-2)}
+.brow .nm{font-weight:600;line-height:var(--lh-snug)}
+.brow .mt{font-size:var(--fs-small);color:var(--text-2)}
+.brow .l1 .edge{margin-left:auto}
+.brow .l2{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.brow .lp{font-size:var(--fs-num-l);line-height:1}
+.brow .lp .arr{color:var(--text-3);margin:0 4px;font-size:18px}
+.brow .mini{display:flex;align-items:center;gap:6px}
+.brow .mini .meter{width:48px;flex:none}
+.brow .mini .num{font-size:15px}
+.brow .acts{display:grid;gap:var(--sp-2);align-content:start}
+.brow .open{border-top:1px solid var(--border);margin:var(--sp-2) calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)) calc(-1 * var(--sp-4));padding:var(--sp-4);background:var(--surface-2);grid-column:1/-1;display:grid;gap:var(--sp-4)}
+.brow .open .pc-money{color:var(--text-2)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);font-size:var(--fs-small);color:var(--text-2);margin:var(--sp-2) 0}
+.legend .bar{display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--accent);vertical-align:-2px;margin-right:6px}
+
+/* board: desktop table */
+.btable{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.btable th{position:sticky;top:0;background:var(--surface-1);text-align:left;padding:var(--sp-3);border-bottom:1px solid var(--border-strong);font-family:var(--font-label);font-size:var(--fs-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3);font-weight:600;white-space:nowrap}
+.btable td{padding:var(--sp-3);border-bottom:1px solid var(--border);vertical-align:middle}
+.btable tr:last-child td{border-bottom:0}
+.btable .r{text-align:right}
+.btable tr.is-play td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.btable tr.is-hover td{background:var(--surface-2)}
+.btable .who{display:flex;align-items:center;gap:var(--sp-3)}
+.btable .lp{font-size:var(--fs-num-m)}
+.btable .lp .arr{color:var(--text-3);margin:0 6px}
+.btable .cf{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.btable .cf .meter{width:64px;flex:none}
+.btable .acts{display:flex;gap:var(--sp-2);justify-content:flex-end}
+.dfilters{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;margin:var(--sp-4) 0}
+.dfilters .search{margin-left:auto;height:36px;width:240px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text-2);display:flex;align-items:center;padding:0 var(--sp-3);font-size:var(--fs-small)}
+
+/* prop list */
+.plist{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.plist .sum{display:flex;justify-content:space-between;align-items:baseline;padding:var(--sp-4);border-bottom:1px solid var(--border)}
+.plist .sum .num{font-size:var(--fs-num-m)}
+.plist .day{padding:var(--sp-2) var(--sp-4);background:var(--surface-2);font-family:var(--font-label);font-size:var(--fs-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-2);font-weight:600}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:var(--sp-3);align-items:center;padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--border)}
+.prow:last-child{border-bottom:0}
+.prow.is-hover{background:var(--surface-2)}
+.prow .nm{font-weight:600}
+.prow .sub{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin-top:4px;font-size:var(--fs-small);color:var(--text-2)}
+.res{font-family:var(--font-label);font-size:var(--fs-label);letter-spacing:var(--tracking-label);font-weight:700;text-transform:uppercase}
+.res.win{color:var(--pos)}.res.loss{color:var(--neg)}.res.pending{color:var(--text-3)}
+.signin{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-8) var(--sp-4);text-align:center;display:grid;gap:var(--sp-3);justify-items:center}
+.signin h3{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);text-transform:uppercase;font-size:var(--fs-h2);margin:0}
+.signin p{margin:0;color:var(--text-2);max-width:34ch}
+
+.footer{margin-top:var(--sp-8);padding-top:var(--sp-4);border-top:1px solid var(--border);font-size:var(--fs-small);color:var(--text-2);text-align:center}
+.footer a{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="doc-head"><div class="in">
+  <p class="doc-title">WINAI · Design mockups</p>
+  <span class="doc-note">Sample data only: every player, team and number here is made up.</span>
+  <div class="seg brand-switch" role="group" aria-label="Theme">
+    <button type="button" data-brand-btn="live" class="is-sel" aria-pressed="true">A · Live near-black</button>
+    <button type="button" data-brand-btn="navy" aria-pressed="false">B · Navy</button>
+  </div>
+  <nav class="doc-toc" aria-label="Sections">
+    <a href="#tokens">Tokens</a><a href="#pick">Pick card</a><a href="#top3">Top 3</a><a href="#atoms">Chips, meter, edge</a><a href="#controls">Buttons, tabs, filters</a><a href="#board">Board</a><a href="#proplist">Prop List</a><a href="#ba">Before / after</a>
+  </nav>
+</div></div>
+
+<main class="doc">
+  <p class="lead" style="margin-top:var(--sp-6)">Switch between the two themes at the top. The components, sizes and states are the same in both; only the tokens change. Frames marked 390 px show the phone layout. Frames marked desktop show the layout from 900 px up (the components use container queries, so each frame shows its own layout).</p>
+
+  <h2 class="sec" id="tokens">Tokens</h2>
+  <p class="lead">The contrast ratio on each swatch is calculated live in this theme. Text colours are measured against <code>--surface-1</code> (cards), and fills against <code>--surface-3</code> (meter tracks). <code>node design/contrast.js</code> checks all 102 pairings.</p>
+  <h3 class="sub">Colour</h3>
+  <div class="swatches" id="swatches"></div>
+  <h3 class="sub">Type</h3>
+  <div id="typescale"></div>
+  <h3 class="sub">Spacing and radii</h3>
+  <div id="spacing"></div>
+  <div class="radii" style="margin-top:var(--sp-4)"><div style="border-radius:var(--r-sm)">r-sm 8</div><div style="border-radius:var(--r-md)">r-md 12</div><div style="border-radius:var(--r-lg)">r-lg 16</div><div style="border-radius:var(--r-pill)">pill</div></div>
+
+  <h2 class="sec" id="pick">Pick card</h2>
+  <p class="lead">Line → projection is the largest thing on the card, with the edge right next to it. Then come the chance and EV, then the reasons. The write-up stays collapsed at the bottom.</p>
+  <div class="frames">
+    <div><p class="frame-cap">390 px · strong over (PLAY), write-up open</p><div class="frame frame-m" id="pc-m"></div></div>
+    <div class="scroll-x"><p class="frame-cap">Desktop · strong under (PLAY)</p><div class="frame frame-d" style="width:900px" id="pc-d"></div></div>
+  </div>
+  <h3 class="sub">States</h3>
+  <div class="grid-states" id="pc-states"></div>
+
+  <h2 class="sec" id="top3">Top 3 Most Confident</h2>
+  <div class="frames">
+    <div><p class="frame-cap">390 px</p><div class="frame frame-m" id="t3-m"></div></div>
+    <div class="scroll-x"><p class="frame-cap">Desktop</p><div class="frame frame-d" id="t3-d"></div></div>
+  </div>
+  <h3 class="sub">States</h3>
+  <div class="grid-states" id="t3-states"></div>
+
+  <h2 class="sec" id="atoms">Edge, confidence, factors, risks</h2>
+  <h3 class="sub">Edge indicator: five steps</h3>
+  <div class="gallery" id="edges"></div>
+  <div id="ebars" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-4);margin-top:var(--sp-4)"></div>
+  <h3 class="sub">Confidence meter: four levels, plus an old score</h3>
+  <div id="meters" style="display:grid;gap:var(--sp-3);max-width:460px"></div>
+  <h3 class="sub">Factor chips</h3>
+  <div class="grid-states" id="chips"></div>
+  <h3 class="sub">Risk badges</h3>
+  <div class="grid-states" id="risks"></div>
+
+  <h2 class="sec" id="controls">Buttons, tabs, filters</h2>
+  <div class="grid-states" id="controls-g"></div>
+
+  <h2 class="sec" id="board">Board</h2>
+  <p class="lead">Phone: the full name, then line → projection, the chance and EV. The PLAY badge becomes a green bar on the left edge. The price moves into the opened card. Desktop: a table with column headers.</p>
+  <div class="frames">
+    <div><p class="frame-cap">390 px · first screen, then the list with one pick opened</p><div class="frame frame-m" id="board-m"></div></div>
+    <div class="scroll-x"><p class="frame-cap">Desktop</p><div class="frame frame-d" id="board-d"></div></div>
+  </div>
+  <h3 class="sub">States</h3>
+  <div class="grid-states" id="board-states"></div>
+
+  <h2 class="sec" id="proplist">Prop List (Track)</h2>
+  <div class="grid-states" id="plist"></div>
+
+  <h2 class="sec" id="ba">Before / after</h2>
+  <p class="lead">The before images are screenshots from 2026-12-14 at 390 px, with real players. The after frames use the made-up sample data.</p>
+  <h3 class="sub">Pick card</h3>
+  <div class="ba">
+    <div><p class="ba-cap">Before<small>Three equal tiles; the line is only on the bar; chips mix raw driver ids; card inside a row card.</small></p><img alt="Pick card before the redesign, 390 px" src="@@BEFORE_PICK@@"></div>
+    <div><p class="ba-cap">After<small>Line → projection leads; the edge chip is next to it; chance and EV in one row; chips in plain words.</small></p><div class="frame frame-m" id="ba-pc"></div></div>
+  </div>
+  <h3 class="sub">Board</h3>
+  <div class="ba">
+    <div><p class="ba-cap">Before<small>Names cut to "Im…"; the price is the biggest number; two rows of sticky filters; chance as "61.0".</small></p><img alt="Board props list before the redesign, 390 px" src="@@BEFORE_BOARD@@"></div>
+    <div><p class="ba-cap">After<small>Full names; line → projection leads; one filter row; chance as "62%"; PLAY as a left bar.</small></p><div class="frame frame-m" id="ba-board"></div></div>
+  </div>
+</main>
+
+<script>
+// ── Sample data: made up. No real players, teams or numbers. ──
+const P = [
+  { id:1, name:'Jordan Sample', ini:'JS', match:'Harbor @ Summit', time:'7:00 PM', stat:'PTS', line:24.5, proj:27.9, dir:'OVER', play:true, chance:62, ev:4.1, price:-110, book:'Book A',
+    fFor:[['Over in 8 of last 10',1],['Minutes up 3.2 a game',1],['Pace +2.1 possessions',0]], fAgainst:[['Tough defense vs guards',0],['Line 1.5 above season average',0]],
+    risks:[['medium','Back-to-back'],['low','Small sample (9 games)']],
+    why:{summary:'Over 24.5: the model projects 27.9 and he has gone over in 8 of his last 10.', for:['Minutes are up 3.2 a game','A faster game than usual'], against:['A tough defense against guards'], watch:'Back-to-back: check the minutes report.'} },
+  { id:2, name:'Alex Placeholder', ini:'AP', match:'Bayside @ Ridge', time:'7:30 PM', stat:'REB', line:8.5, proj:6.9, dir:'UNDER', play:true, chance:59, ev:2.3, price:-115, book:'Book B',
+    fFor:[['Under in 7 of last 10',1],['Opponent allows few boards',1]], fAgainst:[['Starting center out',0]], risks:[['low','Line moved 0.5 today']] },
+  { id:3, name:'Casey Mockford', ini:'CM', match:'Harbor @ Summit', time:'7:00 PM', stat:'AST', line:5.5, proj:6.0, dir:'OVER', play:false, chance:53, ev:-1.2, price:-125, book:'Book A',
+    fFor:[['Usage up without the starter',0]], fAgainst:[['Slow pace tonight',1]], risks:[['medium','Minutes vary a lot']] },
+  { id:4, name:'Riley Testa-Longname', ini:'RT', match:'Coastal @ Prairie', time:'8:00 PM', stat:'PTS', line:18.5, proj:16.9, dir:'UNDER', play:false, chance:51, ev:-2.8, price:104, book:'Book C',
+    fFor:[['Under in 6 of last 10',0]], fAgainst:[['Hot last 3 games',0]], risks:[['high','Far from the market'],['low','Small sample (6 games)']] },
+  { id:5, name:'Morgan Fakely', ini:'MF', match:'Bayside @ Ridge', time:'7:30 PM', stat:'3PM', line:2.5, proj:2.5, dir:null, play:false, chance:48, ev:-4.6, price:-140, book:'Book B',
+    fFor:[], fAgainst:[], risks:[] },
+  { id:6, name:'Devin Demo', ini:'DD', match:'Coastal @ Prairie', time:'8:00 PM', stat:'PRA', line:31.5, proj:34.8, dir:'OVER', play:true, chance:64, ev:5.0, price:-105, book:'Book C',
+    fFor:[['Over in 7 of last 10',1],['Teammate out: +2.4 proj',1]], fAgainst:[['Blowout risk',0]], risks:[['medium','Questionable tag on a teammate']] },
+];
+
+// ── Formatting: one format per quantity (DESIGN.md §2) ──
+const M = '−';
+const f1 = x => (x < 0 ? M : '') + Math.abs(x).toFixed(1);
+const s1 = x => (x > 0 ? '+' : x < 0 ? M : '') + Math.abs(x).toFixed(1);
+const evf = x => (x > 0 ? '+' : x < 0 ? M : '') + Math.abs(x).toFixed(1) + '%';
+const prf = x => (x > 0 ? '+' : M) + Math.abs(x);
+const edgeOf = p => Math.round((p.proj - p.line) * 10) / 10;
+const step = p => (!p.dir || edgeOf(p) === 0) ? 'neutral' : (p.dir === 'OVER' ? (p.play ? 'strong-over' : 'lean-over') : (p.play ? 'strong-under' : 'lean-under'));
+const level = c => c < 50 ? 'low' : c < 55 ? 'fair' : c < 60 ? 'good' : 'high';
+const LEVEL = { low:'Low', fair:'Fair', good:'Good', high:'High' };
+const arrow = p => p.dir === 'OVER' ? '↑' : p.dir === 'UNDER' ? '↓' : '';
+
+// ── Components ──
+const edgeChip = (p, sm) => { const s = step(p); return `<span class="edge ${s}${sm ? ' sm' : ''}" title="Edge: projection minus line">${s === 'neutral' ? '' : `<span aria-hidden="true">${arrow(p)}</span>`}${s1(edgeOf(p))}</span>`; };
+const callPill = p => p.dir ? `<span class="call ${p.dir.toLowerCase()}"><span aria-hidden="true">${arrow(p)}</span>${p.dir} ${f1(p.line)} ${p.stat}</span>` : `<span class="call" style="color:var(--text-2);border-color:var(--border-strong)">NO CALL ${f1(p.line)} ${p.stat}</span>`;
+const meter = (c, opts = {}) => { const l = opts.old ? 'fair' : level(c); return `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c}" aria-label="${opts.old ? `Score ${c}` : `Chance to win, ${c} percent, ${LEVEL[l].toLowerCase()}`}"><i class="${l}" style="width:${c}%"></i></div>`; };
+const confRow = (c, opts = {}) => `<div class="conf">${opts.noLabel ? '' : `<span class="lbl">${opts.old ? 'Score' : 'Chance to win'}</span>`}${meter(c, opts)}<span class="num v">${opts.old ? c : c + '%'}</span>${opts.old ? '' : `<span class="w">${LEVEL[level(c)]}</span>`}</div>`;
+const ebar = p => {
+  const lo = Math.min(p.line, p.proj), hi = Math.max(p.line, p.proj), pad = Math.max((hi - lo) * 0.7, hi * 0.08), a = Math.max(0, lo - pad), b = hi + pad, at = v => ((v - a) / (b - a) * 100).toFixed(1);
+  return `<div class="ebar" role="img" aria-label="Line ${f1(p.line)}, projection ${f1(p.proj)}"><div class="tr"></div><div class="gap ${step(p)}" style="left:${Math.min(at(p.line), at(p.proj))}%;width:${Math.abs(at(p.proj) - at(p.line))}%"></div><div class="tick" style="left:${at(p.line)}%"></div><div class="dot" style="left:${at(p.proj)}%"></div><span class="t" style="left:${at(p.line)}%">Line ${f1(p.line)}</span><span class="t" style="left:${at(p.proj)}%;color:var(--text)">Proj ${f1(p.proj)}</span></div>`;
+};
+const chipsHtml = p => {
+  const one = ([t, strong], isFor) => `<li class="chip ${isFor ? 'for' : 'against'}"><span class="ic" aria-hidden="true">${isFor ? '✓' : '✕'}</span><span class="sr">${isFor ? 'For the pick:' : 'Against the pick:'} </span>${strong ? '<span class="strong" title="Strong factor"></span>' : ''}${t}</li>`;
+  if (!p.fFor.length && !p.fAgainst.length) return '<p class="pc-meta" style="margin:0">No strong factors either way.</p>';
+  return `<ul class="chips" aria-label="Factors">${p.fFor.slice(0, 3).map(f => one(f, true)).join('')}${p.fAgainst.slice(0, 3).map(f => one(f, false)).join('')}</ul>`;
+};
+const SEV = { high:0, medium:1, low:2 };
+const risksHtml = p => p.risks.length ? `<ul class="risks" aria-label="Risks">${p.risks.slice().sort((a, b) => SEV[a[0]] - SEV[b[0]]).map(([s, t]) => `<li class="risk ${s}"><b>${s === 'high' ? '! ' : ''}${s.toUpperCase()}</b>${t}</li>`).join('')}</ul>` : '';
+const whyHtml = (p, open) => `<details class="pc-why"${open ? ' open' : ''}><summary>Why this pick</summary><div class="body">${p.why ? `<p style="margin:0">${p.why.summary}</p><p class="lbl" style="margin:0">Watch</p><p style="margin:0">${p.why.watch}</p>` : '<p style="margin:0">Two strong factors for the call, no high risk, and the price clears the bar.</p><p class="auto" style="margin:0">Auto-generated from the factors above.</p>'}</div></details>`;
+const moneyRow = p => `<div class="pc-money"><span>EV <span class="num ev ${p.ev >= 0 ? 'pos' : 'neg'}">${evf(p.ev)}</span></span><span class="num">${prf(p.price)}</span><span>${p.book}</span></div>`;
+
+function pickCard(p, o = {}) {
+  return `<article class="pc${o.cls ? ' ' + o.cls : ''}" aria-label="${p.name}, ${p.dir || 'no call'} ${f1(p.line)} ${p.stat}">
+    <div class="pc-head"><div class="av" aria-hidden="true">${p.ini}</div><div class="who"><div class="pc-name">${p.name}</div><div class="pc-meta">${p.match} · ${p.time} ET · ${p.stat}</div></div>${p.play ? '<span class="badge-play">PLAY</span>' : ''}</div>
+    <div class="pc-left">
+      <div class="pc-nums">
+        <div class="hero"><span class="lbl">Line</span><span class="num v line">${f1(p.line)}</span></div>
+        <span class="sep" aria-hidden="true">→</span>
+        <div class="hero"><span class="lbl">Proj</span><span class="num v proj">${f1(p.proj)}</span></div>
+        ${edgeChip(p)}
+      </div>
+      ${ebar(p)}
+      <div class="pc-sec">${confRow(p.chance)}${moneyRow(p)}</div>
+    </div>
+    <div class="pc-right">
+      <div class="pc-sec"><span class="lbl">Why it leans ${p.dir ? p.dir.toLowerCase() : 'nowhere'}</span>${chipsHtml(p)}</div>
+      ${p.risks.length ? `<div class="pc-sec"><span class="lbl">Risks</span>${risksHtml(p)}</div>` : ''}
+    </div>
+    ${whyHtml(p, o.open)}
+  </article>`;
+}
+const pcLoading = () => `<article class="pc" aria-busy="true"><div class="loading-txt"><span class="spin" aria-hidden="true"></span>Loading this pick…</div><div class="pc-head"><div class="av sk" style="border:0"></div><div class="skel" style="flex:1"><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:12px;width:40%"></div></div></div><div style="display:flex;gap:var(--sp-5)"><div class="sk" style="height:40px;width:90px"></div><div class="sk" style="height:40px;width:90px"></div></div><div class="sk" style="height:8px;border-radius:var(--r-pill)"></div></article>`;
+const pcEmpty = p => `<article class="pc"><div class="pc-head"><div class="av" aria-hidden="true">${p.ini}</div><div class="who"><div class="pc-name">${p.name}</div><div class="pc-meta">${p.match} · ${p.stat}</div></div></div><div class="pc-nums"><div class="hero"><span class="lbl">Line</span><span class="num v line">${f1(p.line)}</span></div></div><p class="empty" style="padding:var(--sp-2) 0;text-align:left">No projection for this line yet.</p></article>`;
+const errBox = (title, cause, src, retry) => `<div class="err" role="alert"><b>${title}</b><span>${cause}</span>${src ? `<span>Source: ${src}</span>` : ''}${retry ? '<div><button type="button" class="btn secondary">Try again</button></div>' : ''}</div>`;
+
+function top3Card(p, rank, o = {}) {
+  return `<article class="t3${o.cls ? ' ' + o.cls : ''}"><div class="t3-head"><span class="t3-rank">#${rank}</span><div class="av sm" aria-hidden="true">${p.ini}</div><div style="min-width:0"><div class="pc-name" style="font-size:16px">${p.name}</div><div class="pc-meta">${p.match} · ${p.time} ET</div></div></div>
+    <div class="t3-calls">${callPill(p)}${p.play ? '<span class="badge-play">PLAY</span>' : ''}</div>
+    <div class="t3-nums"><span class="num lp">${f1(p.line)}<span class="arr" aria-hidden="true">→</span>${f1(p.proj)}</span>${edgeChip(p, true)}</div>
+    ${confRow(p.chance, { noLabel: false })}
+    <div class="t3-foot"><span>EV <span class="num ev ${p.ev >= 0 ? 'pos' : 'neg'}">${evf(p.ev)}</span></span><button type="button" class="btn ghost">Why ›</button></div></article>`;
+}
+const t3Loading = () => `<div class="loading-txt" style="margin-bottom:var(--sp-3)"><span class="spin" aria-hidden="true"></span>Ranking tonight's picks…</div><div class="t3grid">${[1, 2, 3].map(() => `<div class="t3" aria-hidden="true"><div class="sk" style="height:18px;width:70%"></div><div class="sk" style="height:28px;width:50%"></div><div class="sk" style="height:8px"></div></div>`).join('')}</div>`;
+
+function boardRow(p, o = {}) {
+  return `<div class="brow${p.play ? ' is-play' : ''}${o.cls ? ' ' + o.cls : ''}" role="listitem">
+    <div class="main">
+      <div class="l1"><div class="av sm" aria-hidden="true">${p.ini}</div><div style="min-width:0"><div class="nm">${p.name}${p.play ? '<span class="sr">, PLAY</span>' : ''}</div><div class="mt">${p.match} · ${p.time}</div></div>${edgeChip(p, true)}</div>
+      <div class="l2"><span class="lbl">${p.stat}</span><span class="num lp">${f1(p.line)}<span class="arr" aria-hidden="true">→</span>${f1(p.proj)}</span><span class="mini">${meter(p.chance)}<span class="num">${p.chance}%</span></span><span class="num ev ${p.ev >= 0 ? 'pos' : 'neg'}" style="font-size:15px">${evf(p.ev)}</span></div>
+    </div>
+    <div class="acts"><button type="button" class="ibtn${o.inList ? ' is-on' : ''}" aria-label="${o.inList ? 'In your Prop List' : 'Add to Prop List'}">${o.inList ? '✓' : '+'}</button><button type="button" class="ibtn" aria-expanded="${!!o.open}" aria-label="Open the pick">${o.open ? '⌃' : '⌄'}</button></div>
+    ${o.open ? `<div class="open"><div class="pc-nums" style="gap:var(--sp-2) var(--sp-4)">${callPill(p)}${p.play ? '<span class="badge-play">PLAY</span>' : ''}</div>${ebar(p)}${moneyRow(p)}<div class="pc-sec"><span class="lbl">Why it leans ${p.dir.toLowerCase()}</span>${chipsHtml(p)}</div>${p.risks.length ? risksHtml(p) : ''}${whyHtml(p, false)}</div>` : ''}
+  </div>`;
+}
+function tableRow(p, o = {}) {
+  return `<tr class="${p.play ? 'is-play' : ''}${o.cls ? ' ' + o.cls : ''}"><td><div class="who"><div class="av sm" aria-hidden="true">${p.ini}</div><div><div style="font-weight:600">${p.name}${p.play ? ' <span class="badge-play" style="height:20px;padding:0 7px;font-size:11px;margin-left:6px">PLAY</span>' : ''}</div><div class="pc-meta">${p.match} · ${p.time} ET</div></div></div></td>
+    <td><span class="lbl" style="color:var(--text-2)">${p.stat}</span></td>
+    <td class="r"><span class="num lp">${f1(p.line)}<span class="arr" aria-hidden="true">→</span>${f1(p.proj)}</span></td>
+    <td class="r">${edgeChip(p, true)}</td>
+    <td class="r"><div class="cf">${meter(p.chance)}<span class="num">${p.chance}%</span></div></td>
+    <td class="r"><span class="num">${prf(p.price)}</span> <span class="pc-meta">${p.book}</span></td>
+    <td class="r"><span class="num ev ${p.ev >= 0 ? 'pos' : 'neg'}" style="font-size:15px">${evf(p.ev)}</span></td>
+    <td><div class="acts"><button type="button" class="ibtn${o.inList ? ' is-on' : ''}" aria-label="Add to Prop List">${o.inList ? '✓' : '+'}</button><button type="button" class="ibtn" aria-label="Open the pick">⌄</button></div></td></tr>`;
+}
+const ICON = {
+  board: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  analyze: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+  track: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8M4 20h4"/></svg>',
+};
+const mainTabs = sel => `<div class="tabs" role="tablist">${[['board', 'Board'], ['analyze', 'Analyze'], ['track', 'Track']].map(([k, l]) => `<button type="button" role="tab" class="tab${k === sel ? ' is-sel' : ''}" aria-selected="${k === sel}">${ICON[k]}${l}</button>`).join('')}</div>`;
+const appHead = (wide) => `<div class="app-head"><div class="logo">WIN AI<small>NBA + WNBA PROPS</small></div><div class="right">${wide ? '<span class="pc-meta">11 games · first tip 7:00 PM ET</span>' : ''}<button type="button" class="ibtn" aria-label="Search">⌕</button><button type="button" class="btn secondary">Sign in</button></div></div>`;
+const footer = () => `<p class="footer">WIN AI is analytics, not betting advice. Must be 21+. If gambling is a problem, call <a href="#">1-800-GAMBLER</a>.</p>`;
+
+// ── Render ──
+const $ = id => document.getElementById(id);
+function render() {
+  $('pc-m').innerHTML = pickCard(P[0], { open: true });
+  $('pc-d').innerHTML = pickCard(P[1]);
+  $('pc-states').innerHTML = [
+    ['Default · lean over (not a PLAY)', pickCard(P[2])],
+    ['Hover (pointer only)', pickCard(P[3], { cls: 'is-hover' })],
+    ['Selected · in your Prop List', pickCard(P[5], { cls: 'is-selected' })],
+    ['Loading', pcLoading()],
+    ['Empty · no projection yet', pcEmpty(P[4])],
+    ['Error · retryable', errBox('This pick could not be loaded', 'The stats provider is not answering right now.', 'BallDontLie', true)],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame" style="padding:var(--sp-3)">${h}</div></div>`).join('');
+
+  const top = [P[5], P[0], P[1]];
+  const t3 = () => `<div class="sec-title" style="margin-top:0"><h2 class="display">Top 3 most confident</h2><span>PLAYs first, then chance</span></div><div class="t3grid">${top.map((p, i) => top3Card(p, i + 1)).join('')}</div>`;
+  $('t3-m').innerHTML = t3(); $('t3-d').innerHTML = t3();
+  $('t3-states').innerHTML = [
+    ['Hover', top3Card(P[0], 1, { cls: 'is-hover' })],
+    ['Selected · in your Prop List', top3Card(P[1], 2, { cls: 'is-selected' })],
+    ['Loading', t3Loading()],
+    ['Empty', '<div class="t3"><p class="empty">No NBA lines posted yet for today. Books usually post by late morning ET.</p></div>'],
+    ['Error · not retryable', errBox("Tonight's picks are unavailable", 'The odds account has run out of credits for this month.', 'The Odds API', false)],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame" style="padding:var(--sp-3)">${h}</div></div>`).join('');
+
+  const demo = [
+    { dir:'OVER', play:true, line:24.5, proj:27.9 }, { dir:'OVER', play:false, line:5.5, proj:6.0 }, { dir:null, play:false, line:2.5, proj:2.5 },
+    { dir:'UNDER', play:false, line:18.5, proj:16.9 }, { dir:'UNDER', play:true, line:8.5, proj:6.9 },
+  ];
+  const names = ['Strong over (PLAY)', 'Lean over', 'Neutral', 'Lean under', 'Strong under (PLAY)'];
+  $('edges').innerHTML = demo.map((d, i) => `<div style="display:grid;gap:6px;justify-items:start"><span class="state-tag" style="margin:0">${names[i]}</span>${edgeChip(d)}${edgeChip(d, true)}</div>`).join('');
+  $('ebars').innerHTML = demo.map((d, i) => `<div><p class="state-tag">${names[i]}</p>${ebar(d)}</div>`).join('');
+  $('meters').innerHTML = [44, 52, 57, 64].map(c => confRow(c)).join('') + confRow(74, { old: true }) + '<p class="pc-meta" style="margin:0">Score 74 is an older pick (confidence formula 2). It is never shown as a chance.</p>';
+
+  $('chips').innerHTML = [
+    ['Default', `<ul class="chips"><li class="chip for"><span class="ic">✓</span><span class="strong"></span>Over in 8 of last 10</li><li class="chip for"><span class="ic">✓</span>Pace +2.1 possessions</li><li class="chip against"><span class="ic">✕</span>Tough defense vs guards</li><li class="chip more">+2 more</li></ul>`],
+    ['Hover · shows the source', `<ul class="chips"><li class="chip for is-hover" title="Source: signal"><span class="ic">✓</span><span class="strong"></span>Over in 8 of last 10</li></ul><p class="pc-meta" style="margin:var(--sp-2) 0 0">Tooltip: "Signal · counts toward PLAY"</p>`],
+    ['Driver ids in plain words', `<ul class="chips"><li class="chip against"><span class="ic">✕</span>Game script ${M}0.2 proj</li><li class="chip for"><span class="ic">✓</span>Back to season form +0.1 proj</li></ul><p class="pc-meta" style="margin:var(--sp-2) 0 0">Was: "game context (total/spread/rest) ${M}0.2", "regression toward season baseline +0.1"</p>`],
+    ['Loading', `<div class="chips">${[90, 120, 70].map(w => `<span class="sk" style="height:28px;width:${w}px;border-radius:var(--r-pill)"></span>`).join('')}</div>`],
+    ['Empty', '<p class="pc-meta" style="margin:0">No strong factors either way.</p>'],
+    ['Error', '<p class="pc-meta" style="margin:0">Factors could not be worked out for this pick.</p>'],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame">${h}</div></div>`).join('');
+  $('risks').innerHTML = [
+    ['High, medium, low (sorted)', risksHtml({ risks: [['low', 'Small sample (9 games)'], ['high', 'Far from the market'], ['medium', 'Back-to-back']] })],
+    ['Hover · explains the risk', `<ul class="risks"><li class="risk medium" style="border-color:var(--warn)"><b>MEDIUM</b>Back-to-back</li></ul><p class="pc-meta" style="margin:var(--sp-2) 0 0">Tooltip: "Second game in two nights: minutes are less certain."</p>`],
+    ['Empty · no badge row at all', '<p class="pc-meta" style="margin:0">(nothing shown)</p>'],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame">${h}</div></div>`).join('');
+
+  $('controls-g').innerHTML = [
+    ['Primary button', `<div class="gallery"><button class="btn primary">Analyze prop</button><button class="btn primary is-hover">Hover</button><button class="btn primary is-pressed">Pressed</button><button class="btn primary is-focus">Focus</button><button class="btn primary" disabled>Disabled</button><button class="btn primary"><span class="spin"></span>Analyzing…</button></div>`],
+    ['Secondary and ghost', `<div class="gallery"><button class="btn secondary">Sign in</button><button class="btn secondary is-hover">Hover</button><button class="btn secondary is-pressed">Selected</button><button class="btn secondary" disabled>Disabled</button><button class="btn ghost">Why ›</button><button class="btn ghost is-hover">Why ›</button></div>`],
+    ['Icon buttons (36 px, 44 px hit area)', `<div class="gallery"><button class="ibtn" aria-label="Add">+</button><button class="ibtn is-hover" aria-label="Add, hover">+</button><button class="ibtn is-on" aria-label="In list">✓</button><button class="ibtn is-focus" aria-label="Focus">+</button><button class="ibtn" aria-label="Loading"><span class="spin"></span></button></div>`],
+    ['Main tabs · one header on every tab', `${mainTabs('board')}<div style="margin-top:var(--sp-3)" class="tabs"><button class="tab is-hover">Hover</button><button class="tab is-focus">Focus</button></div>`],
+    ['Sub-tabs', `<div class="tabs sub"><button class="tab is-sel">Props</button><button class="tab">Games</button></div>`],
+    ['Segmented filter', `<div class="gallery"><div class="seg"><button class="is-sel">NBA</button><button disabled>WNBA</button><button>Both</button></div><div class="seg"><button class="is-sel">Model</button><button class="is-hover">Blend</button></div></div><p class="pc-meta" style="margin:var(--sp-2) 0 0">WNBA is disabled in its off season, with the reason shown under the control.</p>`],
+    ['Mobile filter row · one line, 52 px', `<div class="fbar"><button class="fchip is-sel">All</button><button class="fchip">PTS</button><button class="fchip is-hover">REB</button><button class="fchip">AST</button><button class="btn secondary" style="margin-left:auto">Filters · 2</button></div>`],
+    ['Filters · empty result', `<div class="t3"><p class="empty" style="padding:var(--sp-3)">No props match these filters.</p><div style="text-align:center"><button class="btn ghost">Clear filters</button></div></div>`],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame">${h}</div></div>`).join('');
+
+  const list = [P[0], P[1], P[3], P[2], P[5]];
+  $('board-m').innerHTML = `${appHead(false)}<div style="margin:var(--sp-2) 0">${mainTabs('board')}</div>
+    <div class="pg-title"><h1 class="display">Today</h1><span class="pg-sub">Mon, Dec 14 · 11 games</span></div>
+    <div class="status"><span class="spin" aria-hidden="true"></span>Pricing tonight's props… 78 so far</div>
+    <div class="sec-title"><h2 class="display">Top 3</h2><span>PLAYs first</span></div>
+    <div class="t3grid">${top3Card(P[5], 1)}</div>
+    <div class="sec-title"><h2 class="display">Props</h2><span>78 · by chance</span></div>
+    <div class="fbar"><button class="fchip is-sel">All</button><button class="fchip">PTS</button><button class="fchip">REB</button><button class="fchip">AST</button><button class="btn secondary" style="margin-left:auto">Filters</button></div>
+    <div class="legend"><span><span class="bar"></span>PLAY</span><span>↑ over · ↓ under, edge = proj − line</span></div>
+    <div class="brows" role="list">${boardRow(P[0], { open: true })}${boardRow(P[1], { inList: true })}${boardRow(P[3])}${boardRow(P[2])}</div>${footer()}`;
+  $('board-d').innerHTML = `${appHead(true)}<div style="margin:var(--sp-2) 0">${mainTabs('board')}</div>
+    <div class="pg-title"><h1 class="display">Today</h1><span class="pg-sub">Mon, Dec 14 · 11 games · 78 props</span></div>
+    <div class="sec-title"><h2 class="display">Top 3 most confident</h2><span>PLAYs first, then chance</span></div>
+    <div class="t3grid">${top.map((p, i) => top3Card(p, i + 1)).join('')}</div>
+    <div class="sec-title"><h2 class="display">Props</h2><span>78 props · sorted by chance</span></div>
+    <div class="dfilters"><div class="seg"><button class="is-sel">All</button><button>PTS</button><button>REB</button><button>AST</button></div><div class="seg"><button class="is-sel">Any side</button><button>Over</button><button>Under</button></div><div class="seg"><button class="is-sel">Any chance</button><button>55%+</button><button>60%+</button></div><div class="search">⌕ Search players</div></div>
+    <table class="btable"><thead><tr><th>Player</th><th>Stat</th><th class="r">Line → Proj</th><th class="r">Edge</th><th class="r">Chance</th><th class="r">Best price</th><th class="r">EV</th><th><span class="sr">Actions</span></th></tr></thead>
+    <tbody>${list.map((p, i) => tableRow(p, { cls: i === 2 ? 'is-hover' : '', inList: i === 1 })).join('')}</tbody></table>${footer()}`;
+  $('board-states').innerHTML = [
+    ['Scan still running', `<div class="status"><span class="spin" aria-hidden="true"></span>Pricing tonight's props… 78 so far</div><p class="pc-meta" style="margin:0">Replaces "No live sportsbook lines right now" while lines are still arriving.</p>`],
+    ['Loading list', `<div class="brows">${[1, 2, 3].map(() => `<div class="brow"><div class="main"><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:22px;width:80%"></div></div></div>`).join('')}</div>`],
+    ['Empty · before books post', `<div class="brows"><p class="empty">No NBA lines posted yet for today. Books usually post by late morning ET.</p></div>`],
+    ['Empty · no lines after the scan', `<div class="brows"><p class="empty">No sportsbook lines tonight. The projections below are the model's numbers only, with no line to call against.</p></div>`],
+    ['Error · retryable', errBox('The props could not be loaded', 'The odds feed did not answer.', 'The Odds API', true)],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame">${h}</div></div>`).join('');
+
+  const prow = (p, res, o = {}) => `<div class="prow${o.cls ? ' ' + o.cls : ''}"><div><div class="nm">${p.name}</div><div class="sub">${callPill(p)}<span class="num">${f1(p.line)} → ${f1(p.proj)}</span><span class="num">${p.chance}%</span></div></div><span class="res ${res}">${res}</span><button class="ibtn" aria-label="Remove from list">✕</button></div>`;
+  $('plist').innerHTML = [
+    ['Default · signed in', `<div class="plist"><div class="sum"><span class="lbl">Graded</span><span class="num">41–29 · 58.6% · <span style="color:var(--pos)">+6.2 u</span></span></div><div class="day">Today</div>${prow(P[0], 'pending')}${prow(P[1], 'pending', { cls: 'is-hover' })}<div class="day">Sun, Dec 13</div>${prow(P[5], 'win')}${prow(P[3], 'loss')}</div>`],
+    ['Empty · signed in', `<div class="plist"><p class="empty">Your list is empty. Tap + on any prop to save it.</p></div>`],
+    ['Signed out · one message only', `<div class="signin"><h3>Sign in to keep a list</h3><p>Saved props are private to you. Browsing the app does not need an account.</p><button class="btn primary">Sign in</button></div>`],
+    ['Loading', `<div class="plist">${[1, 2, 3].map(() => `<div class="prow"><div class="skel"><div class="sk" style="height:14px;width:50%"></div><div class="sk" style="height:22px;width:70%"></div></div></div>`).join('')}</div>`],
+    ['Error', errBox('Your list could not be loaded', 'Check your connection, then try again.', null, true)],
+  ].map(([t, h]) => `<div><p class="state-tag">${t}</p><div class="frame frame-m" style="width:100%">${h}</div></div>`).join('');
+
+  $('ba-pc').innerHTML = pickCard(P[1]);
+  $('ba-board').innerHTML = `<div class="fbar"><button class="fchip is-sel">All</button><button class="fchip">PTS</button><button class="fchip">REB</button><button class="fchip">AST</button><button class="btn secondary" style="margin-left:auto">Filters</button></div><div class="brows" role="list">${boardRow(P[3])}${boardRow(P[1])}${boardRow(P[2])}${boardRow(P[0])}${boardRow(P[5])}</div>`;
+
+  renderTokens();
+}
+
+// ── Token display, measured live in the current theme ──
+const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const lum = h => { const n = parseInt(h.slice(1), 16); return 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+function renderTokens() {
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue('--' + k).trim();
+  const text = ['text', 'text-2', 'text-3', 'accent', 'over', 'under', 'pos', 'neg', 'warn'];
+  const surf = ['bg', 'surface-1', 'surface-2', 'surface-3'];
+  const fills = ['conf-low', 'conf-fair', 'conf-good', 'conf-high'];
+  const card = v('surface-1'), track = v('surface-3');
+  $('swatches').innerHTML = [
+    ...surf.map(k => [k, 'surface', null]),
+    ...text.map(k => [k, 'text', ratio(v(k), card)]),
+    ...fills.map(k => [k, 'meter fill', ratio(v(k), track)]),
+  ].map(([k, kind, r]) => `<div class="sw"><div class="chip-c" style="background:var(--${k})"></div><div class="meta"><b>--${k}</b><span>${v(k)} · ${kind}${r ? ` · ${r.toFixed(2)}:1 ${r >= (kind === 'text' ? 4.5 : 3) ? '✓' : '✕'}` : ''}</span></div></div>`).join('');
+  $('typescale').innerHTML = [
+    ['--fs-hero', 'num', '24.5 → 27.9'], ['--fs-h1', 'display', 'Today'], ['--fs-h2', 'display', 'Top 3 most confident'], ['--fs-h3', 'body', 'Jordan Sample'],
+    ['--fs-num-l', 'num', '8.5 → 6.9'], ['--fs-num-m', 'num', '62% · +4.1% · −110'], ['--fs-body', 'body', 'Over 24.5: the model projects 27.9 and he has gone over in 8 of his last 10.'],
+    ['--fs-small', 'body', 'Harbor @ Summit · 7:00 PM ET · Book A'], ['--fs-label', 'label', 'Line · Proj · Edge'],
+  ].map(([k, fam, s]) => `<div class="typerow"><code>${k} · ${v(k.slice(2))}</code><span class="${fam === 'num' ? 'num' : fam === 'display' ? 'display' : fam === 'label' ? 'lbl' : ''}" style="font-size:var(${k})${fam === 'body' && k === '--fs-h3' ? ';font-weight:600' : ''}">${s}</span></div>`).join('');
+  $('spacing').innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => `<div class="spacebar"><code style="width:72px">--sp-${n}</code><i style="width:var(--sp-${n})"></i>${v('sp-' + n)}</div>`).join('');
+}
+
+document.querySelectorAll('[data-brand-btn]').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.dataset.brand = b.dataset.brandBtn;
+  document.querySelectorAll('[data-brand-btn]').forEach(x => { x.classList.toggle('is-sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  renderTokens();
+}));
+render();
+</script>
+</body>
+</html>
