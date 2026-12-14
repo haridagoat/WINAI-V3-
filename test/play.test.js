@@ -48,3 +48,25 @@ test('server: only NBA rows get the PLAY fields, and PLAY picks are logged even 
   const wnbaRoute = src.slice(src.indexOf("app.get('/api/wnba/prop-context'"), src.indexOf("app.get('/api/prop-context'"));
   assert.ok(!/nbaPickFields|pick: \(\(\)/.test(wnbaRoute), 'the WNBA analyzer is untouched');
 });
+
+test('confidence v3 is the called side chance as 0-100, and nothing for a missing or impossible chance', () => {
+  assert.equal(play.confidenceFromChance(0.574), 57);
+  assert.equal(play.confidenceFromChance(null), null);
+  assert.equal(play.confidenceFromChance(1.2), null);
+  assert.equal(play.CONFIDENCE_V3, 3);
+});
+
+test('NBA Top 3: PLAYs rank first, then confidence; without playsFirst the order is unchanged', () => {
+  const picksLib = require('../lib/picks');
+  const row = (player, confidence, isPlay) => ({ player, propType: 'points', direction: 'OVER', confidence, play: isPlay, realEdge: { expectedValue: -0.02 } });
+  const rows = [row('A', 70, false), row('B', 55, true), row('C', 65, false), row('D', 52, true)];
+  assert.deepEqual(picksLib.mostConfident(rows, 3, { playsFirst: true }).map(r => r.player), ['B', 'D', 'A']);
+  assert.deepEqual(picksLib.mostConfident(rows, 3).map(r => r.player), ['A', 'C', 'B']);
+});
+
+test('server: NBA rows carry confidence v3 with the old score as reliability; WNBA keeps the old score', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(src, /if \(pick\) Object\.assign\(pick, \{ confidence: conf3 \?\? projection\.confidence, confVersion: conf3 != null \? playLib\.CONFIDENCE_V3/);
+  assert.match(src, /picksLib\.mostConfident\(results, 10, \{ playsFirst: league === 'nba' \}\)/);
+  assert.match(src, /confVersion: r\.confVersion \?\? CONFIDENCE_FORMULA_VERSION/);
+});

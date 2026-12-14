@@ -2946,6 +2946,9 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
   const signals = fullSignals ? fullSignals.agreement : null;
   // NBA only (PLAN.md schema): factors[], risk_flags[] and the PLAY call. WNBA rows are left exactly as they were.
   const pick = league === 'nba' && best ? nbaPickFields({ signals: fullSignals, rawProjection, side: best.side, ev: best.ev, bookCount: cand.bookCount, minutesStability: signalCtx?.playerStats?.minutesStability }) : null;
+  // NBA confidence v3: the called side's chance, 0-100; the old 25-97 score moves to `reliability` (MODEL.md). WNBA keeps the old score.
+  const conf3 = pick ? playLib.confidenceFromChance(best.prob) : null;
+  if (pick) Object.assign(pick, { confidence: conf3 ?? projection.confidence, confVersion: conf3 != null ? playLib.CONFIDENCE_V3 : CONFIDENCE_FORMULA_VERSION, reliability: rawProjection.confidence, reliabilityBreakdown: rawProjection.confidenceBreakdown || null });
   const prob = best
     ? { overProbability: round3(best.side === 'over' ? best.prob : 1 - best.prob), underProbability: round3(best.side === 'under' ? best.prob : 1 - best.prob), pushProbability: best.push }
     : null;
@@ -4021,7 +4024,10 @@ app.get('/api/prop-context', async (req, res) => {
       const cand = { propType: propType || 'points', line: propLines?.softestLine ?? liveMarket.line, book: liveMarket.book, consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount };
       const sig = signalAgreementFor({ league: 'nba', cand, playerStats, rawProjection: mathProjection, gameContext, h2hStats, oppRanks, oppAdvanced, line: liveMarket.line, edge: liveMarket.edge, ev, totalTeams: 30, full: true });
       return { league: 'nba', propType: propType || 'points', line: liveMarket.line, book: liveMarket.book, direction: liveMarket.side, projection: mathProjection.projection, edge: liveMarket.edge,
-        consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount, realEdge: liveMarket.realEdge, confidence: mathProjection.confidence,
+        consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount, realEdge: liveMarket.realEdge,
+        confidence: playLib.confidenceFromChance(side === 'over' ? liveMarket.overProbability : liveMarket.underProbability) ?? mathProjection.confidence,
+        confVersion: playLib.confidenceFromChance(side === 'over' ? liveMarket.overProbability : liveMarket.underProbability) != null ? playLib.CONFIDENCE_V3 : CONFIDENCE_FORMULA_VERSION,
+        reliability: mathProjection.confidence, reliabilityBreakdown: mathProjection.confidenceBreakdown || null,
         ...nbaPickFields({ signals: sig, rawProjection: mathProjection, side, ev, bookCount: liveMarket.bookCount, minutesStability: playerStats?.minutesStability }),
         signals: sig ? sig.agreement : null };
     })(),
@@ -4527,7 +4533,7 @@ function autoLogSlatePicks(league, results) {
       projection: r.projection, modelProjection: r.modelProjection ?? null, blendedProjection: r.blendedProjection ?? null, verdict: r.direction,
       edge: r.edge, confidence: r.confidence,
       closingLine: null, result: null, actualStat: null, clv: null, notes: '',
-      source: 'auto', sideRule: 'projection', confVersion: CONFIDENCE_FORMULA_VERSION,
+      source: 'auto', sideRule: 'projection', confVersion: r.confVersion ?? CONFIDENCE_FORMULA_VERSION, ...(r.reliability != null ? { reliability: r.reliability } : {}),
       book: r.book ?? null, openConsensus: r.consensusLine ?? null,
       // What calibration and the backtest score later: the model's RAW chance for
       // the logged side, the price it was compared to, and the EV that implied.
@@ -4712,7 +4718,7 @@ async function computeTopPlays(league) {
   // The three most confident props on the whole slate, one per player, whatever their expected value (ordering is by confidence, ties to the higher EV).
   // A Top 3 pick that is not one of its game's three best by value is not a best bet candidate (bestBet stays false), since the best-bet rules pick from the game picks.
   // Once the first complete scan of the day has produced three, they are frozen for the rest of the day (see freezeTopPlays): lines move and games get topped up, but the list on the page does not.
-  const ranked = picksLib.mostConfident(results, 10);
+  const ranked = picksLib.mostConfident(results, 10, { playsFirst: league === 'nba' });   // NBA: PLAYs first, then confidence v3 (MODEL.md)
   const toPlay = r => ({
       player: r.player, playerId: lookupPlayerId(league, r.player), team: r.team, opponent: r.opponent,
       homeTeam: r.homeTeam ?? null, awayTeam: r.awayTeam ?? null,
@@ -4722,6 +4728,7 @@ async function computeTopPlays(league) {
       overProbability: r.overProbability ?? null, underProbability: r.underProbability ?? null,
       priceSide: r.priceSide ?? null, priceEv: r.priceEv ?? null, consensusLine: r.consensusLine ?? null, bookCount: r.bookCount ?? null, marketEdge: r.marketEdge ?? null,
       realEdge: r.realEdge ?? null, bestBet: !!r.bestBet,
+      ...(r.schemaVersion ? { schemaVersion: r.schemaVersion, confVersion: r.confVersion ?? null, reliability: r.reliability ?? null, play: r.play ?? null, playReason: r.playReason ?? null, factors: r.factors || [], risk_flags: r.risk_flags || [] } : {}),
   });
   return {
     league, generatedAt: new Date().toISOString(),
@@ -6421,6 +6428,15 @@ app.get('/api/clv', (req, res) => {
       negativeCLV: clvEntries.filter(e => e.clv < 0).length,
       byConfidenceTier,
       confidenceTierExcluded,
+      // NBA picks from confidence v3 on (a 0-100 chance, not the old score): their own bands, never mixed with the tiers above.
+      byConfidenceBandV3: (() => {
+        const v3 = withResult.filter(e => e.confVersion === 3 && e.confidence != null), out = {};
+        for (const [band, lo, hi] of [['60+', 60, 101], ['55-60', 55, 60], ['50-55', 50, 55], ['under 50', 0, 50]]) {
+          const g = v3.filter(e => e.confidence >= lo && e.confidence < hi), w = g.filter(e => e.result === 'WIN').length;
+          out[band] = { graded: g.length, wins: w, winRate: g.length ? parseFloat((w / g.length * 100).toFixed(1)) : null };
+        }
+        return out;
+      })(),
       // Market movement after each auto pick was flagged (see applyCLV):
       // the fast read on whether the model is ahead of the market, long
       // before enough picks are graded for win rate to mean anything.
