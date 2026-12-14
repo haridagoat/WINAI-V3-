@@ -27,6 +27,7 @@ const mainLineOf = market.mainLine;   // not `market.mainLine` at the call sites
 const evaluateLib = require('./lib/evaluate');
 const { buildGradingReport, top3Result } = require('./lib/report');
 const picksLib = require('./lib/picks');
+const playLib = require('./lib/play');                 // factors[], risk_flags[] and the PLAY call for an NBA pick
 const signalsLib = require('./public/signals.js');   // the same rules the analyzer page uses for its For / Against lists
 const modelParams = require('./lib/params');
 const dvpLib = require('./lib/dvp');
@@ -2908,7 +2909,7 @@ function nbaOppRanksFor(nbaStats, opponent) {
 }
 // How much of the plain evidence (hit rate, season average, defense, minutes ...) points the same way as a pick: the agreement score recorded with every
 // logged pick, so that after a few hundred graded picks we can check whether agreement predicts wins (see lib/signalrecord.js). Never throws: a pick is logged without it.
-function signalAgreementFor({ league, cand, playerStats, rawProjection, gameContext, h2hStats, oppRanks, oppAdvanced, line, edge, ev, totalTeams }) {
+function signalAgreementFor({ league, cand, playerStats, rawProjection, gameContext, h2hStats, oppRanks, oppAdvanced, line, edge, ev, totalTeams, full = false }) {
   try {
     if (edge == null || !rawProjection) return null;
     const st = playerStats || {}, gc = gameContext || {}, propType = cand.propType;
@@ -2926,8 +2927,14 @@ function signalAgreementFor({ league, cand, playerStats, rawProjection, gameCont
       propLines: { softestLine: cand.line, softestBook: cand.book, consensusLine: cand.consensusLine, bookCount: cand.bookCount },
       ev, cb: rawProjection.confidenceBreakdown,
     });
-    return out.agreement;
+    return full ? out : out.agreement;   // full: every fact too, for the NBA pick's factors[] and risk_flags[] (lib/play.js)
   } catch (_) { return null; }
+}
+// The fields PLAN.md's shared schema adds to an NBA pick: factors[], risk_flags[], play, playReason, schemaVersion. Never throws.
+function nbaPickFields({ signals, rawProjection, side, ev, bookCount, minutesStability }) {
+  try {
+    return { schemaVersion: 1, ...playLib.pickFields({ signals, drivers: rawProjection?.drivers || [], side, ev, bookCount, minutesStability, rule: modelParams.get().play }) };
+  } catch (_) { return { schemaVersion: 1, factors: [], risk_flags: [], play: false, playReason: 'Could not be worked out.' }; }
 }
 function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, rawProjection, signalCtx }) {
   const projection = blendWithMarket(rawProjection, cand.consensusLine, cand.bookCount, cand.propType);
@@ -2935,7 +2942,10 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
   const best = a && a.best, value = a && a.value;          // best = the call (the projection's side); value = the better-price side
   const line = best ? best.line : cand.line;
   const edge = calcEdgeScore(rawProjection.projection, line);
-  const signals = signalCtx ? signalAgreementFor({ league, cand, rawProjection, line, edge, ev: best ? buildRealEdge(best)?.expectedValue : null, ...signalCtx }) : null;
+  const fullSignals = signalCtx ? signalAgreementFor({ league, cand, rawProjection, line, edge, ev: best ? buildRealEdge(best)?.expectedValue : null, ...signalCtx, full: true }) : null;
+  const signals = fullSignals ? fullSignals.agreement : null;
+  // NBA only (PLAN.md schema): factors[], risk_flags[] and the PLAY call. WNBA rows are left exactly as they were.
+  const pick = league === 'nba' && best ? nbaPickFields({ signals: fullSignals, rawProjection, side: best.side, ev: best.ev, bookCount: cand.bookCount, minutesStability: signalCtx?.playerStats?.minutesStability }) : null;
   const prob = best
     ? { overProbability: round3(best.side === 'over' ? best.prob : 1 - best.prob), underProbability: round3(best.side === 'under' ? best.prob : 1 - best.prob), pushProbability: best.push }
     : null;
@@ -2966,6 +2976,7 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
     projection: rawProjection.projection, modelProjection: rawProjection.projection, blendedProjection: projection.marketBlendProjection ?? rawProjection.projection, confidence: projection.confidence,
     edge, ...(prob || {}),
     realEdge: best ? buildRealEdge(best) : null,
+    ...(pick || {}),
     signals,
     scan,
   };
@@ -4003,6 +4014,17 @@ app.get('/api/prop-context', async (req, res) => {
     dataAvailable:      nbaStats?.dataAvailable || {},
     mathProjection,     // Independent mathematical projection
     liveMarket,         // Real edge/EV/Kelly against the live market line
+    // The NBA pick in the shared schema (PLAN.md): the call against the live market with factors[], risk_flags[] and PLAY. null with no market.
+    pick: (() => {
+      if (!liveMarket || !mathProjection) return null;
+      const side = String(liveMarket.side || '').toLowerCase(), ev = liveMarket.realEdge?.expectedValue ?? null;
+      const cand = { propType: propType || 'points', line: propLines?.softestLine ?? liveMarket.line, book: liveMarket.book, consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount };
+      const sig = signalAgreementFor({ league: 'nba', cand, playerStats, rawProjection: mathProjection, gameContext, h2hStats, oppRanks, oppAdvanced, line: liveMarket.line, edge: liveMarket.edge, ev, totalTeams: 30, full: true });
+      return { league: 'nba', propType: propType || 'points', line: liveMarket.line, book: liveMarket.book, direction: liveMarket.side, projection: mathProjection.projection, edge: liveMarket.edge,
+        consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount, realEdge: liveMarket.realEdge, confidence: mathProjection.confidence,
+        ...nbaPickFields({ signals: sig, rawProjection: mathProjection, side, ev, bookCount: liveMarket.bookCount, minutesStability: playerStats?.minutesStability }),
+        signals: sig ? sig.agreement : null };
+    })(),
     // Player
     playerStats,
     playerSeasonStats,
@@ -4479,7 +4501,11 @@ const MIN_PICK_EV = () => modelParams.get().market.minEv ?? 0.03;
 function isRealPick(r) { return !!(r && r.realEdge && r.realEdge.expectedValue != null && r.realEdge.expectedValue >= MIN_PICK_EV() && r.direction); }
 
 function autoLogSlatePicks(league, results) {
-  const withEdge = picksLib.flattenPicks(picksLib.topPicksPerGame(results));      // the top three in each game
+  const top = picksLib.flattenPicks(picksLib.topPicksPerGame(results));           // the top three in each game (logged as leans unless they are PLAYs)
+  // NBA: every PLAY is logged too, even when it is not in its game's top three by EV, so the PLAY record can be graded on its own (MODEL.md).
+  const inTop = new Set(top.map(r => `${r.player}|${r.propType}`));
+  const plays = league === 'nba' ? (results || []).filter(r => r && r.play === true && r.direction && !inTop.has(`${r.player}|${r.propType}`)) : [];
+  const withEdge = [...top, ...plays];
   if (!withEdge.length) return 0;
   const today = getToday();
   const entries = loadCLV();
@@ -4508,6 +4534,7 @@ function autoLogSlatePicks(league, results) {
       modelProb: r.realEdge?.modelProb ?? null, price: r.realEdge?.price ?? null, ev: r.realEdge?.expectedValue ?? null,
       marketProb: r.realEdge?.fairMarketProb ?? null, finalProb: r.realEdge?.finalProb ?? null,
       signals: r.signals ?? null,   // how much of the plain evidence pointed the same way (public/signals.js); read back by lib/signalrecord.js once enough picks are graded
+      ...(r.play != null ? { play: r.play, playReason: r.playReason ?? null, factorIds: (r.factors || []).filter(f => f.source === 'signal').map(f => f.id), riskFlagIds: (r.risk_flags || []).map(f => `${f.id}:${f.severity}`) } : {}),
     });
     added++;
   }
