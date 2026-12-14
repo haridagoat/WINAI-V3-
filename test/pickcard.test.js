@@ -10,43 +10,65 @@ const pick = (over = {}) => ({
   schemaVersion: 1, league: 'nba', player: 'Jalen Brunson', propType: 'points', line: 26.5, book: 'DraftKings', direction: 'UNDER',
   projection: 24.1, edge: -2.4, confidence: 58, confVersion: 3, reliability: 71, play: true, playReason: '2 strong factors for UNDER (hit, season), EV 1.2%.',
   realEdge: { expectedValue: 0.012 },
-  factors: [{ id: 'hit', label: 'Stays under 7 of 10', favors: 'under', weight: 0.6, value: null, source: 'signal' }, { id: 'drv_pace', label: 'pace environment', favors: 'over', weight: null, value: 0.8, source: 'driver' }, { id: 'season', label: 'Season average 23.8', favors: 'under', weight: 0.7, value: null, source: 'signal' }],
+  factors: [{ id: 'hit', label: 'Stays under 7 of 10', favors: 'under', weight: 0.6, value: null, source: 'signal' }, { id: 'drv_pace_environment', label: 'pace environment', favors: 'over', weight: null, value: 0.8, source: 'driver' }, { id: 'season', label: 'Season average 23.8', favors: 'under', weight: 0.7, value: null, source: 'signal' }],
   risk_flags: [{ id: 'thin_sample', label: 'Small sample', severity: 'low' }, { id: 'far_from_line', label: 'Far from the market', severity: 'high' }],
   ...over,
 });
 
-test('the card shows the call, line, projection, edge, EV, confidence as a chance, and the PLAY badge', () => {
-  const h = PC.render(pick());
-  assert.match(h, /UNDER 26\.5 PTS/); assert.match(h, /DraftKings/); assert.match(h, /pc-badge pc-play">PLAY/);
-  assert.match(h, /<span>Projection<\/span><b>24\.1<\/b>/); assert.match(h, /<span>Edge<\/span><b>−2\.4<\/b>/); assert.match(h, /EV at price<\/span><b>\+1\.2%/);
-  assert.match(h, /Chance this side wins<\/span><b>58%<\/b>/); assert.match(h, /role="meter"[^>]*aria-valuenow="58"/);
+test('the card shows the call, line and projection as the hero, edge, EV, price, confidence as a chance with its level, and the PLAY badge', () => {
+  const h = PC.render(pick({ realEdge: { expectedValue: 0.012, price: -110 } }));
+  assert.match(h, /pc-call pc-dir-under"><span aria-hidden="true">↓<\/span> UNDER 26\.5 PTS/); assert.match(h, /pc-price">−110 DraftKings/); assert.match(h, /pc-badge pc-play">PLAY/);
+  assert.match(h, /<div class="pc-hero"><span>Line<\/span><b>26\.5<\/b><\/div>/); assert.match(h, /<span>Projection<\/span><b>24\.1<\/b>/);
+  assert.match(h, /pc-edge pc-strong-under"[^>]*><span>Edge<\/span><i aria-hidden="true">↓<\/i><b>−2\.4<\/b>/); assert.match(h, /EV at price<\/span><b class="pc-pos">\+1\.2%/);
+  assert.match(h, /role="meter" aria-label="Chance to win, 58 percent, good"[^>]*aria-valuenow="58"/); assert.match(h, /<b>58%<\/b><span class="pc-lv">Good<\/span>/);
   assert.match(h, /aria-label="Line 26\.5, projection 24\.1"/);
+  assert.ok(h.indexOf('pc-hero') < h.indexOf('pc-scale') && h.indexOf('pc-scale') < h.indexOf('pc-meter') && h.indexOf('pc-meter') < h.indexOf('pc-chips') && h.indexOf('pc-chips') < h.indexOf('pc-why'), 'numbers, bar, chance, reasons, write-up');
 });
 
-test('edge colour: green for an over PLAY, red for an under PLAY, neutral for anything that is not a PLAY', () => {
+test('line and projection always carry one decimal; confidence levels follow the /api/clv bands', () => {
+  assert.match(PC.render(pick({ line: 3, projection: 3.4 })), /<span>Line<\/span><b>3\.0<\/b>/);
+  const lv = c => PC.confidenceOf(pick({ confidence: c })).level;
+  assert.deepEqual([lv(49.4), lv(50), lv(54.4), lv(55), lv(59.4), lv(60), lv(83)], ['low', 'fair', 'fair', 'good', 'good', 'high', 'high']);
+});
+
+test('edge on five steps from the side and the PLAY flag only: strong for a PLAY, lean otherwise, neutral with no call or a 0.0 edge', () => {
   assert.equal(PC.edgeTone(pick()), 'under'); assert.equal(PC.edgeTone(pick({ direction: 'OVER' })), 'over');
   assert.equal(PC.edgeTone(pick({ play: false })), 'neutral'); assert.equal(PC.edgeTone(pick({ play: null })), 'neutral');
-  assert.match(PC.render(pick({ play: false })), /pc-badge pc-lean">LEAN/);
-  assert.match(PC.render(pick({ play: false })), /pc-edge pc-neutral/);
+  assert.equal(PC.edgeStep(pick(), -2.4), 'strong-under'); assert.equal(PC.edgeStep(pick({ direction: 'OVER' }), 2), 'strong-over');
+  assert.equal(PC.edgeStep(pick({ play: false }), -2.4), 'lean-under'); assert.equal(PC.edgeStep(pick({ direction: 'OVER', play: null }), 1), 'lean-over');
+  assert.equal(PC.edgeStep(pick({ direction: null }), 1), 'neutral'); assert.equal(PC.edgeStep(pick(), 0.04), 'neutral');
+  const lean = PC.render(pick({ play: false }));
+  assert.match(lean, /pc-edge pc-lean-under/); assert.doesNotMatch(lean, /pc-badge/, 'not a PLAY: no badge, its absence says it');
+  assert.match(PC.render(pick({ edge: 0, projection: 26.5 })), /pc-edge pc-neutral"[^>]*><span>Edge<\/span><b>/, 'neutral has no arrow');
 });
 
 test('an older pick (confVersion 2) shows its score as a score, never as a chance', () => {
   const c = PC.confidenceOf(pick({ confidence: 74.3, confVersion: 2 }));
-  assert.deepEqual(c, { value: 74, isChance: false, label: 'Confidence score' });
+  assert.deepEqual(c, { value: 74, isChance: false, label: 'Confidence score', level: null });
   const h = PC.render(pick({ confidence: 74.3, confVersion: 2 }));
-  assert.match(h, /Confidence score<\/span><b>74<\/b>/); assert.doesNotMatch(h, /<b>74%<\/b>/);
+  assert.match(h, /Confidence score<\/span>[\s\S]*?<b>74<\/b><\/div>/, 'a score: no %, no level word'); assert.match(h, /pc-fill pc-lv-fair/); assert.doesNotMatch(h, /<b>74%<\/b>/);
   assert.equal(PC.confidenceOf(pick({ confidence: null })), null);
 });
 
 test('factor chips: for the call first and marked, then against; risks sorted high to low; the reason collapsed', () => {
   const h = PC.render(pick());
-  const forA = h.indexOf('Stays under 7 of 10'), forB = h.indexOf('Season average 23.8'), against = h.indexOf('pace environment');
+  const forA = h.indexOf('Stays under 7 of 10'), forB = h.indexOf('Season average 23.8'), against = h.indexOf('Game pace');
   assert.ok(forA > 0 && forB > 0 && against > forB, 'for chips before against chips');
-  assert.match(h, /pc-chip pc-for"><span class="pc-chip-mark" aria-hidden="true">✓<\/span><span class="pc-sr">For the pick: <\/span>Stays under 7 of 10 · strong/);
-  assert.match(h, /pc-chip pc-against">.*pace environment \+0\.8/);
+  assert.match(h, /pc-chip pc-for"><span class="pc-chip-mark" aria-hidden="true">✓<\/span><span class="pc-sr">For the pick: <\/span><span class="pc-dot" aria-hidden="true"><\/span>Stays under 7 of 10<span class="pc-sr"> \(strong\)<\/span>/);
+  assert.match(h, /pc-chip pc-against">.*Game pace \+0\.8 proj/);
   assert.ok(h.indexOf('Far from the market') < h.indexOf('Small sample'), 'high severity first');
   assert.match(h, /<details class="pc-why"><summary>Why this pick<\/summary>/); assert.doesNotMatch(h, /<details[^>]* open/, 'collapsed by default');
   assert.match(PC.render(pick({ factors: [] })), /No strong factors either way/);
+});
+
+test('driver factors read in plain words; an unknown one keeps its label in sentence case; more than three a side fold away', () => {
+  assert.equal(PC.factorLabel({ id: 'drv_game_context_total_spread_rest', label: 'game context (total/spread/rest)', source: 'driver' }), 'Game script');
+  assert.equal(PC.factorLabel({ id: 'drv_h2h_blend_4_games', label: 'H2H blend (4 games)', source: 'driver' }), 'Head-to-head history');
+  assert.equal(PC.factorLabel({ id: 'drv_something_new', label: 'something new', source: 'driver' }), 'Something new');
+  assert.equal(PC.factorLabel({ id: 'hit', label: 'Stays under 7 of 10', source: 'signal' }), 'Stays under 7 of 10');
+  const many = Array.from({ length: 5 }, (_, i) => ({ id: 'f' + i, label: 'Under reason ' + i, favors: 'under', weight: 0.3 }));
+  const h = PC.render(pick({ factors: many }));
+  assert.match(h, /<details class="pc-morechips"><summary>\+2 more<\/summary>/); assert.ok(h.indexOf('Under reason 2') < h.indexOf('pc-morechips') && h.indexOf('Under reason 3') > h.indexOf('pc-morechips'));
 });
 
 test('the 4c narrative is shown when present, marked when it is the auto-generated fallback', () => {
@@ -70,7 +92,7 @@ test('missing numbers never break the card; no projection says so', () => {
 });
 
 test('loading, empty and error states (the error names the source and offers Try again only when it can help)', () => {
-  assert.match(PC.loading(), /role="status"/); assert.match(PC.empty(), /No NBA lines posted yet for today\./);
+  assert.match(PC.loading(), /role="status"/); assert.match(PC.loading('Ranking picks'), /Ranking picks…<\/p>/, 'loading says what is loading'); assert.match(PC.empty(), /No NBA lines posted yet for today\./);
   const e = PC.error({ message: 'ESPN is not answering.', code: 'feed_unavailable', retryable: true, source: 'espn' }, 'data-retry="x"');
   assert.match(e, /role="alert"/); assert.match(e, /Source: ESPN/); assert.match(e, /Try again/);
   assert.doesNotMatch(PC.error({ message: 'No such player.', code: 'name_not_found', retryable: false }, 'data-retry="x"'), /Try again/);

@@ -493,46 +493,79 @@
 
   .top-plays-empty{color:var(--muted);font-family:var(--body);font-size:11px;padding:6px 0;}
   /* NBA pick card (public/pickcard.js). Colours from the palette above; every text pair checked to 4.5:1 or better (test/pickcard.test.js). */
-  .pick-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
-  .pick-card.pc-tone-over{border-color:var(--pos-line)}.pick-card.pc-tone-under{border-color:var(--neg-line)}
-  .pc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-  .pc-player{font-weight:600;font-size:15px}
-  .pc-call{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.03em;line-height:1}
-  .pc-book{color:var(--muted);font-size:13px}
-  .pc-badge{margin-left:auto;font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.14em;padding:4px 10px;border-radius:999px}
-  .pc-play{background:var(--pos-bg);color:var(--green);border:1px solid var(--pos-line)}
-  .pc-lean{background:var(--surface2);color:var(--muted2);border:1px solid var(--border2)}
-  .pc-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .pc-num{background:var(--surface2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
-  .pc-num span{color:var(--muted);font-size:12px}.pc-num b{font-size:18px;font-variant-numeric:tabular-nums}
-  .pc-edge.pc-over b{color:var(--green)}.pc-edge.pc-under b{color:var(--red)}.pc-edge.pc-neutral b{color:var(--text)}
-  .pc-scale{position:relative;height:46px;margin:4px 6px 0}
-  .pc-track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:var(--surface3)}
-  .pc-gap{position:absolute;top:12px;height:6px;border-radius:3px;background:var(--muted)}
-  .pc-gap.pc-over{background:var(--green)}.pc-gap.pc-under{background:var(--red)}
-  .pc-mark{position:absolute;top:4px;width:2px;height:22px;background:var(--text);transform:translateX(-1px)}
-  .pc-mark span{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--muted2)}
-  .pc-mark.pc-proj{background:var(--gold2)}.pc-mark.pc-proj span{color:var(--text);font-weight:600;top:-18px}
-  .pc-conf-h{display:flex;justify-content:space-between;font-size:13px;color:var(--muted2)}.pc-conf-h b{color:var(--text);font-variant-numeric:tabular-nums}
-  .pc-meter{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden;margin-top:4px}.pc-fill{height:100%;background:var(--green)}
-  .pc-chips,.pc-risks{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
-  .pc-chip{font-size:13px;padding:5px 10px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
-  .pc-for{background:var(--pos-bg);color:var(--text);border:1px solid var(--pos-line)}.pc-for .pc-chip-mark{color:var(--green)}
-  .pc-against{background:var(--surface2);color:var(--muted2);border:1px solid var(--border2)}
-  .pc-risk{font-size:13px;color:var(--text);background:var(--surface2);border-radius:8px;padding:5px 10px}
-  .pc-sev{font-family:var(--label);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
-  .pc-sev-high{background:var(--neg-bg);border:1px solid var(--neg-line)}.pc-sev-high .pc-sev{color:var(--red)}
-  .pc-sev-medium .pc-sev{color:var(--muted2)}.pc-sev-low .pc-sev{color:var(--muted)}
-  .pc-why summary{cursor:pointer;color:var(--muted2);font-size:13px;min-height:44px;display:flex;align-items:center}
+  /* ── The NBA pick card (public/pickcard.js; design/DESIGN.md §4.1). Line → projection is the hero, the edge beside it, then chance and EV,
+       then the reasons; the write-up stays collapsed. Two columns once the card itself is 640 px wide, wherever it sits. ── */
+  .pick-card{container-type:inline-size;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);margin:0 0 var(--sp-4)}
+  .pc-in{padding:var(--sp-4);display:grid;gap:var(--sp-4)}
+  .pc-main,.pc-side{display:grid;gap:var(--sp-4);align-content:start;min-width:0}
+  .pc-side:not(:has(*)){display:none}
+  @container (min-width:640px){.pc-in{grid-template-columns:1.1fr 1fr;column-gap:var(--sp-8);padding:var(--sp-5)}.pc-head,.pc-why{grid-column:1/-1}}
+  .pc-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3)}
+  .pc-player{font-weight:600;font-size:var(--fs-h3);line-height:var(--lh-snug)}
+  .pc-call{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-pill);border:1px solid var(--border-strong);font-family:var(--font-label);font-weight:700;font-size:var(--fs-small);letter-spacing:.04em;color:var(--text-2)}
+  .pc-dir-over{color:var(--over);border-color:var(--over-line);background:var(--over-soft)}
+  .pc-dir-under{color:var(--under);border-color:var(--under-line);background:var(--under-soft)}
+  .pc-badge{margin-left:auto;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:var(--r-pill);font-family:var(--font-label);font-weight:700;font-size:var(--fs-label);letter-spacing:.12em}
+  .pc-play{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+  .pc-nums{display:flex;align-items:flex-end;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5)}
+  .pc-hero{display:flex;flex-direction:column;gap:2px}
+  .pc-hero span,.pc-k,.pc-money>span:first-child,.pc-edge span{font-family:var(--font-label);font-size:var(--fs-label);font-weight:600;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3)}
+  .pc-hero b{font-family:var(--font-num);font-weight:600;font-size:var(--fs-hero);line-height:1;color:var(--text-2)}
+  .pc-hero-proj b{color:var(--text)}
+  .pc-arrow{font-size:28px;line-height:1;color:var(--text-3);padding-bottom:4px}
+  .pc-edge{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;margin-bottom:3px;border-radius:var(--r-pill);border:1px solid transparent;font-weight:600;font-size:16px}
+  .pc-edge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pc-edge i{font-style:normal}
+  .pc-strong-over.pc-edge{background:var(--over-soft);border-color:var(--over-line);color:var(--over);font-weight:700}
+  .pc-lean-over.pc-edge{border-color:var(--over-line);color:var(--over)}
+  .pc-neutral.pc-edge{background:var(--surface-2);color:var(--text-2)}
+  .pc-lean-under.pc-edge{border-color:var(--under-line);color:var(--under)}
+  .pc-strong-under.pc-edge{background:var(--under-soft);border-color:var(--under-line);color:var(--under);font-weight:700}
+  .pc-scale{position:relative;height:44px;margin:0 6px}
+  .pc-track{position:absolute;left:0;right:0;top:10px;height:6px;border-radius:var(--r-pill);background:var(--surface-3)}
+  .pc-gap{position:absolute;top:10px;height:6px;border-radius:var(--r-pill);background:var(--text-3)}
+  .pc-gap.pc-strong-over{background:var(--over)}.pc-gap.pc-lean-over{background:var(--over);opacity:.5}
+  .pc-gap.pc-strong-under{background:var(--under)}.pc-gap.pc-lean-under{background:var(--under);opacity:.5}
+  .pc-mark{position:absolute;top:4px;width:2px;height:18px;background:var(--text-2);transform:translateX(-1px)}
+  .pc-mark.pc-proj{top:7px;width:12px;height:12px;border-radius:50%;background:var(--text);border:2px solid var(--surface-1);transform:translateX(-6px)}
+  .pc-mark span{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:var(--fs-label);color:var(--text-3)}
+  .pc-mark.pc-proj span{top:17px;color:var(--text);font-weight:600}
+  .pc-conf{display:flex;align-items:center;gap:var(--sp-3)}
+  .pc-conf b{font-size:var(--fs-num-m);font-weight:600}
+  .pc-lv{font-family:var(--font-label);font-size:var(--fs-label);font-weight:600;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-2);min-width:3.4em}
+  .pc-meter{flex:1;min-width:56px;height:var(--meter-h);border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
+  .pc-fill{height:100%;border-radius:var(--r-pill);background:var(--conf-fair)}
+  .pc-lv-low{background:var(--conf-low)}.pc-lv-fair{background:var(--conf-fair)}.pc-lv-good{background:var(--conf-good)}.pc-lv-high{background:var(--conf-high)}
+  .pc-money{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);font-size:var(--fs-small);color:var(--text-2)}
+  .pc-money b{font-size:var(--fs-num-m);font-weight:600;color:var(--text)}.pc-money b.pc-pos{color:var(--pos)}.pc-money b.pc-neg{color:var(--neg)}
+  .pc-chips,.pc-risks{list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+  .pc-chip{font-size:var(--fs-small);line-height:1.3;min-height:28px;padding:3px 10px;border-radius:var(--r-pill);display:inline-flex;gap:6px;align-items:center}
+  .pc-for{background:var(--accent-soft);color:var(--text);border:1px solid var(--accent-line)}.pc-for .pc-chip-mark{color:var(--accent)}
+  .pc-against{background:var(--surface-2);color:var(--text-2);border:1px solid var(--border-strong)}
+  .pc-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}.pc-for .pc-dot{background:var(--accent)}
+  .pc-morechips{margin-top:calc(-1 * var(--sp-3))}.pc-morechips[open] summary{margin-bottom:var(--sp-1)}
+  .pc-morechips summary{cursor:pointer;color:var(--text-2);font-size:var(--fs-small);min-height:var(--tap);display:inline-flex;align-items:center;list-style:none}
+  .pc-morechips summary::-webkit-details-marker{display:none}
+  .pc-risk{font-size:var(--fs-small);color:var(--text);background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-sm);min-height:26px;padding:2px 10px;display:inline-flex;align-items:center;gap:8px}
+  .pc-sev{font-family:var(--font-label);font-weight:700;font-size:var(--fs-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3)}
+  .pc-sev-high{background:var(--neg-soft);border-color:var(--neg-line)}.pc-sev-high .pc-sev{color:var(--neg)}
+  .pc-sev-medium{background:var(--warn-soft);border-color:var(--warn-line)}.pc-sev-medium .pc-sev{color:var(--warn)}
+  .pc-why{border-top:1px solid var(--border);padding-top:var(--sp-1)}
+  .pc-why summary{cursor:pointer;color:var(--text-2);font-weight:600;font-size:var(--fs-small);min-height:var(--tap);display:flex;align-items:center;gap:8px}
   .pc-why summary,.pk-more summary{list-style:none}.pc-why summary::-webkit-details-marker,.pk-more summary::-webkit-details-marker{display:none}
-  .pc-why summary::before,.pk-more summary::before{content:'▸';margin-right:6px}.pc-why[open] summary::before,.pk-more[open] summary::before{content:'▾'}
-  .pc-why-body{font-size:14px;line-height:1.5;color:var(--text);display:flex;flex-direction:column;gap:6px}.pc-why-body ul{padding-left:18px}
-  .pc-nh{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}.pc-auto{color:var(--muted);font-size:12px}
-  .pc-none{color:var(--muted);font-size:13px}
-  .pc-skel{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--surface);border-radius:14px}
-  .pc-skel-row{height:12px;border-radius:6px;background:var(--surface3);animation:pulse 1.6s infinite}.pc-skel-row.w60{width:60%}.pc-skel-row.w90{width:90%}.pc-skel-row.w40{width:40%}
-  .pc-empty{color:var(--muted2);font-size:14px;padding:18px;text-align:center;background:var(--surface);border-radius:14px}
-  .pc-error{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--neg-line);background:var(--neg-wash);border-radius:12px;color:var(--text)}.pc-error span{color:var(--muted2);font-size:13px}
+  .pc-why summary::before,.pk-more summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform var(--dur)}
+  .pc-why[open] summary::before,.pk-more[open] summary::before{transform:rotate(45deg)}
+  .pc-why-body{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-2);display:flex;flex-direction:column;gap:6px;padding-bottom:var(--sp-2)}.pc-why-body ul{padding-left:18px}
+  .pc-nh{color:var(--text-3);font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);text-transform:uppercase;letter-spacing:var(--tracking-label)}.pc-auto{color:var(--text-3);font-size:var(--fs-small)}
+  .pc-none{color:var(--text-2);font-size:var(--fs-small)}
+  .pc-skel{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg)}
+  .pc-loadtxt{display:flex;align-items:center;gap:8px;font-size:var(--fs-small);color:var(--text-2)}
+  .pc-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--surface-3);border-top-color:var(--accent);animation:pc-spin .8s linear infinite;flex:none}
+  @keyframes pc-spin{to{transform:rotate(360deg)}}
+  .pc-skel-row{height:12px;border-radius:6px;background:var(--surface-3);animation:pulse 1.6s infinite}.pc-skel-row.w60{width:60%}.pc-skel-row.w90{width:90%}.pc-skel-row.w40{width:40%}
+  @media (prefers-reduced-motion:reduce){.pc-skel-row{animation:none}.pc-spin{animation-duration:2.4s}}
+  .pc-empty{color:var(--text-2);font-size:var(--fs-body);padding:var(--sp-6) var(--sp-4);text-align:center;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg)}
+  .pc-error{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-4);border:1px solid var(--neg-line);background:var(--neg-soft);border-radius:var(--r-md);color:var(--text)}.pc-error span{color:var(--text-2);font-size:var(--fs-small)}
   .pc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}
   .pk-play{background:var(--pos-bg);color:var(--green);border:1px solid var(--pos-line)}
   .bd-why{min-width:44px;min-height:44px;background:none;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);font-size:12px;cursor:pointer}
@@ -540,7 +573,6 @@
   .bd-side{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
   .pk-more summary{cursor:pointer;color:var(--muted2);font-size:12px;min-height:44px;display:flex;align-items:center}
   .pk-more .pick-card{margin-top:6px}
-  @media(max-width:480px){.pick-card{padding:14px 12px}.pc-nums{gap:6px}.pc-num{padding:7px 8px}.pc-num b{font-size:16px}.pc-num span{font-size:11.5px}.pc-call{font-size:21px}}
 
   /* Confidence tier coloring + reusable mini bar — shared across pick
      cards, top plays, and history so a strong pick reads at a glance
