@@ -5582,7 +5582,7 @@ function paintToday() {
     <div class="td-fresh" id="td-fresh" role="status"></div>
     ${gameStrip}
     ${D.locked || gatedTop ? tdUpStrip() : ''}
-    ${D.scanning ? `<div class="td-banner td-scan" role="status"><span class="pc-spin" aria-hidden="true"></span>Pricing tonight's props… ${D.props.filter(inL).length} so far</div>` : anyFb ? '<div class="td-banner">No live sportsbook lines right now. Picks below are model projections only, not line-based picks.</div>' : ''}
+    ${D.scanning && nGames ? `<div class="td-banner td-scan" role="status"><span class="pc-spin" aria-hidden="true"></span>Pricing tonight's props… ${D.props.filter(inL).length} so far</div>` : anyFb ? '<div class="td-banner">No live sportsbook lines right now. Picks below are model projections only, not line-based picks.</div>' : ''}
     <div class="td-body">${empty}${topSec}${gameSec}
       <div class="td-cols"><div class="td-main">${boardSec}</div><aside class="td-side">${injCard}${slipCard}${recentCard}</aside></div>
       <p class="td-note">Confidence measures how reliable the inputs are, not win probability. All numbers are model estimates, not advice.</p></div>`;

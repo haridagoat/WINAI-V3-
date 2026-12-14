@@ -240,7 +240,7 @@ test('a long name plus a badge leaves room for the rank in the card corner', () 
 
 // Design Phase 3 (design/DESIGN.md §4.12): the page never contradicts itself about lines or loading.
 test('while the scan runs the Board says it is pricing props, never "no live lines"; the flag clears once a league has priced props', () => {
-  assert.match(html, /\$\{D\.scanning \? `<div class="td-banner td-scan" role="status">[^`]*Pricing tonight's props… \$\{D\.props\.filter\(inL\)\.length\} so far<\/div>` : anyFb \?/);
+  assert.match(html, /\$\{D\.scanning && nGames \? `<div class="td-banner td-scan" role="status">[^`]*Pricing tonight's props… \$\{D\.props\.filter\(inL\)\.length\} so far<\/div>` : anyFb \?/);
   assert.match(html, /for \(const lg of \['nba', 'wnba'\]\) if \(props\.some\(p => p\.league === lg && p\.line != null\)\) fallback\[lg\] = false;/);
 });
 test('every skeleton says in words what is loading', () => {
