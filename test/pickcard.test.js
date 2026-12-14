@@ -80,8 +80,23 @@ test('loading, empty and error states (the error names the source and offers Try
 const hex = h => h.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
 const lum = h => { const [r, g, b] = hex(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+// The colours live in public/tokens.css (theme A, the :root block); index.html's older names point at them with var(), followed here.
+const tokens = fs.readFileSync(path.join(__dirname, '..', 'public', 'tokens.css'), 'utf8');
+const liveAt = tokens.indexOf(':root, [data-brand="live"]'), liveBlock = tokens.slice(liveAt, tokens.indexOf('[data-brand="navy"]', liveAt));
+const rootBlock = html.slice(html.indexOf(':root {'), html.indexOf('}', html.indexOf(':root {')));
+function cssVar(name, seen = 0) {
+  if (seen > 5) throw new Error(`alias loop at --${name}`);
+  const m = rootBlock.match(new RegExp(`--${name}:\\s*([^;]+);`)) || liveBlock.match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (!m) throw new Error(`--${name} is not defined`);
+  const val = m[1].trim(), alias = val.match(/^var\(--([\w-]+)\)$/);
+  return alias ? cssVar(alias[1], seen + 1) : val;
+}
+test('the served tokens are the design tokens, and the page loads them before its own styles', () => {
+  assert.equal(tokens, fs.readFileSync(path.join(__dirname, '..', 'design', 'tokens.css'), 'utf8'), 'public/tokens.css must be a copy of design/tokens.css');
+  assert.ok(html.indexOf('<link rel="stylesheet" href="/tokens.css">') > 0 && html.indexOf('<link rel="stylesheet" href="/tokens.css">') < html.indexOf('<style>'));
+});
 test('every new text colour pair meets WCAG AA (4.5:1)', () => {
-  const v = name => html.match(new RegExp(`--${name}:(#[0-9a-fA-F]{6})`))[1];
+  const v = name => { const h = cssVar(name); assert.match(h, /^#[0-9a-fA-F]{6}$/, `--${name} resolves to ${h}`); return h; };
   const pairs = [['text', 'surface'], ['text', 'surface2'], ['text', 'pos-bg'], ['text', 'neg-bg'], ['text', 'neg-wash'], ['green', 'surface2'], ['green', 'pos-bg'], ['red', 'surface2'], ['red', 'neg-bg'],
     ['muted', 'surface'], ['muted', 'surface2'], ['muted2', 'surface'], ['muted2', 'surface2'], ['muted2', 'neg-wash']];
   for (const [fg, bg] of pairs) assert.ok(ratio(v(fg), v(bg)) >= 4.5, `${fg} on ${bg}: ${ratio(v(fg), v(bg)).toFixed(2)}:1`);

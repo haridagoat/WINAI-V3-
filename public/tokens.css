@@ -1,0 +1,128 @@
+/* WINAI design tokens (design/DESIGN.md). Two themes on one shared scale:
+ *   [data-brand="live"] (default): near-black, Barlow. The live brand, refined.
+ *   [data-brand="navy"]: navy, Bebas Neue / DM Sans / DM Mono. The original brand, refined.
+ * Every text colour below is checked against the surfaces it sits on: `node design/contrast.js` (WCAG AA, 4.5:1 for text, 3:1 for UI shapes).
+ * Colour roles, never mixed:
+ *   --accent      brand: selected tab, primary button, focus ring, confidence meter
+ *   --over/--under direction of a call (always with an arrow and the word, never colour alone)
+ *   --pos/--neg   outcome and quality: EV sign, hit/miss, profit/loss
+ *   --warn/--neg  risk severity (medium/high); low risk is neutral
+ */
+
+/* ── Shared scale (both brands) ─────────────────────────────────────────── */
+:root {
+  /* spacing: 4-pt grid */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+
+  /* radii */
+  --r-sm: 8px;      /* buttons, inputs, tiles inside a card */
+  --r-md: 12px;     /* rows, panels, menus */
+  --r-lg: 16px;     /* cards */
+  --r-pill: 999px;  /* chips, badges, pills, meters */
+
+  /* type scale, mobile first (the desktop step-ups are in DESIGN.md) */
+  --fs-hero: 36px;     /* line and projection on the pick card */
+  --fs-h1: 32px;       /* page title */
+  --fs-h2: 24px;       /* section title */
+  --fs-h3: 18px;       /* card title, player name */
+  --fs-num-l: 22px;    /* row numbers: line -> projection */
+  --fs-num-m: 17px;    /* tile values */
+  --fs-body: 15px;
+  --fs-small: 13px;
+  --fs-label: 12px;    /* the floor: nothing smaller */
+  --lh-tight: 1.05; --lh-snug: 1.25; --lh-body: 1.5;
+  --tracking-label: 0.08em;
+
+  /* sizes */
+  --tap: 44px;         /* minimum touch target */
+  --ctl-h: 36px;       /* compact control height on desktop */
+  --meter-h: 8px;
+  --avatar: 40px;
+
+  /* motion */
+  --dur-fast: 120ms; --dur: 180ms; --ease: cubic-bezier(.2,.7,.2,1);
+
+  /* layers */
+  --z-sticky: 50; --z-menu: 100; --z-modal: 200;
+}
+@media (min-width: 900px) {
+  :root { --fs-hero: 44px; --fs-h1: 40px; --fs-h2: 28px; --fs-num-l: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; }
+}
+
+/* ── Theme A: live near-black + Barlow (default) ───────────────────────── */
+:root, [data-brand="live"] {
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+  --font-num: 'Barlow', system-ui, sans-serif;          /* always with font-variant-numeric: tabular-nums */
+  --display-weight: 800; --display-tracking: 0.02em; --num-weight: 600;
+
+  --bg: #0a0a0b;
+  --surface-1: #111113;      /* cards */
+  --surface-2: #18181b;      /* tiles, inputs, rows on hover */
+  --surface-3: #202024;      /* meter tracks, skeletons, pressed */
+  --border: rgba(255,255,255,0.09);
+  --border-strong: rgba(255,255,255,0.18);
+
+  --text: #ececee;           /* primary */
+  --text-2: #c4c4cb;         /* secondary */
+  --text-3: #9a9aa3;         /* tertiary: the dimmest colour allowed for text */
+  --text-on-accent: #07140d;
+
+  --accent: #4cb47e;  --accent-soft: #12261b;  --accent-line: #2a6b47;
+  --focus: #ececee;
+
+  --over: #6cb4ff;    --over-soft: #0e1d2e;   --over-line: #2b5a8a;
+  --under: #c3a2ff;   --under-soft: #1b1430;  --under-line: #574184;
+
+  --pos: #4cb47e;     --pos-soft: #12261b;    --pos-line: #2a6b47;
+  --neg: #ff6b6b;     --neg-soft: #2a1414;    --neg-line: #7a2f2f;
+  --warn: #e5b94e;    --warn-soft: #261f0d;   --warn-line: #6b5420;
+
+  /* confidence (chance to win, v3): one hue, stronger with the chance */
+  --conf-low: #6e6e78;  --conf-fair: #a3a3ad;  --conf-good: #3f9a6b;  --conf-high: #4cb47e;
+
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-pop: 0 18px 48px rgba(0,0,0,0.55);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+}
+
+/* ── Theme B: navy + Bebas Neue / DM Sans / DM Mono ────────────────────── */
+[data-brand="navy"] {
+  --font-display: 'Bebas Neue', 'Barlow Condensed', Impact, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label: 'DM Sans', system-ui, sans-serif;
+  --font-num: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --display-weight: 400; --display-tracking: 0.03em; --num-weight: 500;
+
+  --bg: #0b1220;
+  --surface-1: #111a2e;
+  --surface-2: #17233d;
+  --surface-3: #1f2d4b;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.16);
+
+  --text: #e8ecf5;
+  --text-2: #bcc4da;
+  --text-3: #95a0bb;
+  --text-on-accent: #1a1405;
+
+  --accent: #e0b450;  --accent-soft: #2a2412;  --accent-line: #7a6125;
+  --focus: #f0c96a;
+
+  --over: #6cb4ff;    --over-soft: #0f2340;   --over-line: #2e5f94;
+  --under: #c3a2ff;   --under-soft: #1e1a3d;  --under-line: #5a4690;
+
+  --pos: #45d483;     --pos-soft: #0f2a22;    --pos-line: #23704a;
+  --neg: #ff7a6e;     --neg-soft: #2d1620;    --neg-line: #803443;
+  --warn: #ffa24c;    --warn-soft: #2d1f12;   --warn-line: #7d5126;
+
+  --conf-low: #6c7ca8;  --conf-fair: #a6b0c9;  --conf-good: #b8913c;  --conf-high: #e0b450;
+
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 28px rgba(0,0,0,0.4);
+  --shadow-pop: 0 18px 48px rgba(0,0,0,0.6);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+}

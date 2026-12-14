@@ -11,20 +11,23 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
 <style>
   :root {
-    /* neutral interface; green and red are the only hues (positives / over / charts / confidence vs risks / under) */
-    --bg:#0a0a0b;--surface:#111113;--surface2:#18181b;--surface3:#202024;
-    --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.17);
-    --gold:#ececee;--gold2:#ffffff;--green:#4cb47e;--red:#ff5d5d;
-    --amber:#d2d2d8;--blue:#d2d2d8;--text:#ececee;--muted:#9a9aa3;--muted2:#c4c4cb;--dim:#868690;
-    --pos:#4cb47e;--neg:#ff5d5d;--viz:#4cb47e;--viz-d:#237a4d;
-    --pos-bg:#12261b;--pos-line:#2a6b47;--pos-wash:#0e1a14;
-    --neg-bg:#2a1414;--neg-line:#7a2f2f;--neg-wash:#170d0d;
-    --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;--label:'Barlow Semi Condensed','Barlow',system-ui,sans-serif;
+    /* The values come from /tokens.css (design/DESIGN.md, theme A). These older names point at them, so every rule keeps working;
+       new and restyled rules use the token names directly. */
+    --surface:var(--surface-1);--surface2:var(--surface-2);--surface3:var(--surface-3);--border2:var(--border-strong);
+    --gold:#ececee;--gold2:#ffffff;--green:var(--pos);--red:var(--neg);
+    --amber:var(--warn);--blue:#d2d2d8;--muted:var(--text-3);--muted2:var(--text-2);--dim:var(--text-3);
+    --viz:#4cb47e;--viz-d:#237a4d;
+    --pos-bg:var(--pos-soft);--pos-wash:#0e1a14;
+    --neg-bg:var(--neg-soft);--neg-wash:#170d0d;
+    --display:var(--font-display);--body:var(--font-body);--label:var(--font-label);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;font-variant-numeric:tabular-nums;}   /* numbers line up everywhere */
+  /* One focus ring for every control (DESIGN.md §3): keyboard focus only, never removed without this in its place. */
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
   header{border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(10,10,11,0.97);backdrop-filter:blur(12px);z-index:100;}
   .logo{font-family:var(--label);font-weight:700;font-size:23px;letter-spacing:0.5px;color:var(--gold);line-height:1;display:flex;flex-direction:column;gap:2px;}
   .logo span{color:var(--muted);font-size:11px;font-family:var(--label);letter-spacing:1.5px;line-height:1;}
@@ -69,7 +72,7 @@
   .card-label{font-family:var(--label);font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;}
   .field-group{display:flex;flex-direction:column;gap:5px;}
   .field-group label{font-size:11px;color:var(--muted);font-family:var(--label);letter-spacing:1px;display:flex;align-items:center;gap:6px;}
-  .field-group input,.field-group select{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--text);font-family:var(--body);font-size:13px;outline:none;transition:border-color 0.15s;width:100%;}
+  .field-group input,.field-group select{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--text);font-family:var(--body);font-size:13px;transition:border-color 0.15s;width:100%;}
   .field-group input:focus,.field-group select:focus{border-color:var(--gold);}
   .field-group select option{background:#18181f;}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
@@ -230,7 +233,7 @@
   .v2-cbar-more:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
   @media(max-width:1150px){.v2-cbar{display:block;}}
   @media(max-width:420px){.v2-cbar{padding:12px 14px;}.v2-cbar-num{font-size:38px;}}
-  .result-sidebar:focus{outline:none;}
+  .result-sidebar:focus:not(:focus-visible){outline:none;}
   /* Rebound chances / potential assists, game by game (nba.com tracking). One card per stat, one blue for both. */
   .tg{--tgb:#4aa3ff;--tgb-d:#2c6db3;--tgb-g:rgba(74,163,255,.2);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px;font-variant-numeric:tabular-nums;}
   .tg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;}
@@ -412,7 +415,7 @@
   .game-chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;white-space:nowrap;cursor:pointer;font-family:var(--body);font-size:11px;color:var(--muted);transition:all 0.15s;flex-shrink:0;}
   .game-chip:hover{border-color:var(--gold);color:var(--gold);}
   .matchup-input-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;}
-  .matchup-input-row input{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;color:var(--text);font-family:var(--body);font-size:13px;outline:none;flex:1;min-width:180px;}
+  .matchup-input-row input{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;color:var(--text);font-family:var(--body);font-size:13px;flex:1;min-width:180px;}
   .scan-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px 16px;color:var(--gold);font-family:var(--label);font-size:12px;letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:all 0.15s;}
   .scan-btn:hover{border-color:var(--gold);background:rgba(236,236,238,0.08);}
   .matchup-result{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;min-height:280px;}
@@ -426,7 +429,7 @@
   .day-chip:hover{border-color:var(--border2);color:var(--text);}
   .day-chip.active{border-color:var(--gold);color:var(--gold);background:rgba(236,236,238,0.08);}
   .chip-league{font-size:11px;color:var(--gold);margin-right:4px;letter-spacing:0.5px;}
-  .matchup-input-row select{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 10px;color:var(--text);font-family:var(--body);font-size:12px;outline:none;}
+  .matchup-input-row select{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 10px;color:var(--text);font-family:var(--body);font-size:12px;}
 
   /* Daily Matchups — result dashboard */
 
@@ -1272,7 +1275,7 @@
   .gs:focus-within{border-color:var(--muted2);}
   .gs svg{width:17px;height:17px;margin-left:12px;color:var(--muted);flex:none;}
   .gs input{border:0;background:transparent;padding:10px 12px;font-size:15px;flex:1;min-width:0;color:var(--text);font-family:var(--body);}
-  .gs input:focus{outline:none;}
+  .gs input:focus:not(:focus-visible){outline:none;}
   .gs input::-webkit-search-cancel-button{display:none;}
   .gs-k{font-family:var(--label);font-weight:700;font-size:12px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--muted2);background:var(--surface);margin-right:10px;white-space:nowrap;}
   .gs-res{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.6);padding:6px;max-height:340px;overflow-y:auto;z-index:300;}
@@ -1376,8 +1379,8 @@
   .rg-remind b{display:block;font-family:var(--label);letter-spacing:.08em;text-transform:uppercase;font-size:14px}
   .rg-remind p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
   .rg-remind div{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .rg-foot{margin:28px auto 8px;max-width:640px;padding:0 16px;text-align:center;font-size:12.5px;color:var(--muted)}
-  .rg-foot a{color:var(--text);font-weight:600;text-underline-offset:3px;display:inline-block;padding:13px 6px;min-height:44px;box-sizing:border-box}   /* the helpline: a full-size touch target */
+  .rg-foot{margin:28px auto 8px;max-width:640px;padding:0 16px;text-align:center;font-size:var(--fs-small);color:var(--text-2)}
+  .rg-foot a{color:var(--text);font-weight:600;text-underline-offset:3px;display:inline-block;padding:13px 0;min-height:44px;box-sizing:border-box}   /* the helpline: a full-size touch target */
   .up-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
   .up-list li{display:flex;gap:10px;font-size:14.5px;color:var(--muted2)}
   .up-list li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pos,#4cb47e);margin-top:8px}
@@ -1484,7 +1487,7 @@
   .td-srch{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;min-width:220px;flex:1;max-width:340px;}
   .td-srch svg{width:16px;height:16px;margin-left:11px;color:var(--muted);flex:none;}
   .td-srch input{border:0;background:transparent;padding:8px 10px;font-size:15px;flex:1;min-width:0;color:var(--text);font-family:var(--body);}
-  .td-srch input:focus{outline:none;}
+  .td-srch input:focus:not(:focus-visible){outline:none;}
   .td-srch input::-webkit-search-cancel-button{display:none;}
   /* Prop board: a filter bar that stays pinned under the header while the rows scroll, then one row per prop */
   .td-ten-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 2px 8px;}
@@ -1690,7 +1693,7 @@
     .td-sg-s{font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);}
     .td-sg-t{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.04em;white-space:nowrap;}
     .td-sg:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
-    .td-gm:focus{outline:none;}
+    .td-gm:focus:not(:focus-visible){outline:none;}
   }
 </style>
 </head>
