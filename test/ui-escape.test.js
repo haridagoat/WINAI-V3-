@@ -248,3 +248,16 @@ test('every skeleton says in words what is loading', () => {
   const h = skelWrap('<div></div>', "Scanning tonight's lines...");
   assert.match(h, /<p class="sk-label" role="status">.*Scanning tonight's lines…<\/p>/); assert.doesNotMatch(h, /sr-only/, 'visible, not hidden');
 });
+
+test('phones: the Filters button counts the filters that are on and opens the minimum and side controls', () => {
+  assert.match(html, /const tdFiltersOn = \(\) => \(TD\.minConf \? 1 : 0\) \+ \(TD\.side !== 'both' \? 1 : 0\);/);
+  assert.match(html, /aria-controls="bd-segs" aria-expanded="\$\{!!TD\.filtersOpen\}">Filters\$\{n \? ' · ' \+ n : ''\}<\/button>/);
+  assert.match(html, /<div class="bd-segs" id="bd-segs">/);
+  assert.match(html, /\.bd-fbtn\{display:none;\}/, 'desktop keeps every filter inline');
+});
+test('the Prop List is grouped by date, newest first, under a record of graded props; overs and unders use the direction colours', () => {
+  assert.match(html, /const days = \[\.\.\.new Set\(betslip\.map\(dayOf\)\)\]\.sort\(\(a, b\) => \(b > a \? 1 : b < a \? -1 : 0\)\);/);
+  assert.match(html, /<p class="pl-record"><b>\$\{wins\}–\$\{losses\}<\/b>/);
+  assert.match(html, /\['↑ Overs',overs,'var\(--over\)'\],\n\s+\['↓ Unders',unders,'var\(--under\)'\]/);
+  assert.doesNotMatch(html, /\['OVERS',overs,'var\(--green\)'\]/);
+});

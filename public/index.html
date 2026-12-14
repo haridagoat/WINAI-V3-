@@ -85,6 +85,7 @@
   .analyze-btn{background:var(--accent);color:var(--text-on-accent);border:none;border-radius:var(--r-sm);min-height:var(--tap);padding:0 var(--sp-4);font-family:var(--font-label);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background var(--dur-fast);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
   .analyze-btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 88%,white);}
   .analyze-btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .analyze-btn:disabled:has(.pc-spin){opacity:.75;cursor:progress;} .analyze-btn .pc-spin{border-color:rgba(10,10,11,.25);border-top-color:var(--text-on-accent);}
 
   /* Field decorations: search icon + chevron affordance on lookup inputs */
   .field-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
@@ -866,7 +867,6 @@
 
   /* leftover hard-coded tints (gold, amber, navy) neutralised inside the redesigned tabs */
   .analyze-btn{color:#0a0a0b;}
-  .analyze-btn:hover:not(:disabled){box-shadow:0 4px 24px rgba(255,255,255,0.12);}
   .matchup-banner.warn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted2);}
   .source-tag.inferred{background:var(--surface3);color:var(--muted2);border:1px solid var(--border2);}
 
@@ -1464,6 +1464,11 @@
   .up-list li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pos,#4cb47e);margin-top:8px}
   .up-price{margin-top:16px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1}
   .up-price small{font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--muted);margin-left:8px}
+  .pl-record{display:flex;align-items:baseline;gap:var(--sp-3);flex-basis:100%;margin:0 0 var(--sp-1);color:var(--text-2);font-size:var(--fs-small);}
+  .pl-record b{font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--text);letter-spacing:.01em;}
+  .pl-day{margin-bottom:var(--sp-5);}
+  .pl-day-h{display:flex;align-items:baseline;gap:var(--sp-2);margin:0 0 var(--sp-2);font-family:var(--font-label);font-weight:700;font-size:13px;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-2);}
+  .pl-day-h span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-3);}
   .pl-empty{padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--text-2);background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg)}
   .pl-empty b{display:block;color:var(--text);font-family:var(--font-display);font-weight:800;font-size:var(--fs-h2);letter-spacing:.03em;text-transform:uppercase;margin-bottom:var(--sp-1)}
   .pl-empty button{margin-top:14px;background:var(--accent);border:1px solid var(--accent);color:var(--text-on-accent);border-radius:9px;padding:10px 20px;font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
@@ -1596,14 +1601,22 @@
   .bd-bar .td-chips{padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;}
   .bd-bar .td-chip{flex:none;min-height:40px;}
   .bd-segs{display:flex;flex-wrap:wrap;gap:8px;}
-  /* phones: one pinned row that scrolls sideways (stat, minimum, side) instead of two rows that took a fifth of the screen (DESIGN.md §4.9) */
+  .bd-fbtn{display:none;}
+  /* phones (DESIGN.md §4.9): one pinned row, the stat chips plus a Filters button showing how many filters are on; the button opens
+     the minimum and side controls under the row. The row stays about 52 px instead of taking a fifth of the screen. */
   @media (max-width:760px){
-    .bd-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;padding:6px 10px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);}
-    .bd-bar::-webkit-scrollbar{display:none;}
-    .bd-bar .td-chips{flex:none;overflow:visible;}
+    .bd-bar{flex-wrap:wrap;gap:8px;padding:6px 10px;}
+    .bd-bar .td-chips{flex:1 1 0;min-width:0;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:16px;}
+    .bd-bar .td-chips::-webkit-scrollbar{display:none;}
     .bd-bar .td-chip{min-height:36px;padding:0 12px;}
-    .bd-bar .td-seg button{min-height:32px;padding:0 10px;font-size:12.5px;}
-    .bd-segs{flex:none;gap:6px;flex-wrap:nowrap;padding-right:24px;}
+    .bd-fbtn{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 14px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);font:700 13px var(--font-label);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;position:relative;}
+    .bd-fbtn::after{content:"";position:absolute;inset:-4px;}
+    .bd-fbtn[aria-expanded="true"],.bd-fbtn.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent);}
+    .bd-segs{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:8px;padding:4px 0 6px;}
+    .bd-bar.open .bd-segs{display:flex;}
+    .bd-segs .td-seg{display:flex;}
+    .bd-segs .td-seg button{flex:1;min-height:40px;}
+    .bd-segs .td-seg::before{content:attr(aria-label);align-self:center;flex:0 0 76px;font:600 12px var(--font-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3);padding-left:6px;}
   }
   .bd{container-type:inline-size;}
   /* desktop: a table with column headers; numbers right-aligned and tabular */
@@ -2899,7 +2912,7 @@ async function analyzeProp(league='nba') {
   const myGen = ++_analyzeRequestGen[league];
   const isCurrent = () => _analyzeRequestGen[league] === myGen;
   const btn = elFor(league,'analyze-btn');
-  btn.disabled = true; btn.textContent = 'Fetching data…';
+  btn.disabled = true; btn.innerHTML = '<span class="pc-spin" aria-hidden="true"></span>Fetching data…';   // the primary button's loading state: spinner plus the verb (DESIGN.md §4.7)
 
   // Auto-detect opponent if field is empty
   if (!opp) {
@@ -2954,7 +2967,7 @@ async function analyzeProp(league='nba') {
     analysisHistory.unshift(entry);
     if (analysisHistory.length > HISTORY_MAX_ENTRIES) analysisHistory.length = HISTORY_MAX_ENTRIES;
     renderHistory();
-    btn.textContent = 'Writing analysis…';
+    btn.innerHTML = '<span class="pc-spin" aria-hidden="true"></span>Writing analysis…';
     let charts = null;
     chartsP.then(ch => { charts = ch; if (isCurrent() && ch) { entry.playerShotChart = ch.playerData; entry.oppShotChart = ch.defData; renderShotChartsInto(league, player, opp, ch.playerData, ch.defData); } });
 
@@ -5511,6 +5524,9 @@ function tdBoardHtml() {
   return { html: body, total: rows.length, shown: shown.length };
 }
 
+// Phones only (CSS hides it on wider screens): the button that opens the minimum and side filters, with how many of them are on.
+const tdFiltersOn = () => (TD.minConf ? 1 : 0) + (TD.side !== 'both' ? 1 : 0);
+const tdFiltersBtn = () => { const n = tdFiltersOn(); return `<button type="button" class="bd-fbtn${n ? ' on' : ''}" id="bd-fbtn" aria-controls="bd-segs" aria-expanded="${!!TD.filtersOpen}">Filters${n ? ' · ' + n : ''}</button>`; };
 // The filter bar that stays pinned while the board scrolls: stat, minimum strength, side, how many, and the sort.
 const BD_CHIPS = [['all', 'All', 'All props'], ['points', 'PTS', 'Points'], ['rebounds', 'REB', 'Rebounds'], ['assists', 'AST', 'Assists']];
 function tdBarHtml(total) {
@@ -5518,9 +5534,10 @@ function tdBarHtml(total) {
       <span class="bd-count" id="bd-count" role="status" aria-live="polite">${total} prop${total === 1 ? '' : 's'}</span>
       <label class="bd-sort"><span class="bd-sort-l">Sort</span><select id="bd-sort" aria-label="Sort by">${Object.entries(TD_SORTS).map(([k, v]) => `<option value="${k}"${TD.sort === k ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label>
     </div>
-    <div class="bd-bar" id="bd-bar">
+    <div class="bd-bar${TD.filtersOpen ? ' open' : ''}" id="bd-bar">
       <div class="td-chips" id="td-chips" role="group" aria-label="Stat">${BD_CHIPS.map(([v, l, full]) => `<button type="button" class="td-chip" data-prop="${v}" aria-label="${full}" aria-pressed="${TD.prop === v}">${l}</button>`).join('')}</div>
-      <div class="bd-segs">
+      ${tdFiltersBtn()}
+      <div class="bd-segs" id="bd-segs">
         <div class="td-seg" id="bd-conf" role="group" aria-label="Minimum strength">${[[0, 'Any'], [55, '55+'], [75, '75+']].map(([v, l]) => `<button type="button" data-conf="${v}" aria-pressed="${TD.minConf === v}">${l}</button>`).join('')}</div>
         <div class="td-seg" id="bd-side" role="group" aria-label="Side">${[['both', 'Both'], ['OVER', 'Over'], ['UNDER', 'Under']].map(([v, l]) => `<button type="button" data-side="${v}" aria-pressed="${TD.side === v}">${l}</button>`).join('')}</div>
       </div>
@@ -5635,6 +5652,7 @@ function tdRepaintBoard() {
   document.querySelectorAll('#bd-side button').forEach(x => x.setAttribute('aria-pressed', x.dataset.side === TD.side));
   const c = document.getElementById('bd-count'); if (c) c.textContent = `${b.total} prop${b.total === 1 ? '' : 's'}`;
   const sel = document.getElementById('bd-sort'); if (sel) sel.value = TD.sort;
+  const fb = document.getElementById('bd-fbtn'); if (fb) fb.outerHTML = tdFiltersBtn();
   const more = document.getElementById('td-more');
   if (more) { const m = tdMoreState(b.total); more.hidden = m.hidden; more.textContent = m.text; }
 }
@@ -5646,6 +5664,7 @@ function tdBindBoard() {
     if (e.target.closest('.bd-books') || e.target.closest('.bd-card')) return;   // a click inside the books table or the pick card is not a click on the row
     if (e.target.closest('#td-ten-btn')) { TD.ten = !TD.ten; return paintToday(); }
     const add = e.target.closest('[data-add]'); if (add) return tdQuickAdd(+add.dataset.add, add);
+    if (e.target.closest('#bd-fbtn')) { TD.filtersOpen = !TD.filtersOpen; document.getElementById('bd-bar')?.classList.toggle('open', TD.filtersOpen); e.target.closest('#bd-fbtn').setAttribute('aria-expanded', TD.filtersOpen); return; }
     const cf = e.target.closest('[data-conf]'); if (cf) { TD.minConf = +cf.dataset.conf; return tdRepaintBoard(); }
     const sd = e.target.closest('[data-side]'); if (sd) { TD.side = sd.dataset.side; return tdRepaintBoard(); }
     const lg = e.target.closest('[data-lg]'); if (lg) { TD.league = lg.dataset.lg; return paintToday(); }
@@ -6516,7 +6535,7 @@ function renderBetslip() {
     if(sb) sb.innerHTML=''; return;
   }
   if (!betslip.length) {
-    el.innerHTML='<div style="color:var(--muted);font-family:var(--body);font-size:11px;padding:20px 0;text-align:center;">NO PROPS SAVED YET<br><span style="font-size:11px;opacity:0.6;">Analyze a prop then click + ADD TO LIST</span></div>';
+    el.innerHTML='<div class="pl-empty"><b>Your list is empty</b>Tap + on any prop on the Board, or add one from an analysis, to save it here.</div>';
     if(sb) sb.innerHTML=''; return;
   }
   const graded=betslip.filter(b=>b.result && b.result!=='NO_BET');
@@ -6526,18 +6545,22 @@ function renderBetslip() {
   const unders=betslip.filter(b=>b.verdict==='UNDER'||b.verdict==='LEAN_UNDER').length;
   const clvEntries=betslip.filter(b=>b.clv!=null);
   const avgClv=clvEntries.length?(clvEntries.reduce((s,b)=>s+b.clv,0)/clvEntries.length):null;
-  if(sb) sb.innerHTML=[
-    ['PROPS',betslip.length,'var(--text)'],
-    ['OVERS',overs,'var(--green)'],
-    ['UNDERS',unders,'var(--red)'],
-    graded.length?['WINS',wins,'var(--green)']:null,
-    graded.length?['LOSSES',losses,'var(--red)']:null,
-    graded.length?['WIN RATE',(wins/graded.length*100).toFixed(0)+'%',wins/graded.length>=0.55?'var(--green)':'var(--red)']:null,
-    avgClv!=null?['AVG CLV',(avgClv>0?'+':'')+avgClv.toFixed(1),avgClv>=0?'var(--green)':'var(--red)']:null,
+  // The record header (DESIGN.md §4.11): "41–29 · 58.6%" from the graded props only (pushes are not counted). No units: a saved prop has no stake.
+  const decided = wins + losses;
+  const record = decided ? `<p class="pl-record"><b>${wins}–${losses}</b><span>${(wins / decided * 100).toFixed(1)}% won</span>${graded.length > decided ? `<span>${graded.length - decided} push${graded.length - decided > 1 ? 'es' : ''}</span>` : ''}</p>` : '';
+  if(sb) sb.innerHTML = record + [
+    ['Props',betslip.length,'var(--text)'],
+    ['↑ Overs',overs,'var(--over)'],
+    ['↓ Unders',unders,'var(--under)'],
+    avgClv!=null?['Avg CLV',(avgClv>0?'+':'')+avgClv.toFixed(1),avgClv>=0?'var(--pos)':'var(--neg)']:null,
   ].filter(Boolean).map(([l,v,c])=>`<div class="stat-summary-box"><div class="ssb-label">${l}</div><div class="ssb-val" style="color:${c};">${v}</div></div>`).join('');
 
   const propLabel = {'points':'PTS','rebounds':'REB','assists':'AST','3pm':'3PM','pra':'PRA','pr':'P+R','pa':'P+A','ra':'R+A','steals':'STL','blocks':'BLK'};
-  el.innerHTML = betslip.map(b=>{
+  // Grouped by game date, newest first (DESIGN.md §4.11). Entries keep their order inside a day.
+  const dayOf = b => String(b.date || '').slice(0, 10);
+  const dayLabel = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : null; return t && !isNaN(t) ? t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : (d || 'No date'); };
+  const days = [...new Set(betslip.map(dayOf))].sort((a, b) => (b > a ? 1 : b < a ? -1 : 0));
+  const card = b=>{
     const vc=String(b.verdict||'pass').toLowerCase().replace('_','-').replace(/[^a-z-]/g,'');
     const vt=escapeHtml(String(b.verdict||'PASS').replace('_',' '));
     const edgeStr=b.edge!=null?escapeHtml((b.edge>0?'+':'')+b.edge):'—';
@@ -6548,7 +6571,7 @@ function renderBetslip() {
       <div class="pl-top">
         <div>
           <div class="h-player">${escapeHtml(b.player)} <span class="pl-lg">${(b.league||'nba').toUpperCase()}</span></div>
-          <div class="h-meta">${propLabel[b.propType]||escapeHtml(String(b.propType||'').toUpperCase())} ${escapeHtml(b.line)} · vs ${escapeHtml(b.opp)||'?'} · Proj: ${escapeHtml(b.projection||'—')} · Edge: ${edgeStr} · ${escapeHtml(b.date||'')}</div>
+          <div class="h-meta">${propLabel[b.propType]||escapeHtml(String(b.propType||'').toUpperCase())} ${escapeHtml(b.line)} · vs ${escapeHtml(b.opp)||'?'} · Proj: ${escapeHtml(b.projection||'—')} · Edge: ${edgeStr}</div>
           ${lineMoved ? `<div class="pl-warn">⚠ LINE MOVED ${escapeHtml(b.line)} → ${escapeHtml(b.closingLine)}</div>` : ''}
         </div>
         <div class="pl-side">
@@ -6567,6 +6590,10 @@ function renderBetslip() {
         <span class="pl-conf conf-num ${confTier(b.confidence)}">${b.confidence?fmtConf(b.confidence)+'%':'—%'} CONF</span>
       </div>
     </div>`;
+  };
+  el.innerHTML = days.map(d => {
+    const items = betslip.filter(b => dayOf(b) === d);
+    return `<section class="pl-day" aria-label="${escapeHtml(dayLabel(d))}"><h3 class="pl-day-h">${escapeHtml(dayLabel(d))} <span>${items.length} prop${items.length > 1 ? 's' : ''}</span></h3>${items.map(card).join('')}</section>`;
   }).join('');
 }
 
