@@ -5,12 +5,12 @@ const { extract } = require('./helpers/extract');
 const picksLib = require('../lib/picks');
 
 const NOW = Date.parse('2026-11-04T23:00:00Z'), HOUR = 3600e3;
-function world({ inSeason = true } = {}) {
+function world({ inSeason = true, preseason = false } = {}) {
   const w = { entries: [], saved: 0, id: 0, slateScanCache: {} };
   const f = extract({
     functions: ['autoLogSlatePicks', 'logPicksForUnstartedGames'],
     globals: { picksLib, getToday: () => '2026-11-04', loadCLV: () => w.entries, saveCLV: e => { w.entries = e; w.saved++; }, nextId: () => ++w.id, CONFIDENCE_FORMULA_VERSION: 3, console: { log() {}, error() {} },
-      slateScanCache: w.slateScanCache, SLATE_LOGIC_VERSION: 3, datachecks: { inSeason: () => inSeason }, Date: Object.assign(function (...a) { return a.length ? new Date(...a) : new Date(NOW); }, { now: () => NOW, UTC: Date.UTC, parse: Date.parse }) },
+      slateScanCache: w.slateScanCache, SLATE_LOGIC_VERSION: 3, nbaPreseasonToday: () => preseason, datachecks: { inSeason: () => inSeason }, Date: Object.assign(function (...a) { return a.length ? new Date(...a) : new Date(NOW); }, { now: () => NOW, UTC: Date.UTC, parse: Date.parse }) },
   });
   return { w, f };
 }
@@ -57,4 +57,39 @@ test('catching up does nothing out of season, for yesterday\'s scan, for an old 
     const { w, f } = world(opts); if (cache) w.slateScanCache.nba = cache;
     assert.equal(f.logPicksForUnstartedGames('nba'), 0, label); assert.equal(w.entries.length, 0, label);
   }
+});
+
+test('NBA: a preseason day (by ESPN\'s own season type) logs nothing, even inside the rough in-season window; WNBA is not gated by it', () => {
+  const { w, f } = world({ preseason: true });
+  assert.equal(f.autoLogSlatePicks('nba', [r('A', 0.02), r('B', 0.01)]), 0); assert.equal(w.entries.length, 0);
+  const z = world({ preseason: true });
+  assert.ok(z.f.autoLogSlatePicks('wnba', [r('A', 0.02)]) >= 1, 'the NBA phase never touches the WNBA');
+});
+
+test('season phase from ESPN scoreboard events, and the one-off set-aside of picks that can never be graded', () => {
+  const D = require('../lib/datachecks');
+  const ev = (type, slug) => ({ season: { type, slug } });
+  assert.equal(D.seasonPhaseOf([ev(1, 'preseason'), ev(1, 'preseason')]), 'preseason');
+  assert.equal(D.seasonPhaseOf([ev(1, 'preseason'), ev(2, 'regular-season')]), 'regular');
+  assert.equal(D.seasonPhaseOf([ev(3, 'post-season')]), 'post');
+  assert.equal(D.seasonPhaseOf([ev(5, 'play-in-season')]), 'post');
+  assert.equal(D.seasonPhaseOf([]), null); assert.equal(D.seasonPhaseOf(null), null); assert.equal(D.seasonPhaseOf([{}]), null);
+  const entries = [
+    { id: 1, source: 'auto', league: 'nba', result: null, gradeNote: D.UNMATCHED_NOTE, date: '2026-10-05' },
+    { id: 2, source: 'auto', league: 'nba', result: null, date: '2026-11-20' },                             // still waiting: left alone
+    { id: 3, source: 'auto', league: 'nba', result: 'WIN', gradeNote: D.UNMATCHED_NOTE },                    // graded: left alone
+    { id: 4, source: 'auto', league: 'wnba', result: null, gradeNote: D.UNMATCHED_NOTE },                    // other league: left alone
+    { id: 5, source: 'manual', league: 'nba', result: null, gradeNote: D.UNMATCHED_NOTE },                   // a person's own pick: left alone
+  ];
+  assert.deepEqual(D.setAsideUngradable(entries).map(e => e.id), [1]);
+  assert.equal(entries[0].result, null, 'a dry run changes nothing');
+  D.setAsideUngradable(entries, { apply: true });
+  assert.equal(entries[0].result, 'NO_BET'); assert.match(entries[0].notes, /cannot be graded/); assert.equal(entries.length, 5, 'nothing deleted');
+  assert.equal(entries[1].result, null);
+});
+
+test('server: the NBA scan refreshes the season phase before logging, and the boot catch-up does too', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(src, /if \(league === 'nba'\) await refreshNbaSeasonPhase\(\);\n\s*if \(datachecks\.inSeason\(league, new Date\(\)\)\) autoLogSlatePicks\(league, results\);/);
+  assert.match(src, /setTimeout\(async \(\) => \{ await refreshNbaSeasonPhase\(\);/);
 });

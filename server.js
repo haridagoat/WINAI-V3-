@@ -4448,6 +4448,7 @@ async function scanSlate(league, today) {
   saveSlateScanCacheToDisk(slateScanCache);
   logScanProps(league, results);
   // Preseason picks cannot be graded (the stats feed has no preseason games), so they would only sit in the track record as noise.
+  if (league === 'nba') await refreshNbaSeasonPhase();
   if (datachecks.inSeason(league, new Date())) autoLogSlatePicks(league, results);
   return data;
 }
@@ -4511,7 +4512,25 @@ async function fillMissingProps(league) {
 const MIN_PICK_EV = () => modelParams.get().market.minEv ?? 0.03;
 function isRealPick(r) { return !!(r && r.realEdge && r.realEdge.expectedValue != null && r.realEdge.expectedValue >= MIN_PICK_EV() && r.direction); }
 
+// NBA: today's season phase from ESPN's scoreboard (refreshed before each scan, PLAN item 2). Preseason games are not logged: the stats feed
+// has none to grade against. Unknown (feed down, no games) does not block logging, since the in-season window still applies, but it is recorded.
+const nbaPhase = { day: null, phase: null };
+async function refreshNbaSeasonPhase() {
+  const day = getToday();
+  if (nbaPhase.day === day && nbaPhase.phase) return nbaPhase.phase;
+  try {
+    nbaPhase.phase = datachecks.seasonPhaseOf(await getEspnScoreboard(ESPN_BASE, day.replace(/-/g, '')));
+    nbaPhase.day = day;
+  } catch (e) {
+    nbaPhase.day = day; nbaPhase.phase = null;
+    errorLog.record({ source: 'server', route: 'nba season phase', message: `ESPN scoreboard failed: ${e.message}` });
+  }
+  return nbaPhase.phase;
+}
+const nbaPreseasonToday = () => nbaPhase.day === getToday() && nbaPhase.phase === 'preseason';
+
 function autoLogSlatePicks(league, results) {
+  if (league === 'nba' && nbaPreseasonToday()) return 0;                           // preseason games cannot be graded (see refreshNbaSeasonPhase)
   const top = picksLib.flattenPicks(picksLib.topPicksPerGame(results));           // the top three in each game (logged as leans unless they are PLAYs)
   // NBA: every PLAY is logged too, even when it is not in its game's top three by EV, so the PLAY record can be graded on its own (MODEL.md).
   const inTop = new Set(top.map(r => `${r.player}|${r.propType}`));
@@ -5530,7 +5549,7 @@ async function reprojectChangedGamesOnce(league) {
 // Games the books had not posted props for at scan time are asked again as their tip-off gets close.
 cron.schedule('*/20 * * * *', () => Promise.allSettled(['nba', 'wnba'].map(lg => trackJob('slate-fill-' + lg, () => fillMissingProps(lg))()
   .catch(err => console.error(`[SlateFill] ${lg} failed:`, err.message)))));
-setTimeout(() => { for (const lg of ['nba', 'wnba']) { try { logPicksForUnstartedGames(lg); } catch (e) { console.error('[AutoLog] catch-up failed:', e.message); } } }, 45 * 1000);
+setTimeout(async () => { await refreshNbaSeasonPhase(); for (const lg of ['nba', 'wnba']) { try { logPicksForUnstartedGames(lg); } catch (e) { console.error('[AutoLog] catch-up failed:', e.message); } } }, 45 * 1000);   // the NBA phase first, so a preseason day logs nothing
 setTimeout(() => Promise.allSettled(['nba', 'wnba'].map(lg => trackJob('slate-fill-' + lg, () => fillMissingProps(lg))().catch(() => {}))), 90 * 1000);
 cron.schedule('*/15 * * * *', () => Promise.allSettled(['nba', 'wnba'].map(lg => trackJob('reproject-' + lg, () => reprojectChangedGames(lg))().catch(err => console.error(`[Reproject] ${lg} failed:`, err.message)))));
 // Closing-line capture — cheap tick (the events list is free); only spends
