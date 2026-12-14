@@ -568,11 +568,11 @@
   .pc-error{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-4);border:1px solid var(--neg-line);background:var(--neg-soft);border-radius:var(--r-md);color:var(--text)}.pc-error span{color:var(--text-2);font-size:var(--fs-small)}
   .pc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}
   .pk-play{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);font-family:var(--font-label);letter-spacing:.12em}
-  .bd-why{min-width:44px;min-height:44px;background:none;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);font-size:12px;cursor:pointer}
-  .bd-card{grid-column:1/-1;margin-top:8px;cursor:default}
-  .bd-side{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  /* The pick card opened under a Board row replaces the row's surface: a flat panel, not a card inside a card (DESIGN.md §3). */
+  .bd-card{grid-column:1/-1;margin:var(--sp-3) calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3));cursor:default;border-top:1px solid var(--border);background:var(--surface-2);}
+  .bd-card .pick-card,.pk-more .pick-card{background:none;border:0;border-radius:0;box-shadow:none;margin:0;}
+  .pk-more .pc-in{padding:var(--sp-3) 0 0;}
   .pk-more summary{cursor:pointer;color:var(--muted2);font-size:12px;min-height:44px;display:flex;align-items:center}
-  .pk-more .pick-card{margin-top:6px}
 
   /* Confidence tier coloring + reusable mini bar — shared across pick
      cards, top plays, and history so a strong pick reads at a glance
@@ -1480,16 +1480,18 @@
   .td-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0;}
   .td-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;}
   .td-fresh{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-4px 0 12px;} .td-fresh b{font-weight:600;color:var(--muted2);} .td-fresh .warn{color:#e0a43a;}
-  .td-seg{display:inline-flex;border:1px solid var(--border2);border-radius:9px;overflow:hidden;}
-  .td-seg button{background:var(--surface2);border:0;padding:7px 16px;font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);cursor:pointer;border-radius:0;}
-  .td-seg button+button{border-left:1px solid var(--border2);}
-  .td-seg button[aria-pressed="true"]{background:var(--surface3);color:var(--text);}
+  /* segmented control (DESIGN.md §4.9): a sunken track, the selected segment raised */
+  .td-seg{display:inline-flex;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);}
+  .td-seg button{background:none;border:1px solid transparent;padding:6px 14px;font-family:var(--font-label);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);cursor:pointer;border-radius:6px;}
+  @media (hover:hover){.td-seg button:hover:not(:disabled){color:var(--text);}}
+  .td-seg button[aria-pressed="true"]{background:var(--surface-1);border-color:var(--border-strong);color:var(--text);}
   .td-seg button:disabled{opacity:.45;cursor:not-allowed;}
   .td-segnote{display:block;font-size:12px;color:var(--muted);margin-top:6px;text-align:right;}
   .td-seg button.off{opacity:.55;} .td-seg button.off::after{content:" · off season";font-weight:500;letter-spacing:.04em;text-transform:none;font-size:11.5px;}
   .td-chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 10px 10px;}
-  .td-chip{font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--border2);color:var(--muted2);cursor:pointer;}
-  .td-chip[aria-pressed="true"]{background:#e6e6ea;border-color:#e6e6ea;color:#0a0a0b;}
+  .td-chip{font-family:var(--font-label);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);cursor:pointer;}
+  @media (hover:hover){.td-chip:hover{border-color:var(--border-strong);color:var(--text);}}
+  .td-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--text);}
   #today-root button:focus-visible,#today-root [role="button"]:focus-visible,#today-root tr:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
   .td-banner{border:1px dashed var(--border2);border-radius:10px;padding:8px 14px;font-size:13.5px;color:var(--muted2);text-align:center;}
   .td-tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);}
@@ -1587,28 +1589,35 @@
   .bd-count{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .bd-sort{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
   .bd-sort select{min-height:40px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:9px;padding:0 10px;font:600 14px var(--body);letter-spacing:0;text-transform:none;}
-  .bd-bar{position:sticky;top:var(--hdr-h,0px);z-index:60;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;}
+  .bd-bar{position:sticky;top:var(--hdr-h,0px);z-index:60;background:var(--surface-1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;}
   .bd-bar .td-chips{padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;}
   .bd-bar .td-chip{flex:none;min-height:40px;}
   .bd-segs{display:flex;flex-wrap:wrap;gap:8px;}
+  /* phones: one pinned row that scrolls sideways (stat, minimum, side) instead of two rows that took a fifth of the screen (DESIGN.md §4.9) */
   @media (max-width:760px){
-    .bd-bar .td-chips{flex:1 1 100%;}
-    .bd-bar .td-seg button{min-height:40px;padding:0 11px;font-size:12.5px;letter-spacing:.06em;}
-    .bd-segs{gap:6px;flex-wrap:nowrap;}
+    .bd-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;padding:6px 10px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);}
+    .bd-bar::-webkit-scrollbar{display:none;}
+    .bd-bar .td-chips{flex:none;overflow:visible;}
+    .bd-bar .td-chip{min-height:36px;padding:0 12px;}
+    .bd-bar .td-seg button{min-height:32px;padding:0 10px;font-size:12.5px;}
+    .bd-segs{flex:none;gap:6px;flex-wrap:nowrap;padding-right:24px;}
   }
   .bd{container-type:inline-size;}
-  .bd-head,.bd-row{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1.15fr) 96px minmax(0,1.1fr) 92px 112px 40px;column-gap:12px;align-items:center;}
-  .bd-head{padding:8px 12px;border-bottom:1px solid var(--border2);font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);}
-  .bd-row{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;}
-  .bd-row:hover{background:var(--surface2);}
-  .bd-row:focus-visible{outline:2px solid var(--muted2);outline-offset:-2px;}
-  .bd-who{display:flex;align-items:center;gap:10px;min-width:0;}
-  .bd-who .pk-av{width:38px;height:38px;flex:none;}
+  /* desktop: a table with column headers; numbers right-aligned and tabular */
+  .bd-head,.bd-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.1fr) 84px 132px minmax(0,1fr) 110px 96px;column-gap:var(--sp-3);align-items:center;}
+  .bd-head{padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border-strong);font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-3);}
+  .bd-row{position:relative;padding:var(--sp-3);border-bottom:1px solid var(--border);cursor:pointer;}
+  .bd-row.is-play::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent);}
+  @media (hover:hover){.bd-row:hover{background:var(--surface-2);}}
+  .bd-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;}
+  .bd-who{display:flex;align-items:center;gap:var(--sp-3);min-width:0;}
+  .bd-who .pk-av{width:36px;height:36px;flex:none;}
   .bd-who>div{min-width:0;}
-  .bd-who b{display:block;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bd-who small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bd-lp{display:flex;flex-direction:column;gap:1px;font-variant-numeric:tabular-nums;min-width:0;}
-  .bd-pt{font-family:var(--label);font-weight:700;font-size:11.5px;letter-spacing:.14em;color:var(--dim);}
+  .bd-who b{display:block;font-weight:600;line-height:var(--lh-snug);overflow-wrap:anywhere;}   /* full names: wrap, never cut */
+  .bd-who small{display:block;color:var(--text-2);font-size:var(--fs-small);}
+  .bd-lp{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .bd-pt{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);color:var(--text-3);}
+  .bd-acts{display:flex;gap:var(--sp-2);justify-content:flex-end;align-items:center;}
   .bd-bk{background:none;border:0;padding:2px 0;color:var(--muted2);font-size:12px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:24px;justify-self:start;}
   .bd-bk:hover{color:var(--text);}
   .bd-bk:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
@@ -1630,38 +1639,33 @@
   .bd-mkt{display:block;color:var(--muted2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .td-card > .bd-mkt{margin:-4px 0 8px;}
   .bd-nums{display:flex;align-items:baseline;gap:6px;white-space:nowrap;}
-  .bd-line{font-weight:700;font-size:17px;} .bd-nums i{font-style:normal;color:var(--dim);} .bd-proj{color:var(--muted2);font-size:16px;}
-  .bd-edge{display:flex;flex-direction:column;gap:5px;}
-  .bd-edge b{font-family:var(--label);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;}
-  .bd-edge b.off{color:var(--muted2);}
-  .bd-eb{position:relative;display:block;height:5px;background:var(--surface3);border-radius:3px;}
-  .bd-eb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted);}
-  .bd-eb i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--viz);}
-  .bd-edge b.off + .bd-eb i{background:var(--muted2);}
-  .bd-price{display:flex;flex-direction:column;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0;}
-  .bd-price b{font-size:16px;}
-  .bd-price small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bd-ev.pos{color:var(--pos);} .bd-ev.neg{color:var(--muted2);}
-  .bd-side .td-pill{font-size:13px;padding:3px 10px;white-space:nowrap;}
-  .bd-conf{display:flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums;}
-  .bd-conf .td-bar{width:44px;margin-right:0;}
-  .bd-add{width:40px;height:40px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
-  .bd-add:hover{background:var(--surface3);}
-  .bd-add[aria-pressed="true"]{color:var(--pos);border-color:var(--pos-line);background:var(--pos-bg);}
-  .bd-add:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
-  /* on a narrow board (a phone, or the side column squeezing it) each row becomes two lines */
+  .bd-line{font-weight:600;font-size:19px;color:var(--text-2);} .bd-nums i{font-style:normal;color:var(--text-3);} .bd-proj{font-weight:600;font-size:19px;color:var(--text);}
+  .bd-edge{display:flex;align-items:center;}
+  .bd-price{display:flex;flex-direction:column;line-height:1.25;min-width:0;}
+  .bd-price b{font-size:16px;font-weight:600;}
+  .bd-price small{color:var(--text-2);font-size:var(--fs-small);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bd-ev.pos{color:var(--pos);} .bd-ev.neg{color:var(--text-2);}
+  .bd-side{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .bd-side .dir-pill{height:26px;font-size:12px;padding:0 9px;}
+  .bd-side .pk-pill{font-size:11px;padding:2px 8px;}
+  .bd-add,.bd-why{position:relative;height:36px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  .bd-add{width:36px;font-size:20px;line-height:1;}
+  .bd-why{min-width:44px;padding:0 10px;font-family:var(--font-label);font-weight:700;font-size:var(--fs-small);letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);}
+  .bd-add::after,.bd-why::after{content:"";position:absolute;inset:-4px;}   /* a 44 px touch target around a 36 px button */
+  @media (hover:hover){.bd-add:hover,.bd-why:hover{background:var(--surface-3);color:var(--text);}}
+  .bd-add[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);}
+  .bd-why[aria-expanded="true"]{border-color:var(--accent);color:var(--text);}
+  /* on a narrow board (a phone, or the side column squeezing it) each row is two lines and an action column (DESIGN.md §4.10):
+     the full name with the side, then line → projection, the edge, the chance and EV; + and Why on the right */
   @container (max-width:720px){
     .bd-head{display:none;}
-    .bd-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(70px,auto) minmax(46px,auto);grid-template-areas:"who who side add" "lp edge price conf";row-gap:10px;column-gap:10px;padding:12px 8px;}
-    .bd-who{grid-area:who;} .bd-side{grid-area:side;justify-self:start;} .bd-add{grid-area:add;justify-self:end;}
-    .bd-lp{grid-area:lp;} .bd-edge{grid-area:edge;} .bd-price{grid-area:price;} .bd-conf{grid-area:conf;flex-direction:column;align-items:flex-start;gap:4px;}
+    .bd-row{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"who who who side acts" "lp lp lp lp acts" "edge conf conf conf acts" "price price price price acts";row-gap:var(--sp-2);column-gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);align-items:center;}
+    .bd-who{grid-area:who;align-self:start;} .bd-side{grid-area:side;align-self:start;justify-content:flex-end;} .bd-acts{grid-area:acts;flex-direction:column;align-self:start;}
+    .bd-side .pk-pill{display:none;}   /* the PLAY bar on the left edge says it; the badge would push the name */
+    .bd-lp{grid-area:lp;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:2px var(--sp-2);}
     .bd-lp .td-model{display:none;}
-    .bd-conf .td-bar{width:100%;max-width:46px;height:5px;order:2;}
-  }
-  /* a very narrow board (a small phone): the edge moves to a line of its own so the line and projection are never squeezed against it */
-  @container (max-width:340px){
-    .bd-row{grid-template-columns:minmax(0,1fr) auto auto minmax(46px,auto);grid-template-areas:"who who side add" "lp lp price conf" "edge edge edge edge";}
-    .bd-edge{flex-direction:row;align-items:center;gap:10px;} .bd-edge .bd-eb{flex:1;max-width:140px;}
+    .bd-edge{grid-area:edge;} .bd-conf{grid-area:conf;} .bd-price{grid-area:price;flex-direction:row;flex-wrap:wrap;gap:0 var(--sp-3);align-items:baseline;} .bd-price small{overflow:visible;}
+    .bd-price b{font-size:15px;}
   }
   /* A pinned header would take a fifth of a phone screen, so it scrolls away; the filter bar pins at the top instead.
      It is "relative", not "static": z-index does nothing on a static box, and the Tonight list opens from inside the header, so it has to sit above the search bar below it. */
@@ -5347,7 +5351,8 @@ const TD_DUMMY_ROWS = [['Player Name', 'PTS', '24.5', '25.8', '+1.3', 18, '−11
   ['Fourth Player', 'PTS', '31.5', '33.0', '+1.5', 20, '−120', '−4.2%', 'OVER', 73.1], ['Fifth Player', 'PTS', '18.5', '17.9', '−0.6', 9, '−108', '−1.9%', 'UNDER', 71.8], ['Sixth Player', 'REB', '9.5', '10.6', '+1.1', 16, '+100', '+0.4%', 'OVER', 70.2],
   ['Seventh Player', 'AST', '4.5', '4.0', '−0.5', 8, '−112', '−2.6%', 'UNDER', 68.5], ['Eighth Player', 'PTS', '22.5', '24.1', '+1.6', 22, '−118', '−3.9%', 'OVER', 67.0]];
 function tdDummyRow([n, pt, line, proj, edge, w, price, ev, side, conf]) {
-  return `<div class="bd-row"><div class="bd-who"><div class="pk-av ph">${n[0]}${n.split(' ').pop()[0]}</div><div><b>${n}</b><small>Team @ Team · 7:30 PM ET</small></div></div><div class="bd-lp"><span class="bd-pt">${pt}</span><span class="bd-nums"><b class="bd-line">${line}</b><i>→</i><span class="bd-proj">${proj}</span></span></div><div class="bd-edge"><b>${edge}</b><span class="bd-eb"><i style="left:50%;width:${w}%"></i></span></div><div class="bd-price"><b>${price}</b><small>Sportsbook</small><small class="bd-ev neg">EV ${ev}</small></div><div class="bd-side"><span class="td-pill ${side === 'OVER' ? 'pos' : 'neg'}">${side === 'OVER' ? '↑' : '↓'} ${side}</span></div><div class="bd-conf"><span class="td-bar"><i style="width:${conf}%"></i></span><span class="num">${conf.toFixed(1)}</span></div><span class="bd-add" style="opacity:.6">+</span></div>`;
+  const d = side === 'OVER' ? 'over' : 'under';
+  return `<div class="bd-row"><div class="bd-who"><div class="pk-av ph">${n[0]}${n.split(' ').pop()[0]}</div><div><b>${n}</b><small>Team @ Team · 7:30 PM ET</small></div></div><div class="bd-lp"><span class="bd-pt">${pt}</span><span class="bd-nums"><b class="bd-line">${line}</b><i>→</i><span class="bd-proj">${proj}</span></span></div><div class="bd-edge"><span class="edge-chip sm lean-${d}">${d === 'over' ? '↑' : '↓'}${edge}</span></div><div class="bd-conf"><span class="cm mini"><span class="cm-bar"><i class="cm-fair" style="width:${conf}%"></i></span><b>${conf.toFixed(1)}</b></span></div><div class="bd-price"><b>${price}</b><small>Sportsbook</small><small class="bd-ev neg">EV ${ev}</small></div><div class="bd-side"><span class="dir-pill ${d}">${d === 'over' ? '↑' : '↓'} ${side}</span></div><div class="bd-acts"><span class="bd-add" style="opacity:.6">+</span></div></div>`;
 }
 function tdLockedPicks() {
   const rows = [['Player Name', 'Sportsbook −110', 'pos', 'OVER 24.5 PTS', '52%', 'pos', '+1.2%'], ['Another Player', 'Sportsbook −115', 'neg', 'UNDER 6.5 REB', '48%', 'neg', '−0.8%'], ['Third Player', 'Sportsbook +100', 'pos', 'OVER 7.5 AST', '55%', 'pos', '+3.1%']]
@@ -5357,7 +5362,7 @@ function tdLockedPicks() {
 function tdLockedBoard(total, nGames) {
   const bar = `<div class="bd-meta">${total ? `<span class="bd-count">${total} props</span>` : ''}</div><div class="bd-bar"><div class="td-chips"><button class="td-chip" aria-pressed="true">All</button><button class="td-chip">PTS</button><button class="td-chip">REB</button><button class="td-chip">AST</button></div></div>`;
   return `<section class="td-card td-board"><div class="td-sh" style="padding:0 10px"><h2>Prop board</h2></div>
-    <div class="lk"><div class="lk-fake" aria-hidden="true">${bar}<div class="bd"><div class="bd-head"><span>Player</span><span>Line → projection</span><span>Edge</span><span>Best price</span><span>Side</span><span>Strength</span><span></span></div><div>${TD_DUMMY_ROWS.map(tdDummyRow).join('')}</div></div></div>
+    <div class="lk"><div class="lk-fake" aria-hidden="true">${bar}<div class="bd"><div class="bd-head"><span>Player</span><span>Line → proj</span><span>Edge</span><span>Confidence</span><span>Best price · EV</span><span>Side</span><span></span></div><div>${TD_DUMMY_ROWS.map(tdDummyRow).join('')}</div></div></div>
     <div class="lk-over lk-board"><div class="lk-box">${LOCK_IC}<div class="lk-t">The full prop board</div><div class="lk-s">${total ? `${total} props${nGames ? ` across ${nGames} game${nGames === 1 ? '' : 's'}` : ''}: every line, every book, sorted and filtered your way.` : 'Every line, every book, sorted and filtered your way. Lines post closer to tip.'}</div>${lkBtn('prop_board')}${AUTH.user ? '' : '<button type="button" class="lk-link" onclick="openSignin(\'signin\')">Already a member? Sign in</button>'}</div></div></div></section>`;
 }
 function matchupLockedHtml() {
@@ -5470,22 +5475,22 @@ function tdToggleBooks(btn) {
   btn.setAttribute('aria-expanded', row.querySelector('.bd-books') ? 'true' : 'false');
 }
 
-// One prop as one row: who and when, the line and what we project, the gap between them, the best price (with EV under it), the side, strength, and a + to save it.
+// One prop as one row (DESIGN.md §4.10): who and when, line → projection, the edge, the chance, the best price with its EV, the side, and the
+// actions (+ to save, Why for the pick card). A PLAY is marked by the accent bar on the row's left edge (and its badge where there is room).
 function tdBoardRow(p, times) {
-  const over = p.direction === 'OVER', ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT, conf = tdShown(p), idx = tdOpenIdx(p);
-  const edge = tdEdge(p), agree = edge != null && (edge >= 0) === over, price = p.realEdge?.price;
-  const half = edge == null ? 0 : Math.min(50, Math.abs(edge) / Math.max(1, (p.line || 0) * 0.2) * 50);   // the bar fills the side the projection leans toward, out from the line
+  const ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT, conf = tdShown(p), idx = tdOpenIdx(p);
+  const edge = tdEdge(p), price = p.realEdge?.price, play = p.play === true;
   const when = times.get(`${p.league}|${tdLast(p.awayTeam)}|${tdLast(p.homeTeam)}`);
   const prop = PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase());
   const inList = typeof betslip !== 'undefined' && betslip.some(b => b.player === p.player && b.propType === p.propType && b.line == p.line);
-  return `<div class="bd-row" role="listitem" data-pick="${idx}" tabindex="0" aria-label="${escapeHtml(`${p.player}, ${prop} ${p.direction} ${p.line}. Open the analysis.`)}">
+  return `<div class="bd-row${play ? ' is-play' : ''}" role="listitem" data-pick="${idx}" tabindex="0" aria-label="${escapeHtml(`${p.player}, ${prop} ${p.direction} ${p.line}${play ? ', PLAY' : ''}. Open the analysis.`)}">
     <div class="bd-who">${pickAvatar(p.league, p.playerId, p.player)}<div><b>${escapeHtml(p.player)}</b><small>${escapeHtml((p.awayTeam || '').split(' ').pop())} @ ${escapeHtml((p.homeTeam || '').split(' ').pop())}${when ? ' · ' + escapeHtml(when) : ''}</small></div></div>
-    <div class="bd-lp"><span class="bd-pt">${prop}</span><span class="bd-nums"><b class="bd-line">${escapeHtml(p.line)}</b><i aria-hidden="true">→</i><span class="bd-proj" title="${TD.projMode === 'blend' ? 'Market-blend projection' : 'Our projection'}">${escapeHtml(tdProj(p))}</span></span>${lineSource(p)}${modelNote(p)}</div>
-    <div class="bd-edge">${edge == null ? '<b class="off">—</b>' : `<b class="${agree ? '' : 'off'}" title="${agree ? 'The projection is on the same side of the line as the call' : 'The market-blended projection is on the other side of the line. The call follows the model\'s own projection.'}">${bdSigned(edge)}</b><span class="bd-eb" aria-hidden="true"><i style="${edge >= 0 ? 'left:50%' : 'right:50%'};width:${half.toFixed(1)}%"></i></span>`}</div>
+    <div class="bd-lp"><span class="bd-pt">${prop}</span><span class="bd-nums"><b class="bd-line" title="Line">${n1(p.line)}</b><i aria-hidden="true">→</i><span class="bd-proj" title="${TD.projMode === 'blend' ? 'Market-blend projection' : 'Our projection'}">${n1(tdProj(p))}</span></span>${lineSource(p)}${modelNote(p)}</div>
+    <div class="bd-edge">${edge == null ? '<span class="edge-chip sm neutral">—</span>' : edgeChip(p, edge, true)}</div>
+    <div class="bd-conf">${confMeter(p, conf, { mini: true })}</div>
     <div class="bd-price"><b>${price != null ? bdOdds(price) : '—'}</b><small>${escapeHtml(p.book || '')}</small><small class="bd-ev ${ev != null && ev >= 0 ? 'pos' : 'neg'}" ${hot ? 'title="Unusually large: more often the model being overconfident than free money."' : ''}>EV ${fmtEv(ev)}${hot ? ' <span class="neg">⚠</span>' : ''}${isValuePick(p) ? ' <span class="td-val" title="The price on this side has an expected value of 3% or more">VALUE</span>' : ''}</small>${priceNote(p)}${p.books && p.books.length > 1 ? `<button type="button" class="bd-bk" data-books="${idx}" aria-expanded="false">all ${p.books.length} books</button>` : ''}</div>
-    <div class="bd-side"><span class="td-pill ${over ? 'pos' : 'neg'}">${over ? '↑' : '↓'} ${escapeHtml(p.direction)}</span>${playBadge(p)}${p.schemaVersion && window.PickCard ? `<button type="button" class="bd-why" data-card="${idx}" aria-expanded="false" aria-label="${escapeHtml(`Why: factors and risks for ${p.player} ${prop} ${p.direction} ${p.line}`)}">Why</button>` : ''}</div>
-    <div class="bd-conf"><span class="td-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></span><span class="num" title="${escapeHtml(confTitle(p))}">${fmtConf(conf)}</span></div>
-    <button type="button" class="bd-add" data-add="${idx}" aria-pressed="${inList}" aria-label="${inList ? 'In your Prop List: ' : 'Add to your Prop List: '}${escapeHtml(`${p.player} ${prop} ${p.direction} ${p.line}`)}">${inList ? '✓' : '+'}</button>
+    <div class="bd-side">${dirPill(p, escapeHtml(p.direction))}${playBadge(p)}</div>
+    <div class="bd-acts"><button type="button" class="bd-add" data-add="${idx}" aria-pressed="${inList}" aria-label="${inList ? 'In your Prop List: ' : 'Add to your Prop List: '}${escapeHtml(`${p.player} ${prop} ${p.direction} ${p.line}`)}">${inList ? '✓' : '+'}</button>${p.schemaVersion && window.PickCard ? `<button type="button" class="bd-why" data-card="${idx}" aria-expanded="false" aria-label="${escapeHtml(`Why: factors and risks for ${p.player} ${prop} ${p.direction} ${p.line}`)}">Why</button>` : ''}</div>
   </div>`;
 }
 
@@ -5545,7 +5550,7 @@ function paintToday() {
   const boardSec = D.locked && (scanned || nGames) ? tdLockedBoard(scanned, nGames) : (scanned || nGames) && !D.props.length && !D.loadingBoard && !D.scanning ? '<section class="td-card td-board"><div class="td-sh" style="padding:0 10px"><h2>Prop board</h2></div><div class="td-empty"><b>No lines posted yet</b>Lines post closer to tip. They appear here as soon as the sportsbooks post them.</div></section>' : (scanned || nGames) ? `<section class="td-card td-board">
       <div class="td-sh" style="padding:0 10px"><h2>Prop board</h2><div class="td-srch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="td-q" placeholder="Search a player or team" autocomplete="off" aria-label="Search the prop board" value="${escapeHtml(TD.q)}"></div></div>
       ${tdBarHtml(board.total)}
-      <div class="bd"><div class="bd-head" aria-hidden="true"><span>Player</span><span>Line → projection</span><span>Edge</span><span>Best price</span><span>Side</span><span>Strength</span><span></span></div><div id="bd-list" role="list" aria-label="Prop board">${board.html}</div></div>
+      <div class="bd"><div class="bd-head" aria-hidden="true"><span>Player</span><span>Line → proj</span><span>Edge</span><span>Chance</span><span>Best price · EV</span><span>Side</span><span></span></div><div id="bd-list" role="list" aria-label="Prop board">${board.html}</div></div>
       <div class="td-bf"><button type="button" class="td-link" id="td-more" ${tdMoreState(board.total).hidden ? 'hidden' : ''}>${tdMoreState(board.total).text}</button><span class="td-note">⚠ = EV of ${EV_TRUST_LIMIT}% or more, treated as too good to trust</span></div></section>` : '';
 
   // side column
