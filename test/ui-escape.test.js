@@ -261,3 +261,8 @@ test('the Prop List is grouped by date, newest first, under a record of graded p
   assert.match(html, /\['↑ Overs',overs,'var\(--over\)'\],\n\s+\['↓ Unders',unders,'var\(--under\)'\]/);
   assert.doesNotMatch(html, /\['OVERS',overs,'var\(--green\)'\]/);
 });
+
+test('the Board footnote matches what the number is: a chance to win for NBA, a reliability score for WNBA', () => {
+  assert.match(html, /<p class="td-note">For NBA picks, the chance to win is the model's estimate for the side it calls\. WNBA confidence is a score for how reliable the inputs are, not a chance to win\./);
+  assert.doesNotMatch(html, /<p class="td-note">Confidence measures how reliable the inputs are, not win probability/);
+});

@@ -5602,7 +5602,7 @@ function paintToday() {
     ${D.scanning && nGames ? `<div class="td-banner td-scan" role="status"><span class="pc-spin" aria-hidden="true"></span>Pricing tonight's props… ${D.props.filter(inL).length} so far</div>` : anyFb ? '<div class="td-banner">No live sportsbook lines right now. Picks below are model projections only, not line-based picks.</div>' : ''}
     <div class="td-body">${empty}${topSec}${gameSec}
       <div class="td-cols"><div class="td-main">${boardSec}</div><aside class="td-side">${injCard}${slipCard}${recentCard}</aside></div>
-      <p class="td-note">Confidence measures how reliable the inputs are, not win probability. All numbers are model estimates, not advice.</p></div>`;
+      <p class="td-note">For NBA picks, the chance to win is the model's estimate for the side it calls. WNBA confidence is a score for how reliable the inputs are, not a chance to win. All numbers are model estimates, not advice.</p></div>`;
   tdBindBoard();
   tdPaintFresh();
 }

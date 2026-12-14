@@ -112,12 +112,12 @@ The WNBA is in its off season, so no live WNBA prop rows could be seen. Everythi
    - Theme B (navy) sits under `[data-brand="navy"]` and is unused.
    - It costs about 2 KB and can be deleted if you prefer.
 
-## For you to decide
+## Decisions and open items
 
-- **The Board's footnote now contradicts the page.**
-  - It reads "Confidence measures how reliable the inputs are, not win probability" (`public/index.html`, the `td-note` under the Board).
-  - Since confidence v3 (`confVersion 3`), NBA picks show "Chance to win", which is a win probability.
-  - Changing that sentence changes what the app claims about its model, so I left it. A suggested replacement for v3: "Chance to win is the model's estimate for the called side. All numbers are model estimates, not advice."
+- **The Board's footnote (decided: changed).**
+  - It said "Confidence measures how reliable the inputs are, not win probability", which contradicted "Chance to win" on NBA picks (confidence v3).
+  - It now reads: "For NBA picks, the chance to win is the model's estimate for the side it calls. WNBA confidence is a score for how reliable the inputs are, not a chance to win. All numbers are model estimates, not advice."
+  - WNBA is named separately because its confidence is still the older score.
 - **Not checked live:**
   - pages with live odds;
   - a signed-in Track list with real saved picks;
