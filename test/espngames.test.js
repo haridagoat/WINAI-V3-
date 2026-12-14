@@ -110,6 +110,7 @@ function bridgeWorld({ source = 'auto', python }) {
     spawn: () => { calls.python++; return python(); },
     fetchViaEspn: async () => { calls.espn++; return espnResult; }, fetchH2HViaEspn: async () => { calls.espn++; return { gamesVsOpp: 6, source: 'espn' }; },
     setTimeout, clearTimeout, Date, Buffer, JSON,
+    feeds: { fail: () => { calls.feedFail = (calls.feedFail || 0) + 1; } },   // a parse failure is recorded (lib/feeds.js), apart from the admin notes counted below
   };
   const f = extract({ functions: ['fetchViaBridge', 'fetchH2HViaBridge', 'noteBridge'], consts: ['GAMELOG_SOURCE', 'bridgeHealth', 'bridgeIsDown', 'isBridgeOutage'], globals: g });
   return { f, calls, events, espnResult };

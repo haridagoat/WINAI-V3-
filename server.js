@@ -75,6 +75,11 @@ const alerts = createAlerts({
   log: m => console.log(m),
 });
 const errorLog = errorsLib.createErrorLog({ store, alerts });
+// Outside feeds (ESPN, BallDontLie, lineups, nba.com) go through lib/feeds.js on the NBA paths: timeouts, retries with backoff, a health record,
+// and every final failure written to the error log (PLAN item 7). The message names the feed and the status or error code, never a URL or key.
+const feedsLib = require('./lib/feeds');
+const validate = require('./lib/validate');
+const feeds = feedsLib.createFeeds({ http: axios, onFailure: (name, err, why) => errorLog.record({ source: 'server', route: `feed ${name}`, message: `${name} failed: ${why}` }) });
 // The calibrator turns the model's raw win chance into one that matches graded
 // results. It stays null/off until it has proven itself (lib/calibration.js).
 let calibrationModel = (store.latestCalibration() || {}).model || null;
@@ -1390,7 +1395,7 @@ async function fetchGameOdds(league, team1Name, team2Name) {
   }
 
   try {
-    const perDay = await Promise.all(days.map(d => getEspnScoreboard(base, d).catch(() => [])));
+    const perDay = await Promise.all(days.map(d => getEspnScoreboard(base, d).catch(e => { if (league === 'nba') feeds.fail('espn', e); return []; })));
     const matches = perDay.flat().filter(e => {
       const abbrs = (e.competitions?.[0]?.competitors || []).map(c => (c.team?.abbreviation || '').toLowerCase());
       return abbrs.includes(abbr1) && abbrs.includes(abbr2);
@@ -1434,6 +1439,7 @@ async function fetchGameOdds(league, team1Name, team2Name) {
       },
     };
   } catch (err) {
+    if (league === 'nba') feeds.fail('espn', err);
     return { available: false, error: err.message };
   }
 }
@@ -1453,7 +1459,7 @@ async function fetchESPNRoster(teamName, { force = false } = {}) {
   }
 
   try {
-    const res = await axios.get(`${ESPN_BASE}/teams/${abbr}/roster`, { timeout: 5000 });
+    const res = await feeds.get('espn', `${ESPN_BASE}/teams/${abbr}/roster`, { timeout: 5000 });
     const raw = res.data?.athletes || [];
 
     // ESPN has two response formats:
@@ -1496,6 +1502,7 @@ async function fetchESPNRoster(teamName, { force = false } = {}) {
     return result;
   } catch (err) {
     console.error(`[ESPN] Roster fetch failed for ${teamName}:`, err.message);
+    feeds.fail('espn', err);
     return { error: err.message, team: teamName, players: [] };
   }
 }
@@ -1642,12 +1649,15 @@ async function fetchPlayerStats(playerName) {
         result.player.id       = espnMatch.id;
         result.player.team     = espnMatch.team;
         result.player.position = espnMatch.position !== 'N/A' ? espnMatch.position : result.player.position;
+        // A trade: his newest game was for another team than the roster lists now, so his recent games came in another role (lib/validate.js).
+        const moved = validate.tradeCheck({ newestGameTeam: validate.teamOfMatchup(bridgeData.games[0]?.matchup), currentTeam: espnMatch.teamAbbr });
+        result.validation = { teamChanged: moved.changed ? { from: moved.from, to: moved.to } : null };
       }
-    } catch (_) { /* ESPN index unavailable — BDL below still gets a shot */ }
+    } catch (e) { feeds.fail('espn', e); /* ESPN index unavailable — BDL below still gets a shot */ }
 
     try {
       const corrected = BDL_NAME_MAP[playerName.toLowerCase()] || playerName;
-      const searchRes = await axios.get(`${BALLDONTLIE}/players`, {
+      const searchRes = await feeds.get('bdl', `${BALLDONTLIE}/players`, {
         params: { search: corrected, per_page: 5 },
         headers: { Authorization: process.env.BALLDONTLIE_KEY },
         timeout: 8000
@@ -1660,22 +1670,19 @@ async function fetchPlayerStats(playerName) {
         const lastName = corrected.split(' ').pop().replace(/[^a-zA-Z]/g, '');
         if (lastName.length >= 3) {
           try {
-            const res2 = await axios.get(`${BALLDONTLIE}/players`, {
+            const res2 = await feeds.get('bdl', `${BALLDONTLIE}/players`, {
               params: { search: lastName, per_page: 15 },
               headers: { Authorization: process.env.BALLDONTLIE_KEY },
               timeout: 8000
             });
             bdlPlayers = res2.data.data || [];
-          } catch (_) {}
+          } catch (e) { feeds.fail('bdl', e); }
         }
       }
       if (bdlPlayers.length) {
-        const p = fuzzyMatchPlayer(bdlPlayers.map(p => ({
-          ...p, name: `${p.first_name} ${p.last_name}`
-        })), corrected);
-        // Only trust an actual name match, not "whichever came back
-        // first" — the last-name-only search above can return many
-        // unrelated players sharing that surname.
+        // Only trust an actual name match, not "whichever came back first" or a shared last name: the last-name search above can return
+        // many unrelated players sharing that surname (lib/validate.js; fuzzyMatchPlayer would accept a last name alone).
+        const p = validate.matchPlayer(bdlPlayers.map(p => ({ ...p, name: `${p.first_name} ${p.last_name}` })), corrected).player;
         if (p) {
           result.player.id = p.id;
           // team/position already came from ESPN above where available;
@@ -1688,7 +1695,7 @@ async function fetchPlayerStats(playerName) {
           result.player.height = p.height ? p.height.replace('-', "' ") + '"' : '?';
         }
       }
-    } catch (_) { /* BDL supplement optional */ }
+    } catch (e) { feeds.fail('bdl', e); /* BDL supplement optional */ }
 
     playerStatsCache[playerName] = result;
     lastPlayerStatsFetch[playerName] = Date.now();
@@ -1703,7 +1710,7 @@ async function fetchPlayerStats(playerName) {
     const corrected = BDL_NAME_MAP[playerName.toLowerCase()] || playerName;
 
     let bdlPlayers = [];
-    const res1 = await axios.get(`${BALLDONTLIE}/players`, {
+    const res1 = await feeds.get('bdl', `${BALLDONTLIE}/players`, {
       params: { search: corrected, per_page: 10 },
       headers: { Authorization: bdlKey },
       timeout: 10000
@@ -1714,7 +1721,7 @@ async function fetchPlayerStats(playerName) {
     if (!bdlPlayers.length) {
       const lastName = corrected.split(' ').pop().replace(/[^a-zA-Z]/g, '');
       if (lastName.length >= 4) {
-        const res2 = await axios.get(`${BALLDONTLIE}/players`, {
+        const res2 = await feeds.get('bdl', `${BALLDONTLIE}/players`, {
           params: { search: lastName, per_page: 15 },
           headers: { Authorization: bdlKey },
           timeout: 10000
@@ -1727,12 +1734,13 @@ async function fetchPlayerStats(playerName) {
       return { error: `Player "${playerName}" not found in nba_api or BallDontLie.` };
     }
 
-    const player = fuzzyMatchPlayer(bdlPlayers.map(p => ({
-      ...p, name: `${p.first_name} ${p.last_name}`
-    })), corrected) || bdlPlayers[0];
+    // A name that matches no one well enough is "not found", never the first search result (that was how a wrong player's stats could come back).
+    const matched = validate.matchPlayer(bdlPlayers.map(p => ({ ...p, name: `${p.first_name} ${p.last_name}` })), corrected);
+    if (!matched.player) return { error: matched.error, code: 'name_not_found', retryable: false, source: 'bdl', closest: matched.closest };
+    const player = matched.player;
 
-    const statsRes = await axios.get(`${BALLDONTLIE}/stats`, {
-      params: { player_ids: [player.id], per_page: 20, seasons: [2025] },
+    const statsRes = await feeds.get('bdl', `${BALLDONTLIE}/stats`, {
+      params: { player_ids: [player.id], per_page: 20, seasons: [recentBdlSeasons(1)[0]] },   // this season, by the date (was pinned to 2025)
       headers: { Authorization: process.env.BALLDONTLIE_KEY },
       timeout: 10000
     });
@@ -1743,8 +1751,8 @@ async function fetchPlayerStats(playerName) {
 
     let games = allGames;
     if (games.length < 3) {
-      const fallback = await axios.get(`${BALLDONTLIE}/stats`, {
-        params: { player_ids: [player.id], per_page: 20, seasons: [2024] },
+      const fallback = await feeds.get('bdl', `${BALLDONTLIE}/stats`, {
+        params: { player_ids: [player.id], per_page: 20, seasons: [recentBdlSeasons(2)[1]] },   // last season, by the date
         headers: { Authorization: process.env.BALLDONTLIE_KEY },
         timeout: 10000
       });
@@ -1836,7 +1844,8 @@ async function fetchPlayerStats(playerName) {
     lastPlayerStatsFetch[playerName] = Date.now();
     return result;
   } catch (err) {
-    return { error: err.message };
+    feeds.fail(err.feed || 'bdl', err);
+    return { ...feedsLib.feedApiError(err, 'bdl'), error: err.message };   // the old { error } plus code, retryable and source
   }
 }
 
@@ -1854,6 +1863,12 @@ async function fetchPlayerStats(playerName) {
 function currentNbaSeason(d = new Date()) {
   const y = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
   return `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+}
+// BallDontLie names a season by its starting year (2026 = 2026-27). The last n seasons, newest first, from today's date, so the
+// head-to-head lookup moves on with the calendar instead of staying pinned to the years it was written in.
+function recentBdlSeasons(n = 2, d = new Date()) {
+  const start = Number(currentNbaSeason(d).slice(0, 4));
+  return Array.from({ length: n }, (_, i) => start - i);
 }
 async function fetchH2HViaBridge(playerName, opponent, season = currentNbaSeason()) {
   if (security.badString(playerName) || security.badString(opponent) || security.badString(season)) return { error: 'Invalid name' };
@@ -1900,6 +1915,7 @@ async function fetchH2HViaBridge(playerName, opponent, season = currentNbaSeason
           resolve(null);
         }
       } catch(e) {
+        feeds.fail('nba_bridge', e);
         console.warn(`[H2H Bridge] Parse error: ${err || out}`);
         resolve({ outage: true });
       }
@@ -1915,17 +1931,17 @@ async function fetchH2HViaBridge(playerName, opponent, season = currentNbaSeason
   return viaScript;
 }
 
-async function fetchH2HStats(playerId, playerTeamId, opponentTeamId, seasons = [2025, 2024]) {
+async function fetchH2HStats(playerId, playerTeamId, opponentTeamId, seasons = recentBdlSeasons(2)) {
   if (!playerId || !opponentTeamId) return null;
   try {
     // Pull stats from both seasons to get enough H2H games
     // Fetch all seasons in parallel instead of sequentially
     const seasonResults = await Promise.all(seasons.map(season =>
-      axios.get(`${BALLDONTLIE}/stats`, {
+      feeds.get('bdl', `${BALLDONTLIE}/stats`, {
         params: { player_ids: [playerId], per_page: 100, seasons: [season] },
         headers: { Authorization: process.env.BALLDONTLIE_KEY },
         timeout: 8000
-      }).catch(() => ({ data: { data: [] } }))
+      }).catch(e => { feeds.fail('bdl', e); return { data: { data: [] } }; })
     ));
     const allGames = seasonResults.flatMap(r => r.data?.data || []);
 
@@ -1995,6 +2011,7 @@ async function fetchH2HStats(playerId, playerTeamId, opponentTeamId, seasons = [
     };
   } catch (err) {
     console.error('[H2H] Error:', err.message);
+    feeds.fail('bdl', err);
     return null;
   }
 }
@@ -2006,7 +2023,7 @@ async function fetchLineups() {
   const THIRTY_MIN = 30 * 60 * 1000;
   if (lineupCache && lastLineupFetch && (Date.now() - lastLineupFetch) < THIRTY_MIN) return lineupCache;
   try {
-    const res = await axios.get(`https://${RAPIDAPI_HOST}/getNBAGamesForDate`, {
+    const res = await feeds.get('lineups', `https://${RAPIDAPI_HOST}/getNBAGamesForDate`, {
       params: { gameDate: getTodayCompact() },
       headers: { 'X-RapidAPI-Key': process.env.RAPIDAPI_KEY, 'X-RapidAPI-Host': RAPIDAPI_HOST },
       timeout: 10000
@@ -2015,7 +2032,8 @@ async function fetchLineups() {
     lastLineupFetch = Date.now();
     return lineupCache;
   } catch (err) {
-    return { error: 'Lineups unavailable' };
+    feeds.fail('lineups', err);
+    return { error: 'Lineups unavailable', source: 'lineups' };
   }
 }
 
@@ -2233,7 +2251,7 @@ async function fetchGameContext(playerTeam, opponent, todayGame) {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     const yd = toLocalDateStr(yesterday);
-    const prevRes = await axios.get(`${BALLDONTLIE}/games`, {
+    const prevRes = await feeds.get('bdl', `${BALLDONTLIE}/games`, {
       params: { dates: [yd], per_page: 30 },
       headers: { Authorization: process.env.BALLDONTLIE_KEY },
       timeout: 6000
@@ -2248,7 +2266,7 @@ async function fetchGameContext(playerTeam, opponent, todayGame) {
       ctx.b2bAdj = modelParams.get().rest.stats;   // measured, not assumed: see rest in model_params.json (about 1.0: no penalty)
       if (ctx.b2bAdj !== 1) ctx.details.push(`Back-to-back: ${((ctx.b2bAdj - 1) * 100).toFixed(0)}% projection adjustment`);
     }
-  } catch (_) {}
+  } catch (e) { feeds.fail('bdl', e); }
 
   // ── Game total and spread from Odds API ──────────────────────
   if (!process.env.ODDS_API_KEY || process.env.ODDS_API_KEY.includes('your_')) {
@@ -2286,7 +2304,7 @@ async function fetchGameContext(playerTeam, opponent, todayGame) {
         }
       }
     }
-  } catch (_) {}
+  } catch (e) { feeds.fail('odds', e); }
 
   // ── Apply game total adjustment ──────────────────────────────
   if (ctx.total) {
@@ -3037,7 +3055,7 @@ async function fetchEspnGameLogJson(id, endYear) {
   const key = `${id}:${endYear}`, hit = espnLogCache[key];
   const thisSeason = endYear === parseInt(currentNbaSeason(), 10) + 1;
   if (hit && Date.now() - hit.ts < (thisSeason ? 20 * 60 * 1000 : 12 * 3600 * 1000)) return hit.json;
-  const json = await espnLogQueue.enqueue(async () => (await axios.get(`https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/${encodeURIComponent(id)}/gamelog`, { params: { season: endYear }, timeout: 12000 })).data, bridgeLane.getStore() === 'low' ? 'low' : 'high');
+  const json = await espnLogQueue.enqueue(async () => (await feeds.get('espn', `https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/${encodeURIComponent(id)}/gamelog`, { params: { season: endYear }, timeout: 12000 })).data, bridgeLane.getStore() === 'low' ? 'low' : 'high');
   if (json && json.error && !json.names) throw new Error(json.error);
   espnLogCache[key] = { json, ts: Date.now() };
   const keys = Object.keys(espnLogCache); if (keys.length > 500) for (const k of keys.sort((a, b) => espnLogCache[a].ts - espnLogCache[b].ts).slice(0, 100)) delete espnLogCache[k];
@@ -3139,6 +3157,7 @@ async function fetchViaBridge(playerName, season = currentNbaSeason()) {
         }
         resolve(data);
       } catch(e) {
+        feeds.fail('nba_bridge', e);
         resolve({ error: `Bridge parse error: ${errout || output}` });
       }
     });
@@ -3737,6 +3756,18 @@ app.get('/api/prop-context', async (req, res) => {
   oppRosterP.catch(() => {}); lineupsP.catch(() => {});
 
   const playerStats = await fetchPlayerStats(player);
+  // No stats, no analysis: say why in the shared error shape (PLAN item 7) instead of answering with an empty projection.
+  if (!playerStats || playerStats.error) {
+    const notFound = playerStats?.code === 'name_not_found' || /not found/i.test(String(playerStats?.error || ''));
+    const body = notFound
+      ? feedsLib.apiError(playerStats?.code === 'name_not_found' ? playerStats.error : `No NBA player named "${player}" was found. Check the spelling.`, 'name_not_found', { retryable: false, source: playerStats?.source || 'bdl' })
+      : (() => {
+        const retryable = playerStats?.retryable !== false, src = playerStats?.source || null;
+        const label = src ? ({ bdl: 'BallDontLie', espn: 'ESPN', nba_bridge: 'nba.com' }[src] || 'a data source') : 'the stats feeds';
+        return feedsLib.apiError(`${player}'s stats could not be loaded: ${label} did not answer.${retryable ? ' Try again in a moment.' : ''}`, 'feed_unavailable', { retryable, source: src });
+      })();
+    return res.status(notFound ? 404 : 502).json(body);
+  }
   const playerTeamName = playerStats?.player?.team || '';
   mark('player stats');
 
@@ -3786,7 +3817,7 @@ app.get('/api/prop-context', async (req, res) => {
   if (!absenceDone) _parts.push('injury lookups unfinished (not cached)');
   // BDL H2H runs only if the bridge returned nothing
   const bdlH2HFallback = (!bridgeH2H && playerStats?.player?.id && oppTeamId)
-    ? await fetchH2HStats(playerStats.player.id, null, oppTeamId, [2025, 2024, 2023])
+    ? await fetchH2HStats(playerStats.player.id, null, oppTeamId, recentBdlSeasons(3))
     : null;
 
   // ═══════════════════════════════════════════════════════════════
@@ -7131,7 +7162,7 @@ app.post('/api/client-error', clientErrLimiter, security.sameOrigin, (req, res) 
   res.status(204).end();
 });
 app.get('/api/admin/errors', requireAdmin, (req, res) => {
-  res.json({ groups: errorLog.groups({ sinceMs: 7 * 24 * 3600e3 }), webhook: alerts.configured, heartbeat: heartbeatState() });
+  res.json({ groups: errorLog.groups({ sinceMs: 7 * 24 * 3600e3 }), webhook: alerts.configured, heartbeat: heartbeatState(), feeds: feeds.health() });   // feeds: per-feed successes, failures, retries and the last error (lib/feeds.js)
 });
 // Dead-man's switch: the app tells an outside service (Healthchecks.io, Better Stack heartbeats...) it is alive every five
 // minutes. If the site goes down, the messages stop and that service is what alerts you. A down server cannot alert itself.
