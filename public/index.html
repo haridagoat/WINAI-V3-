@@ -96,7 +96,7 @@
 
   .data-feed-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
   .dfs-label{display:flex;align-items:center;gap:6px;font-family:var(--label);font-size:11px;letter-spacing:1px;color:var(--muted);}
-  .dfs-synced{display:flex;align-items:center;gap:5px;font-family:var(--label);font-size:11px;letter-spacing:1px;padding:3px 9px;border-radius:20px;background:rgba(76,180,126,0.1);border:1px solid rgba(76,180,126,0.25);color:var(--green);}
+  .dfs-synced{display:flex;align-items:center;gap:6px;font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:.02em;padding:3px 10px;border-radius:20px;background:rgba(76,180,126,0.1);border:1px solid rgba(76,180,126,0.25);color:var(--green);}
   .dfs-synced .dfs-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
   .dfs-synced.degraded{background:rgba(229,72,77,0.1);border-color:rgba(229,72,77,0.3);color:var(--red);}
   .dfs-synced.degraded .dfs-dot{background:var(--red);animation:none;}
@@ -1493,7 +1493,8 @@
   @media (hover:hover){.td-chip:hover{border-color:var(--border-strong);color:var(--text);}}
   .td-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--text);}
   #today-root button:focus-visible,#today-root [role="button"]:focus-visible,#today-root tr:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
-  .td-banner{border:1px dashed var(--border2);border-radius:10px;padding:8px 14px;font-size:13.5px;color:var(--muted2);text-align:center;}
+  .td-banner{border:1px dashed var(--border-strong);border-radius:var(--r-md);padding:8px 14px;font-size:var(--fs-small);color:var(--text-2);text-align:center;}
+  .td-banner.td-scan{border-style:solid;border-color:var(--border);display:flex;align-items:center;justify-content:center;gap:8px;}
   .td-tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);}
   .td-tp{display:flex;flex-direction:column;gap:12px;position:relative;cursor:pointer;}
   .td-tp:hover{border-color:var(--border2);}
@@ -1702,6 +1703,7 @@
   @media (max-width:760px){ #today-root h1{font-size:32px;} .td-teams{font-size:20px;} }
 
   /* ── Loading skeletons, error boxes, edge-strength scale, range bar, small-screen Prop List ── */
+  .sk-label{display:flex;align-items:center;gap:8px;font-size:var(--fs-small);color:var(--text-2);margin:0 0 var(--sp-3);}
   .sk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-column:1/-1;}
   .sk-card{height:176px;border-radius:12px;} .sk-row{height:64px;border-radius:10px;margin-bottom:8px;}
   .sk-chip{height:34px;width:150px;border-radius:8px;flex:none;} .sk-line{height:14px;margin-bottom:10px;} .sk-block{height:150px;border-radius:12px;margin-top:14px;}
@@ -1829,7 +1831,7 @@
     <div class="input-card">
       <div class="data-feed-status">
         <span class="dfs-label"><span style="opacity:0.7;">📶</span> DATA FEED STATUS</span>
-        <span class="dfs-synced" id="dfs-status-nba"><span class="dfs-dot"></span> CHECKING...</span>
+        <span class="dfs-synced idle" id="dfs-status-nba"><span class="dfs-dot"></span> Checking feeds…</span>
       </div>
       <div class="dfs-sub" id="dfs-sub-nba" aria-live="polite"></div>
       <div class="card-label">Player Prop Input</div>
@@ -1904,7 +1906,7 @@
     <div class="input-card">
       <div class="data-feed-status">
         <span class="dfs-label"><span style="opacity:0.7;">📶</span> DATA FEED STATUS</span>
-        <span class="dfs-synced" id="dfs-status-wnba"><span class="dfs-dot"></span> CHECKING...</span>
+        <span class="dfs-synced idle" id="dfs-status-wnba"><span class="dfs-dot"></span> Checking feeds…</span>
       </div>
       <div class="dfs-sub" id="dfs-sub-wnba" aria-live="polite"></div>
       <div class="card-label">WNBA Player Prop Input</div>
@@ -4231,14 +4233,16 @@ async function loadScheduleForDate(dateStr) {
 async function checkDataFeedStatus() {
   let status;
   try { status = await apiGet('/api/data-status'); }
-  catch (_) { return; } // leave the "CHECKING..." placeholder rather than claim a false state
+  catch (_) { return; } // leave the "Checking feeds…" placeholder rather than claim a false state
   const degraded = !status.odds.configured || status.odds.exhausted;
   let FR = null; try { FR = await apiGet('/api/freshness'); } catch (_) {}          // the same answer the Board reads, so both pages say the same thing about lines
-  const labelFor = lg => !status.odds.configured ? 'ODDS API NOT CONFIGURED'
-    : status.odds.exhausted ? 'ODDS QUOTA EXHAUSTED'
-    : FR && FR.inSeason && FR.inSeason[lg] === false ? 'OFF SEASON'
-    : FR && linesStatus(FR, lg).state === 'none' ? 'FEED OK · NO LINES YET'
-    : 'DATA SYNCED';
+  // The chip reports the feeds, not whether this page has finished loading, so it says "Feeds OK", never "synced" (DESIGN.md §4.12).
+  const FEEDS_OK = 'Feeds OK';
+  const labelFor = lg => !status.odds.configured ? 'Odds feed not set up'
+    : status.odds.exhausted ? 'Odds quota used up'
+    : FR && FR.inSeason && FR.inSeason[lg] === false ? 'Off season'
+    : FR && linesStatus(FR, lg).state === 'none' ? 'Feeds OK · no lines yet'
+    : FEEDS_OK;
   const title = status.odds.exhausted
     ? `Odds API quota used up (0 requests remaining as of last check) — confident picks, prop lines, and live odds are unavailable until it resets or a new key is added.`
     : '';
@@ -4247,7 +4251,7 @@ async function checkDataFeedStatus() {
     if (!el) return;
     const label = labelFor(id.endsWith('wnba') ? 'wnba' : 'nba');
     el.classList.toggle('degraded', degraded);
-    el.classList.toggle('idle', !degraded && label !== 'DATA SYNCED');            // neutral, neither the green "synced" nor a red fault
+    el.classList.toggle('idle', !degraded && label !== FEEDS_OK);            // neutral, neither the green "synced" nor a red fault
     el.title = title;
     el.innerHTML = `<span class="dfs-dot"></span> ${label}`;
   });
@@ -4912,7 +4916,8 @@ document.addEventListener('click', e => {
   if (typeof fn === 'function') { b.disabled = true; b.textContent = 'Trying…'; fn(b.dataset.arg); }
 });
 // Placeholders shaped like what is about to arrive. Each carries its own screen-reader text.
-const skelWrap = (inner, label) => `<div aria-busy="true"><span class="sr-only">${escapeHtml(label)}</span>${inner}</div>`;
+// Every skeleton says what is loading in words (DESIGN.md §4): never blank boxes alone.
+const skelWrap = (inner, label) => `<div aria-busy="true"><p class="sk-label" role="status"><span class="pc-spin" aria-hidden="true"></span>${escapeHtml(String(label).replace(/\.+$|…$/, ''))}…</p>${inner}</div>`;
 const skelCards = (n, label) => skelWrap(`<div class="sk-cards" aria-hidden="true">${'<div class="sk sk-card"></div>'.repeat(n)}</div>`, label);
 const skelRows = (n, label) => skelWrap('<div aria-hidden="true">' + '<div class="sk sk-row"></div>'.repeat(n) + '</div>', label);
 const skelChips = (n, label) => skelWrap('<span aria-hidden="true" style="display:flex;gap:8px">' + '<span class="sk sk-chip"></span>'.repeat(n) + '</span>', label);
@@ -5237,7 +5242,9 @@ function tdScheduleBoardRefresh(token) {
     const props = [...(nbaB.props || []).map(p => ({ ...p, league: 'nba' })), ...(wnbaB.props || []).map(p => ({ ...p, league: 'wnba' }))];
     const scanning = !!(nbaB.scanning || wnbaB.scanning);
     if (props.length !== TD.data.props.length || scanning !== !!TD.data.scanning) {
-      TD.data = { ...TD.data, props, scanning, loadingBoard: scanning && !props.length, boardTotal: (nbaB.total ?? (nbaB.props || []).length) + (wnbaB.total ?? (wnbaB.props || []).length) };
+      // A league whose props now carry posted lines is no longer "no live lines" (that flag was set before the scan finished).
+      const fallback = { ...TD.data.fallback }; for (const lg of ['nba', 'wnba']) if (props.some(p => p.league === lg && p.line != null)) fallback[lg] = false;
+      TD.data = { ...TD.data, props, scanning, fallback, loadingBoard: scanning && !props.length, boardTotal: (nbaB.total ?? (nbaB.props || []).length) + (wnbaB.total ?? (wnbaB.props || []).length) };
       TD.conf = uniqueConfs([...props, ...(TD.data.fbPlays || [])]);
       paintToday();
       tdLoadLines(TD.data.games);
@@ -5573,7 +5580,7 @@ function paintToday() {
     <div class="td-fresh" id="td-fresh" role="status"></div>
     ${gameStrip}
     ${D.locked || gatedTop ? tdUpStrip() : ''}
-    ${anyFb ? '<div class="td-banner">No live sportsbook lines right now. Picks below are model projections only, not line-based picks.</div>' : ''}
+    ${D.scanning ? `<div class="td-banner td-scan" role="status"><span class="pc-spin" aria-hidden="true"></span>Pricing tonight's props… ${D.props.filter(inL).length} so far</div>` : anyFb ? '<div class="td-banner">No live sportsbook lines right now. Picks below are model projections only, not line-based picks.</div>' : ''}
     <div class="td-body">${empty}${topSec}${gameSec}
       <div class="td-cols"><div class="td-main">${boardSec}</div><aside class="td-side">${injCard}${slipCard}${recentCard}</aside></div>
       <p class="td-note">Confidence measures how reliable the inputs are, not win probability. All numbers are model estimates, not advice.</p></div>`;
@@ -6406,7 +6413,8 @@ function renderAccuracyPanel(byTier, excludedOlder, autoCLV) {
           <div style="font-family:var(--body);font-size:11px;color:var(--muted);margin-top:2px;">${autoCLV.beat} up · ${autoCLV.flat} flat · ${autoCLV.worse} down · avg ${autoCLV.avg > 0 ? '+' : ''}${autoCLV.avg}</div>
         </div>` : '';
   if (!total) {
-    box.innerHTML = (clvBox ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">${clvBox}</div>` : '') + `<div class="top-plays-empty">No auto-graded picks yet — the daily slate scan logs and grades picks on its own each day; check back after a few game days.${excludedOlder ? ` (${excludedOlder} graded picks from the previous confidence formula are left out so old and new scores never mix.)` : ''}</div>`;
+    if (AUTH.loaded && !AUTH.user && !clvBox) { box.innerHTML = ''; return; }   // signed out: the sign-in panel is the one message (DESIGN.md §4.11)
+    box.innerHTML = (clvBox ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">${clvBox}</div>` : '') + `<div class="top-plays-empty">No graded picks in the record yet. The daily scan logs and grades picks on its own; results appear after a few game days.${excludedOlder ? ` (${excludedOlder} graded picks from the previous confidence formula are left out so old and new scores never mix.)` : ''}</div>`;
     return;
   }
   box.innerHTML = `

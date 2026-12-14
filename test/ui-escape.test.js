@@ -173,8 +173,8 @@ test('the server tells the page how many lines the day\'s scan found (0 is "ran,
 });
 
 test('the Analyze badge is green only with lines; with none it is a neutral "feed ok, no lines yet", and an off-season league says so', () => {
-  assert.match(html, /FR && FR\.inSeason && FR\.inSeason\[lg\] === false \? 'OFF SEASON'/); assert.match(html, /linesStatus\(FR, lg\)\.state === 'none' \? 'FEED OK · NO LINES YET'/);
-  assert.match(html, /\.dfs-synced\.idle\{background:rgba\(255,255,255,0\.05\)/); assert.match(html, /el\.classList\.toggle\('idle', !degraded && label !== 'DATA SYNCED'\)/);
+  assert.match(html, /FR && FR\.inSeason && FR\.inSeason\[lg\] === false \? 'Off season'/); assert.match(html, /linesStatus\(FR, lg\)\.state === 'none' \? 'Feeds OK · no lines yet'/);
+  assert.match(html, /\.dfs-synced\.idle\{background:rgba\(255,255,255,0\.05\)/); assert.match(html, /el\.classList\.toggle\('idle', !degraded && label !== FEEDS_OK\)/); assert.doesNotMatch(html, /'DATA SYNCED'/, 'the chip reports the feeds, never that the page is synced');
   assert.match(html, /never "Odds updated" next to "no lines"/);
 });
 
@@ -236,4 +236,15 @@ test('a flagged pick shows a badge, says what it means for the pick, and is mark
 
 test('a long name plus a badge leaves room for the rank in the card corner', () => {
   assert.match(html, /\.td-tp \.td-tp-h\{padding-right:38px;\}/);
+});
+
+// Design Phase 3 (design/DESIGN.md §4.12): the page never contradicts itself about lines or loading.
+test('while the scan runs the Board says it is pricing props, never "no live lines"; the flag clears once a league has priced props', () => {
+  assert.match(html, /\$\{D\.scanning \? `<div class="td-banner td-scan" role="status">[^`]*Pricing tonight's props… \$\{D\.props\.filter\(inL\)\.length\} so far<\/div>` : anyFb \?/);
+  assert.match(html, /for \(const lg of \['nba', 'wnba'\]\) if \(props\.some\(p => p\.league === lg && p\.line != null\)\) fallback\[lg\] = false;/);
+});
+test('every skeleton says in words what is loading', () => {
+  const skelWrap = new Function('escapeHtml', html.match(/const skelWrap = [^\n]+/)[0] + '; return skelWrap;')(s => String(s));
+  const h = skelWrap('<div></div>', "Scanning tonight's lines...");
+  assert.match(h, /<p class="sk-label" role="status">.*Scanning tonight's lines…<\/p>/); assert.doesNotMatch(h, /sr-only/, 'visible, not hidden');
 });
