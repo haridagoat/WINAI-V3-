@@ -70,3 +70,17 @@ test('server: NBA rows carry confidence v3 with the old score as reliability; WN
   assert.match(src, /picksLib\.mostConfident\(results, 10, \{ playsFirst: league === 'nba' \}\)/);
   assert.match(src, /confVersion: r\.confVersion \?\? CONFIDENCE_FORMULA_VERSION/);
 });
+
+// The projection/pick schema is locked at the end of Phase 4a (MODEL.md, "Locked schema"). The UI (4d) and the narrative (4c) read these names; changing
+// one means a new schemaVersion and an update to MODEL.md, not an edit to this test.
+test('locked NBA pick schema v1: field names and shapes', () => {
+  const f = (favors, id, w) => ({ favors, id, w, title: id, text: '' });
+  const out = play.pickFields({ signals: { facts: [f('under', 'hit', 0.6), f('under', 'season', 0.7), f('risk', 'swing', 0.8)] }, drivers: [{ label: 'pace', value: -0.5 }], side: 'under', ev: 0.01, bookCount: 5, minutesStability: 'STABLE', rule: play.DEFAULT_RULE });
+  assert.deepEqual(Object.keys(out).sort(), ['factors', 'play', 'playReason', 'risk_flags']);
+  for (const x of out.factors) assert.deepEqual(Object.keys(x).sort(), ['favors', 'id', 'label', 'source', 'value', 'weight']);
+  for (const x of out.risk_flags) { assert.deepEqual(Object.keys(x).sort(), ['id', 'label', 'severity']); assert.ok(['low', 'medium', 'high'].includes(x.severity)); }
+  assert.equal(typeof out.play, 'boolean'); assert.equal(typeof out.playReason, 'string');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(src, /return \{ schemaVersion: 1, \.\.\.playLib\.pickFields\(/);
+  assert.match(src, /reliability: rawProjection\.confidence, reliabilityBreakdown: rawProjection\.confidenceBreakdown \|\| null/);
+});
