@@ -68,12 +68,12 @@
   .panel{display:none;padding:24px 28px;}
   .panel.active{display:block;}
   .analyzer-grid{display:grid;grid-template-columns:340px 1fr;gap:20px;max-width:1360px;margin:0 auto;}
-  .input-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:16px;}
+  .input-card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-5);display:flex;flex-direction:column;gap:16px;}
   .card-label{font-family:var(--label);font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;}
   .field-group{display:flex;flex-direction:column;gap:5px;}
-  .field-group label{font-size:11px;color:var(--muted);font-family:var(--label);letter-spacing:1px;display:flex;align-items:center;gap:6px;}
-  .field-group input,.field-group select{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--text);font-family:var(--body);font-size:13px;transition:border-color 0.15s;width:100%;}
-  .field-group input:focus,.field-group select:focus{border-color:var(--gold);}
+  .field-group label{font-size:var(--fs-label);font-weight:600;color:var(--text-2);font-family:var(--font-label);letter-spacing:var(--tracking-label);text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+  .field-group input,.field-group select{background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--r-sm);min-height:var(--tap);padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:16px;transition:border-color 0.15s;width:100%;}
+  .field-group input:focus,.field-group select:focus{border-color:var(--text-2);}
   .field-group select option{background:#18181f;}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .field-wrap{position:relative;}
@@ -81,10 +81,10 @@
   .suggestion-box.open{display:block;}
   .suggestion-item{padding:9px 12px;font-family:var(--body);font-size:12px;cursor:pointer;}
   .suggestion-item:hover{background:var(--surface);color:var(--gold);}
-  .analyze-btn{background:var(--gold);color:#0a0a0b;border:none;border-radius:8px;padding:13px;font-family:var(--label);font-size:17px;letter-spacing:2px;cursor:pointer;transition:all 0.15s;margin-top:4px;box-shadow:0 0 0 rgba(236,236,238,0);display:flex;align-items:center;justify-content:center;gap:8px;}
-  .analyze-btn:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px);box-shadow:0 4px 24px rgba(236,236,238,0.35);}
+  /* primary button (DESIGN.md §4.7): the accent, dark text, no glow */
+  .analyze-btn{background:var(--accent);color:var(--text-on-accent);border:none;border-radius:var(--r-sm);min-height:var(--tap);padding:0 var(--sp-4);font-family:var(--font-label);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background var(--dur-fast);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .analyze-btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 88%,white);}
   .analyze-btn:disabled{opacity:0.4;cursor:not-allowed;}
-  .analyze-btn .sparkle{font-size:14px;opacity:0.8;}
 
   /* Field decorations: search icon + chevron affordance on lookup inputs */
   .field-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
@@ -110,10 +110,11 @@
   .matchup-banner.confirmed{display:flex;background:rgba(76,180,126,0.08);border:1px solid rgba(76,180,126,0.25);color:var(--green);}
   .matchup-banner.warn{display:flex;background:rgba(210,210,216,0.08);border:1px solid rgba(210,210,216,0.25);color:var(--amber);}
   .matchup-banner.muted{display:flex;background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
-  .result-area{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;min-height:460px;display:flex;flex-direction:column;}
+  .result-area{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-6);min-height:460px;display:flex;flex-direction:column;}
   .result-placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);}
   .placeholder-icon{font-size:40px;opacity:0.2;}
-  .placeholder-text{font-family:var(--label);font-size:11px;letter-spacing:1px;text-align:center;line-height:2;}
+  .placeholder-text{font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-2);text-align:center;max-width:44ch;}
+  .placeholder-text b{display:block;font-family:var(--font-display);font-weight:800;font-size:var(--fs-h2);letter-spacing:var(--display-tracking,.02em);text-transform:uppercase;color:var(--text);margin-bottom:var(--sp-2);}
 
   /* DATA SOURCE BANNER */
   .data-source-grid{display:flex;flex-wrap:wrap;gap:6px;}
@@ -475,7 +476,7 @@
   .h-verdict.lean-under{color:var(--red);background:rgba(255,93,93,0.08);}
   /* Betslip / Prop list */
   .stat-summary-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-width:80px;}
-  .ssb-label{font-family:var(--label);font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:4px;}
+  .ssb-label{font-family:var(--font-label);font-size:var(--fs-label);color:var(--text-3);letter-spacing:var(--tracking-label);margin-bottom:4px;}
   .ssb-val{font-family:var(--body);font-size:16px;color:var(--text);font-weight:500;}
   .mini-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 12px;color:var(--muted);font-family:var(--label);font-size:11px;cursor:pointer;letter-spacing:1px;}
   .mini-btn:hover{color:var(--text);border-color:var(--gold);}
@@ -491,7 +492,7 @@
   .top-plays-refresh:hover{color:var(--gold);}
   .top-plays-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
 
-  .top-plays-empty{color:var(--muted);font-family:var(--body);font-size:11px;padding:6px 0;}
+  .top-plays-empty{color:var(--text-2);font-family:var(--font-body);font-size:var(--fs-small);padding:6px 0;}
   /* NBA pick card (public/pickcard.js). Colours from the palette above; every text pair checked to 4.5:1 or better (test/pickcard.test.js). */
   /* ── The NBA pick card (public/pickcard.js; design/DESIGN.md §4.1). Line → projection is the hero, the edge beside it, then chance and EV,
        then the reasons; the write-up stays collapsed. Two columns once the card itself is 640 px wide, wherever it sits. ── */
@@ -578,9 +579,8 @@
      cards, top plays, and history so a strong pick reads at a glance
      instead of requiring the number to be read. */
   .conf-num{font-weight:600;}
-  .conf-num.strong{color:var(--green);}
-  .conf-num.lean{color:var(--amber);}
-  .conf-num.thin{color:var(--red);}
+  .conf-num.strong,.conf-num.lean{color:var(--text);}
+  .conf-num.thin{color:var(--text-2);}   /* confidence is never red or green: those mean a loss or a win (DESIGN.md §1) */
 
   /* SHOT CHARTS */
   /* min-width:0 on the grid item is required — without it, a grid item's
@@ -892,13 +892,13 @@
      red = risk / under; everything else is neutral gray. */
   .logo{font-family:var(--display);font-weight:800;font-size:30px;font-style:italic;letter-spacing:.02em;color:var(--text);}
   .logo span{font-style:normal;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.2em;}
-  .card-label,.top-plays-title,.section-divider{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.12em;color:var(--muted);}
-  .top-plays-title{color:var(--pos);}
+  .card-label,.section-divider{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);color:var(--text-3);}
+  .top-plays-title{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.03em;color:var(--text);}   /* a section title, not the accent: green means good/PLAY */
   .ssb-label,.stat-chip .sl,.gl2-title,.gl2-tl,.gl2-rl,.gl2-hitlabel,.key-stats-title{font-family:var(--display);font-weight:700;letter-spacing:.1em;}
   .ssb-val,.stat-chip .sv,.gl2-tv,.gl2-rv,.gl2-hitpct{font-family:var(--display);font-weight:800;}
   .analyze-btn,.scan-btn,.mini-btn,.result-btn{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
   .analyze-btn{font-size:18px;}
-  .input-card,.result-area,.history-item,.stat-summary-box{border-radius:10px;}
+  .input-card,.result-area{border-radius:var(--r-lg);} .history-item,.stat-summary-box{border-radius:var(--r-md);}
 
   .h-player{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:uppercase;}
 
@@ -907,6 +907,7 @@
   .h-verdict.over,.h-verdict.lean-over,.pk-pill.over{color:var(--over);background:var(--over-soft);border-color:var(--over-line);}   /* direction: blue over, violet under */
   .pk-pill.pk-play{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line);font-family:var(--font-label);letter-spacing:.12em}
   .h-verdict.under,.h-verdict.lean-under,.pk-pill.under{color:var(--under);background:var(--under-soft);border-color:var(--under-line);}
+  .h-verdict.pass{color:var(--text-2);background:var(--surface-2);border-color:var(--border-strong);}   /* PASS is no call, not a warning */
   /* confidence bars are always the chart green */
 
   /* pick avatar (Top 3 cards and Today rows) */
@@ -980,19 +981,20 @@
   .t3.td-out{border-color:var(--neg-line)}
 
   /* Prop List cards share the history / pick-card system */
-  .pl-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;}
+  .pl-card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-4);margin-bottom:var(--sp-2);}
   .pl-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
   .pl-side{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-  .pl-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px;}
+  .pl-x{position:relative;background:none;border:0;color:var(--text-2);cursor:pointer;font-size:16px;padding:0 4px;border-radius:var(--r-sm);}
+  .pl-x::after{content:"";position:absolute;inset:-4px;}   /* 44 px touch target */
   .pl-x:hover{color:var(--text);}
-  .pl-lg{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--muted);margin-left:4px;}
-  .pl-warn{font-size:11px;color:var(--neg);margin-top:4px;}
+  .pl-lg{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);color:var(--text-3);margin-left:4px;}
+  .pl-warn{font-size:var(--fs-small);color:var(--neg);margin-top:4px;}
   .pl-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
-  .pl-lbl{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--muted);}
-  .pl-input{width:64px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:4px 8px;color:var(--text);font-family:var(--body);font-size:12px;}
+  .pl-lbl{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);color:var(--text-3);text-transform:uppercase;}
+  .pl-input{width:72px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:4px 8px;color:var(--text);font-family:var(--font-body);font-size:16px;}
   .pl-clv{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;}
   .pl-clv.pos{color:var(--pos);} .pl-clv.neg{color:var(--neg);}
-  .pl-auto{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.1em;color:var(--muted);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;}
+  .pl-auto{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:.06em;color:var(--text-2);border:1px solid var(--border-strong);border-radius:var(--r-pill);padding:1px 8px;}
   .pl-conf{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;margin-left:auto;}
 
   /* Daily Matchups team analysis (all classes prefixed tm-) */
@@ -1462,9 +1464,9 @@
   .up-list li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pos,#4cb47e);margin-top:8px}
   .up-price{margin-top:16px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1}
   .up-price small{font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--muted);margin-left:8px}
-  .pl-empty{padding:34px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:12px}
-  .pl-empty b{display:block;color:var(--muted2);font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-  .pl-empty button{margin-top:14px;background:#e6e6ea;border:1px solid #e6e6ea;color:#0a0a0b;border-radius:9px;padding:10px 20px;font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .pl-empty{padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--text-2);background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg)}
+  .pl-empty b{display:block;color:var(--text);font-family:var(--font-display);font-weight:800;font-size:var(--fs-h2);letter-spacing:.03em;text-transform:uppercase;margin-bottom:var(--sp-1)}
+  .pl-empty button{margin-top:14px;background:var(--accent);border:1px solid var(--accent);color:var(--text-on-accent);border-radius:9px;padding:10px 20px;font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
   @media (max-width:760px){ .nav-bar .acct-slot{order:3;margin-left:0} .acct-btn.in{padding:4px} .acct-btn.in .acct-em{display:none} }
 
   /* Today page (all classes td-) */
@@ -1885,12 +1887,12 @@
           <option value="back-to-back">Back-to-back game</option>
         </select>
       </div>
-      <button class="analyze-btn" id="analyze-btn" onclick="analyzeProp()"><span class="sparkle">✨</span> ANALYZE PROP</button>
+      <button class="analyze-btn" id="analyze-btn" onclick="analyzeProp()">Analyze prop</button>
     </div>
     <div class="result-area" id="result-area">
       <div class="result-placeholder">
-        <div class="placeholder-icon">◈</div>
-        <div class="placeholder-text">ENTER A PLAYER + OPPONENT + LINE<br>REAL NBA.COM DATA FEEDS EVERY ANALYSIS<br><br>ALL CITED STATS ARE LABELED BY SOURCE<br>LIVE DATA · AI INFERENCE · NOT AVAILABLE</div>
+        <div class="placeholder-icon" aria-hidden="true">◈</div>
+        <div class="placeholder-text"><b>Analyze a prop</b>Enter a player, the opponent and the line. Every analysis runs on real NBA.com data, and every stat it cites is labelled by its source: live data, AI inference, or not available.</div>
       </div>
     </div>
   </div>
@@ -1960,12 +1962,12 @@
           <option value="back-to-back">Back-to-back game</option>
         </select>
       </div>
-      <button class="analyze-btn" id="analyze-btn-wnba" onclick="analyzeProp('wnba')"><span class="sparkle">✨</span> ANALYZE PROP</button>
+      <button class="analyze-btn" id="analyze-btn-wnba" onclick="analyzeProp('wnba')">Analyze prop</button>
     </div>
     <div class="result-area" id="result-area-wnba">
       <div class="result-placeholder">
-        <div class="placeholder-icon">◈</div>
-        <div class="placeholder-text">ENTER A PLAYER + OPPONENT + LINE<br>REAL ESPN WNBA DATA FEEDS EVERY ANALYSIS<br><br>NO PUBLIC SOURCE EXISTS YET FOR WNBA PLAYTYPE/TRACKING DATA<br>SO CONFIDENCE RUNS LOWER THAN NBA — L10 + H2H + LIVE ODDS ONLY</div>
+        <div class="placeholder-icon" aria-hidden="true">◈</div>
+        <div class="placeholder-text"><b>Analyze a WNBA prop</b>Enter a player, the opponent and the line. Every analysis runs on real ESPN WNBA data. No public source has WNBA play-type or tracking data yet, so confidence runs lower than for the NBA: last 10 games, head-to-head and live odds only.</div>
       </div>
     </div>
   </div>
@@ -2009,7 +2011,7 @@
 <div id="panel-betslip" class="panel">
   <nav class="subtabs" data-section="track"></nav>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-    <div class="card-label">PROP LIST <span style="font-family:var(--label);font-size:11px;color:var(--muted);font-weight:normal;letter-spacing:1px;">— save props you like today</span></div>
+    <div class="card-label"><span>Prop list · save the props you like today</span></div>
     <div style="display:flex;gap:8px;" id="betslip-actions">
       <button class="mini-btn" id="betslip-refresh-btn" onclick="refreshBetslip()">↻ CHECK RESULTS</button>
       <button class="mini-btn" onclick="exportBetslip()">EXPORT CSV</button>
@@ -2897,7 +2899,7 @@ async function analyzeProp(league='nba') {
   const myGen = ++_analyzeRequestGen[league];
   const isCurrent = () => _analyzeRequestGen[league] === myGen;
   const btn = elFor(league,'analyze-btn');
-  btn.disabled = true; btn.textContent = 'FETCHING...';
+  btn.disabled = true; btn.textContent = 'Fetching data…';
 
   // Auto-detect opponent if field is empty
   if (!opp) {
@@ -2914,17 +2916,17 @@ async function analyzeProp(league='nba') {
         elFor(league,'matchup-info').style.color = 'var(--green)';
       } else if (matchup.found && !matchup.playing) {
         notify(`${player}'s team has no game today. Type the opponent to analyze anyway.`, elFor(league,'opp-team'));
-        btn.disabled = false; btn.textContent = 'ANALYZE PROP';
+        btn.disabled = false; btn.textContent = 'Analyze prop';
         return;
       } else {
         notify('No matchup found for that player today. Type the opponent.', elFor(league,'opp-team'));
-        btn.disabled = false; btn.textContent = 'ANALYZE PROP';
+        btn.disabled = false; btn.textContent = 'Analyze prop';
         return;
       }
     } catch (e) {
       if (!isCurrent()) return;
       notify('Could not look up the matchup. Type the opponent.', elFor(league,'opp-team'));
-      btn.disabled = false; btn.textContent = 'ANALYZE PROP';
+      btn.disabled = false; btn.textContent = 'Analyze prop';
       return;
     }
   }
@@ -2952,7 +2954,7 @@ async function analyzeProp(league='nba') {
     analysisHistory.unshift(entry);
     if (analysisHistory.length > HISTORY_MAX_ENTRIES) analysisHistory.length = HISTORY_MAX_ENTRIES;
     renderHistory();
-    btn.textContent = 'WRITING ANALYSIS...';
+    btn.textContent = 'Writing analysis…';
     let charts = null;
     chartsP.then(ch => { charts = ch; if (isCurrent() && ch) { entry.playerShotChart = ch.playerData; entry.oppShotChart = ch.defData; renderShotChartsInto(league, player, opp, ch.playerData, ch.defData); } });
 
@@ -2972,7 +2974,7 @@ async function analyzeProp(league='nba') {
       const box = document.getElementById(`ai-live-${league}`);
       if (gateError(e, 'analyzer')) { if (box) box.innerHTML = `<div class="ai-live-hdr err">${escapeHtml(e.message || 'The AI write-up is not available right now.')} The numbers above are unaffected.</div>`; }
       else if (box) box.innerHTML = `<div class="ai-live-hdr err">The AI write-up could not be finished: ${escapeHtml(e.message || 'unknown error')}. The numbers above do not depend on it.</div>`;
-      if (isCurrent()) { btn.disabled = false; btn.textContent = 'ANALYZE PROP'; }
+      if (isCurrent()) { btn.disabled = false; btn.textContent = 'Analyze prop'; }
       return;
     }
     if (!isCurrent()) return;
@@ -2997,7 +2999,7 @@ async function analyzeProp(league='nba') {
     if (gateError(err, 'analyzer')) { elFor(league,'result-area').innerHTML = '<div class="result-placeholder"><div class="placeholder-text">' + escapeHtml(err.message || 'Sign in to run an analysis.') + '</div></div>'; }
     else { elFor(league,'result-area').innerHTML = `<div class="result-placeholder">${errorBox(err, 'analyzeProp', league, 'The analysis')}</div>`; announce('The analysis could not be completed. ' + describeError(err).title + '.'); }
   }
-  if (isCurrent()) { btn.disabled = false; btn.textContent = 'ANALYZE PROP'; }
+  if (isCurrent()) { btn.disabled = false; btn.textContent = 'Analyze prop'; }
 }
 
 const STEPS = ['PULLING LIVE STATS...','LOADING DEFENSIVE DATA...','RUNNING AI ANALYSIS...','RENDERING...'];
