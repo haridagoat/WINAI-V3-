@@ -58,16 +58,19 @@
     if (!rs.length) return '';
     return `<ul class="pc-risks" aria-label="Risks">${rs.map(r => `<li class="pc-risk pc-sev-${esc(['high', 'medium', 'low'].includes(r.severity) ? r.severity : 'low')}"><span class="pc-sev">${esc(r.severity || 'low')}</span> ${esc(r.label)}</li>`).join('')}</ul>`;
   }
-  // The narrative (4c): { status, summary, for[], against[], watch }. Collapsed by default; until it exists, the PLAY reason stands in.
-  function narrative(pick) {
-    const n = pick.narrative;
-    let body;
-    if (n && (n.summary || (n.for && n.for.length) || (n.against && n.against.length))) {
+  // The narrative (4c): { status, summary, for[], against[], watch }. Collapsed by default. Until it arrives, the PLAY reason stands in, and
+  // a pick with a narrativeSig carries it on the <details> so the page can fetch the narrative the first time it is opened.
+  function narrativeBody(n, playReason) {
+    if (n && n.status !== 'unavailable' && (n.summary || (n.for && n.for.length) || (n.against && n.against.length))) {
       const list = (h, xs) => (Array.isArray(xs) && xs.length ? `<p class="pc-nh">${h}</p><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
-      body = `${n.summary ? `<p>${esc(n.summary)}</p>` : ''}${list('For', n.for)}${list('Against', n.against)}${n.watch ? `<p class="pc-nh">Watch</p><p>${esc(n.watch)}</p>` : ''}${n.status === 'fallback' ? '<p class="pc-auto">Auto-generated from the factors above (the AI write-up was not available).</p>' : ''}`;
-    } else if (pick.playReason) body = `<p>${esc(pick.playReason)}</p>`;
-    else return '';
-    return `<details class="pc-why"><summary>Why this pick</summary><div class="pc-why-body">${body}</div></details>`;
+      return `${n.summary ? `<p>${esc(n.summary)}</p>` : ''}${list('For', n.for)}${list('Against', n.against)}${n.watch ? `<p class="pc-nh">Watch</p><p>${esc(n.watch)}</p>` : ''}${n.status === 'fallback' ? '<p class="pc-auto">Auto-generated from the factors above (the AI write-up was not available).</p>' : ''}`;
+    }
+    return playReason ? `<p>${esc(playReason)}</p>` : '<p class="pc-none">No write-up for this pick.</p>';
+  }
+  function narrative(pick) {
+    const n = pick.narrative, sig = !n && /^[0-9a-f]{16}$/.test(String(pick.narrativeSig || '')) ? pick.narrativeSig : null;
+    if (!n && !sig && !pick.playReason) return '';
+    return `<details class="pc-why"${sig ? ` data-sig="${sig}"` : ''}><summary>Why this pick</summary><div class="pc-why-body" aria-live="polite">${narrativeBody(n, pick.playReason)}</div></details>`;
   }
 
   function render(pick, opts = {}) {
@@ -112,5 +115,5 @@
     return `<div class="pc-error" role="alert"><b>${esc(e.message || e.error || 'Could not load this.')}</b>${src ? `<span>Source: ${esc(src)}</span>` : ''}${retry && retryAttr ? `<button type="button" class="err-btn" ${retryAttr}>Try again</button>` : ''}</div>`;
   }
 
-  return { render, loading, empty, error, scale, edgeTone, confidenceOf, esc };
+  return { render, narrativeBody, loading, empty, error, scale, edgeTone, confidenceOf, esc };
 });

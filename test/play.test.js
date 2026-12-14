@@ -88,5 +88,5 @@ test('locked NBA pick schema v1: field names and shapes', () => {
 test('server: NBA Board rows carry the locked pick fields; WNBA rows (no schemaVersion) carry none', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   const board = src.slice(src.indexOf("app.get('/api/prop-board'"), src.indexOf("app.get('/api/prop-board'") + 4000);
-  assert.match(board, /\.\.\.\(r\.schemaVersion \? \{ schemaVersion: r\.schemaVersion, confVersion: r\.confVersion \?\? null, reliability: r\.reliability \?\? null, play: r\.play \?\? null, playReason: r\.playReason \?\? null, factors: r\.factors \|\| \[\], risk_flags: r\.risk_flags \|\| \[\] \} : \{\}\)/);
+  assert.match(board, /\.\.\.\(r\.schemaVersion \? \{ schemaVersion: r\.schemaVersion, confVersion: r\.confVersion \?\? null, reliability: r\.reliability \?\? null, play: r\.play \?\? null, playReason: r\.playReason \?\? null, factors: r\.factors \|\| \[\], risk_flags: r\.risk_flags \|\| \[\], narrativeSig: r\.narrativeSig \?\? null \} : \{\}\)/);
 });

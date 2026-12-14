@@ -5352,6 +5352,25 @@ function tdBooksHtml(p) {
     <div class="bk-scroll"><table class="bk-t"><thead><tr><th scope="col">Book</th><th scope="col" class="r">Line</th><th scope="col" class="r">Over</th><th scope="col" class="r">Under</th></tr></thead><tbody>${body}</tbody></table></div>
     <p class="bk-note">American odds. The highlighted row is the number shown on the row above.</p></div>`;
 }
+// The written reason (lib/narrative.js): fetched the first time a card's "Why this pick" is opened, by the pick's signature, then kept.
+// toggle does not bubble, so this listens in the capture phase. A failure leaves the PLAY reason in place and says so.
+const _narratives = new Map();
+document.addEventListener('toggle', async e => {
+  const d = e.target;
+  if (!d || !d.matches || !d.matches('details.pc-why[data-sig]') || !d.open || !window.PickCard) return;
+  const sig = d.dataset.sig, body = d.querySelector('.pc-why-body'), reason = body ? body.innerHTML : '';
+  d.removeAttribute('data-sig');
+  if (_narratives.has(sig)) { body.innerHTML = PickCard.narrativeBody(_narratives.get(sig)); return; }
+  body.insertAdjacentHTML('beforeend', '<p class="pc-auto pc-loading" role="status">Loading the write-up…</p>');
+  try {
+    const r = await apiGet(`/api/nba/narrative?sig=${encodeURIComponent(sig)}`, null, 25000);
+    if (r && r.narrative && r.narrative.status !== 'unavailable') { _narratives.set(sig, r.narrative); body.innerHTML = PickCard.narrativeBody(r.narrative); }
+    else body.innerHTML = reason + '<p class="pc-auto">The write-up is not available right now.</p>';
+  } catch (err) {
+    body.innerHTML = reason + `<p class="pc-auto">${escapeHtml(describeError(err).title)}.</p>`;
+    if (err && err.retryable !== false && err.status !== 404 && err.status !== 402) d.dataset.sig = sig;   // closing and opening it again tries again
+  }
+}, true);
 // The NBA pick card (public/pickcard.js) under a Board row: factors, risks and the reason, opened and closed by the row's Why button.
 function tdToggleCard(btn) {
   const row = btn.closest('.bd-row'), p = _todayPicks[+btn.dataset.card]; if (!row || !p || !window.PickCard) return;

@@ -79,6 +79,7 @@ const errorLog = errorsLib.createErrorLog({ store, alerts });
 // and every final failure written to the error log (PLAN item 7). The message names the feed and the status or error code, never a URL or key.
 const feedsLib = require('./lib/feeds');
 const validate = require('./lib/validate');
+const narrativeLib = require('./lib/narrative');
 const feeds = feedsLib.createFeeds({ http: axios, onFailure: (name, err, why) => errorLog.record({ source: 'server', route: `feed ${name}`, message: `${name} failed: ${why}` }) });
 // The calibrator turns the model's raw win chance into one that matches graded
 // results. It stays null/off until it has proven itself (lib/calibration.js).
@@ -2966,6 +2967,7 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
   const pick = league === 'nba' && best ? nbaPickFields({ signals: fullSignals, rawProjection, side: best.side, ev: best.ev, bookCount: cand.bookCount, minutesStability: signalCtx?.playerStats?.minutesStability }) : null;
   // NBA confidence v3: the called side's chance, 0-100; the old 25-97 score moves to `reliability` (MODEL.md). WNBA keeps the old score.
   const conf3 = pick ? playLib.confidenceFromChance(best.prob) : null;
+  if (pick) pick.narrativeSig = narrator.register({ ...pick, player: playerName, propType: cand.propType, line: best.line, direction: best.side.toUpperCase(), projection: rawProjection.projection, edge: calcEdgeScore(rawProjection.projection, best.line), realEdge: buildRealEdge(best), confidence: playLib.confidenceFromChance(best.prob), confVersion: playLib.CONFIDENCE_V3 }, 'scan');
   if (pick) Object.assign(pick, { confidence: conf3 ?? projection.confidence, confVersion: conf3 != null ? playLib.CONFIDENCE_V3 : CONFIDENCE_FORMULA_VERSION, reliability: rawProjection.confidence, reliabilityBreakdown: rawProjection.confidenceBreakdown || null });
   const prob = best
     ? { overProbability: round3(best.side === 'over' ? best.prob : 1 - best.prob), underProbability: round3(best.side === 'under' ? best.prob : 1 - best.prob), pushProbability: best.push }
@@ -4059,13 +4061,17 @@ app.get('/api/prop-context', async (req, res) => {
       const side = String(liveMarket.side || '').toLowerCase(), ev = liveMarket.realEdge?.expectedValue ?? null;
       const cand = { propType: propType || 'points', line: propLines?.softestLine ?? liveMarket.line, book: liveMarket.book, consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount };
       const sig = signalAgreementFor({ league: 'nba', cand, playerStats, rawProjection: mathProjection, gameContext, h2hStats, oppRanks, oppAdvanced, line: liveMarket.line, edge: liveMarket.edge, ev, totalTeams: 30, full: true });
-      return { league: 'nba', propType: propType || 'points', line: liveMarket.line, book: liveMarket.book, direction: liveMarket.side, projection: mathProjection.projection, edge: liveMarket.edge,
+      const out = { league: 'nba', propType: propType || 'points', line: liveMarket.line, book: liveMarket.book, direction: liveMarket.side, projection: mathProjection.projection, edge: liveMarket.edge,
         consensusLine: liveMarket.consensusLine, bookCount: liveMarket.bookCount, realEdge: liveMarket.realEdge,
         confidence: playLib.confidenceFromChance(side === 'over' ? liveMarket.overProbability : liveMarket.underProbability) ?? mathProjection.confidence,
         confVersion: playLib.confidenceFromChance(side === 'over' ? liveMarket.overProbability : liveMarket.underProbability) != null ? playLib.CONFIDENCE_V3 : CONFIDENCE_FORMULA_VERSION,
         reliability: mathProjection.confidence, reliabilityBreakdown: mathProjection.confidenceBreakdown || null,
         ...nbaPickFields({ signals: sig, rawProjection: mathProjection, side, ev, bookCount: liveMarket.bookCount, minutesStability: playerStats?.minutesStability }),
         signals: sig ? sig.agreement : null };
+      // The name the stats feed matched, not what was typed: only the server's own data reaches the narrative prompt (lib/narrative.js).
+      const name = playerStats?.player?.name;
+      out.narrativeSig = name && name !== 'Unknown' ? narrator.register({ ...out, player: name }, 'analyzer') : null;
+      return out;
     })(),
     // Player
     playerStats,
@@ -4783,7 +4789,7 @@ async function computeTopPlays(league) {
       overProbability: r.overProbability ?? null, underProbability: r.underProbability ?? null,
       priceSide: r.priceSide ?? null, priceEv: r.priceEv ?? null, consensusLine: r.consensusLine ?? null, bookCount: r.bookCount ?? null, marketEdge: r.marketEdge ?? null,
       realEdge: r.realEdge ?? null, bestBet: !!r.bestBet,
-      ...(r.schemaVersion ? { schemaVersion: r.schemaVersion, confVersion: r.confVersion ?? null, reliability: r.reliability ?? null, play: r.play ?? null, playReason: r.playReason ?? null, factors: r.factors || [], risk_flags: r.risk_flags || [] } : {}),
+      ...(r.schemaVersion ? { schemaVersion: r.schemaVersion, confVersion: r.confVersion ?? null, reliability: r.reliability ?? null, play: r.play ?? null, playReason: r.playReason ?? null, factors: r.factors || [], risk_flags: r.risk_flags || [], narrativeSig: r.narrativeSig ?? null } : {}),
   });
   return {
     league, generatedAt: new Date().toISOString(),
@@ -5019,7 +5025,7 @@ app.get('/api/prop-board', async (req, res) => {
         priceSide: r.priceSide ?? null, priceEv: r.priceEv ?? null, consensusLine: r.consensusLine ?? null, bookCount: r.bookCount ?? null, realEdge: r.realEdge ?? null,
         books: r.scan?.books ?? null,                       // [book, line, over price, under price] for every book, so the page can show them all
         // NBA rows: the locked pick schema (MODEL.md), so the Board can draw the same pick card as the analyzer. WNBA rows carry none.
-        ...(r.schemaVersion ? { schemaVersion: r.schemaVersion, confVersion: r.confVersion ?? null, reliability: r.reliability ?? null, play: r.play ?? null, playReason: r.playReason ?? null, factors: r.factors || [], risk_flags: r.risk_flags || [] } : {}),
+        ...(r.schemaVersion ? { schemaVersion: r.schemaVersion, confVersion: r.confVersion ?? null, reliability: r.reliability ?? null, play: r.play ?? null, playReason: r.playReason ?? null, factors: r.factors || [], risk_flags: r.risk_flags || [], narrativeSig: r.narrativeSig ?? null } : {}),
       }));
     // The free plan sees no rows at all, only how many there are: the page draws a blurred placeholder, so nothing real is sent.
     if (planGated(req)) return res.json(planGate.lockedBoard(all, { league, date: getToday(), scanned: (candidates || []).length, ...(partial ? { scanning: true } : {}) }));
@@ -5090,6 +5096,31 @@ function noteAiConfigProblem(fail, status, text) {
   try { alerts.notify({ key: 'ai-model', level: 'critical', kind: 'ai', message: msg }).catch(() => {}); } catch (_) {}
 }
 const ANTHROPIC_BASE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(process.env.ANTHROPIC_BASE_URL || '') ? process.env.ANTHROPIC_BASE_URL : 'https://api.anthropic.com';
+// The written "why this pick" for NBA picks (lib/narrative.js, PLAN item 9): structured JSON from Claude, checked, cached per pick per day,
+// 600 tokens a call and NARRATIVE_DAILY_CAP calls a day (default 300), with a fallback written from the pick's own factors and risks.
+const narrator = narrativeLib.createNarrator({
+  http: axios, base: ANTHROPIC_BASE, model: ANTHROPIC_MODEL, key: () => process.env.ANTHROPIC_KEY || '', today: () => getToday(),
+  dailyCap: envNum(process.env.NARRATIVE_DAILY_CAP, 300),
+  onFailure: (name, err, fail, text) => {
+    errorLog.record({ source: 'server', route: 'narrative', message: `AI narrative fell back: ${fail.code}` });
+    if (fail.kind) noteAiConfigProblem(fail, err?.response?.status, text);
+  },
+});
+// NBA only. The narrative for a pick the server built, named by its signature. Nothing the visitor sends reaches the prompt.
+// Board and Top 3 picks follow the Board's plan gate; a pick from an analysis the visitor ran does not. Always answers with a narrative
+// (status ok, fallback or unavailable) unless the signature is bad or unknown.
+app.get('/api/nba/narrative', analyzeRateLimiter, async (req, res) => {
+  const sig = String(req.query.sig || '');
+  if (!/^[0-9a-f]{16}$/.test(sig)) return res.status(400).json(feedsLib.apiError('That pick reference is not valid.', 'bad_request', { source: 'server' }));
+  const src = narrator.sourceOf(sig);
+  if (!src) return res.status(404).json(feedsLib.apiError("That pick is no longer on today's list. Reload the page.", 'pick_not_found', { source: 'server' }));
+  if (src === 'scan' && planGated(req)) return res.status(402).json({ error: 'The full pick breakdown is a Pro feature.', code: 'pro_required', feature: 'board' });
+  try { res.json({ sig, narrative: await narrator.narrate(sig) }); }
+  catch (err) {
+    errorLog.record({ source: 'server', route: '/api/nba/narrative', message: `narrative failed: ${err.message}` });
+    res.json({ sig, narrative: { status: 'unavailable', code: 'narrative_failed' } });
+  }
+});
 let analyzeDay = '', analyzeCount = 0;
 const AI_NOT_SET_UP = 'AI write-ups are offline: the site has no AI key set up. The numbers above are unaffected.';
 // `kind` says what the prompt is for. 'team' is the free written breakdown on Daily Matchups: its prompt must
@@ -7164,7 +7195,7 @@ app.post('/api/client-error', clientErrLimiter, security.sameOrigin, (req, res) 
   res.status(204).end();
 });
 app.get('/api/admin/errors', requireAdmin, (req, res) => {
-  res.json({ groups: errorLog.groups({ sinceMs: 7 * 24 * 3600e3 }), webhook: alerts.configured, heartbeat: heartbeatState(), feeds: feeds.health() });   // feeds: per-feed successes, failures, retries and the last error (lib/feeds.js)
+  res.json({ groups: errorLog.groups({ sinceMs: 7 * 24 * 3600e3 }), webhook: alerts.configured, heartbeat: heartbeatState(), feeds: feeds.health(), narrative: narrator.stats() });   // feeds: per-feed successes, failures, retries and the last error (lib/feeds.js)
 });
 // Dead-man's switch: the app tells an outside service (Healthchecks.io, Better Stack heartbeats...) it is alive every five
 // minutes. If the site goes down, the messages stop and that service is what alerts you. A down server cannot alert itself.

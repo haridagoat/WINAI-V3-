@@ -51,3 +51,26 @@ Unit tests cover what the card says, the escaping, the states and the colour con
 7. Top 3 (NBA): each card shows **Chance to win**, a PLAY pill when it is a play, and a **Why** toggle that opens the same card.
 
 Checked on 2026-12-14 at both widths with sample picks drawn in the page (no live lines with the paid keys blanked). Steps 3–7 against live lines still wait for a day with posted lines.
+
+## 4c-1 · "Why this pick" written reason, end to end
+
+test/narrative.test.js covers the schema check, the cache, the budget, the fallback and the request, using a stand-in AI. This check covers the live path. It spends a few Anthropic calls (at most one per pick opened).
+
+1. On a day with NBA lines posted, start the server with ANTHROPIC_KEY set.
+2. On the Board, tap **Why** on an NBA row, then open **Why this pick**.
+   **Expected:**
+   - "Loading the write-up…" for a moment, then a short summary with For, Against and Watch.
+   - No number in it that is not on the card.
+3. Close it and open it again, or open the same pick from Top 3. **Expected:** it shows at once. In `/api/admin/errors`, `narrative.cacheHits` has gone up and `narrative.calls` has not.
+4. Restart with ANTHROPIC_KEY blank and repeat step 2. **Expected:**
+   - The same sections, ending "Auto-generated from the factors above (the AI write-up was not available)."
+   - `/api/admin/errors` shows `narrative.fallbacks` of 1 or more.
+5. Signed out, or on the free plan with the paywall on, call `/api/nba/narrative?sig=<a Board pick's sig>`. **Expected:** 402 `pro_required`.
+6. Run an NBA analysis and open **Why this pick** on its card. **Expected:** it loads on the free plan as well.
+
+Smoke-checked on 2026-12-14 with the paid keys blanked:
+- `?sig=bad` gives 400 `bad_request`.
+- An unknown signature gives 404 `pick_not_found`.
+- No errors in the server log.
+
+Steps 2–6 wait for a day with posted lines.
