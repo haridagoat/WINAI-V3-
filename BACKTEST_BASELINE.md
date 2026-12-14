@@ -57,6 +57,20 @@ How to read the tables:
   - Every scanned prop: stated 52.4% hit 50.1%, stated 57.0% hit 56.1%, stated 66.1% hit 65.5%.
   - Brier 0.246, against 0.25 for a coin flip.
   - The top buckets are small (171 and 62 graded).
+- **Caveat on ROI @ −110 (added in Phase 3):** the high-chance props are not available at −110.
+  - Called sides with a stated chance of 55% or more averaged about **−198** in the first half of the sample and **−163** in the second. They are mostly unders (66–73%).
+  - At −198, break-even is about 66%. These props hit 60.5% and 58.6%, so they lose at their real prices.
+  - Their good calibration comes from the market price, which carries 95% of the blend, not from a model edge.
+  - **ROI at the recorded price is the honest column.** ROI @ −110 is kept because the brief asked for it.
+- **The model's projections miss by more than the line does in every market** (mean absolute error):
+
+  | Market | Model | Line | Props |
+  |---|---:|---:|---:|
+  | Points | 5.53 | 5.21 | 937 |
+  | Rebounds | 2.38 | 2.26 | 421 |
+  | Assists | 1.84 | 1.77 | 762 |
+
+  Its overs, where the projection sits above the consensus line, hit 48.8% and 49.1% in the two halves of the sample.
 - **Unders beat overs.** Every scanned prop: under 56.7% on 845 (CI 53.3 to 60.0) against over 49.1% on 1,275. The logged picks lean 79% over. This is the clearest signal in the data and needs checking on the fresh copy.
 - **The 2026-11-17 side-rule change is not confirmed here.**
   - Projection-side scans hit 50.0% on 508, against 52.8% for the earlier better-price rule.
