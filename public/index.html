@@ -489,6 +489,55 @@
   .top-plays-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
 
   .top-plays-empty{color:var(--muted);font-family:var(--body);font-size:11px;padding:6px 0;}
+  /* NBA pick card (public/pickcard.js). Colours from the palette above; every text pair checked to 4.5:1 or better (test/pickcard.test.js). */
+  .pick-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+  .pick-card.pc-tone-over{border-color:var(--pos-line)}.pick-card.pc-tone-under{border-color:var(--neg-line)}
+  .pc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .pc-player{font-weight:600;font-size:15px}
+  .pc-call{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.03em;line-height:1}
+  .pc-book{color:var(--muted);font-size:13px}
+  .pc-badge{margin-left:auto;font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.14em;padding:4px 10px;border-radius:999px}
+  .pc-play{background:var(--pos-bg);color:var(--green);border:1px solid var(--pos-line)}
+  .pc-lean{background:var(--surface2);color:var(--muted2);border:1px solid var(--border2)}
+  .pc-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pc-num{background:var(--surface2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+  .pc-num span{color:var(--muted);font-size:12px}.pc-num b{font-size:18px;font-variant-numeric:tabular-nums}
+  .pc-edge.pc-over b{color:var(--green)}.pc-edge.pc-under b{color:var(--red)}.pc-edge.pc-neutral b{color:var(--text)}
+  .pc-scale{position:relative;height:46px;margin:4px 6px 0}
+  .pc-track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:var(--surface3)}
+  .pc-gap{position:absolute;top:12px;height:6px;border-radius:3px;background:var(--muted)}
+  .pc-gap.pc-over{background:var(--green)}.pc-gap.pc-under{background:var(--red)}
+  .pc-mark{position:absolute;top:4px;width:2px;height:22px;background:var(--text);transform:translateX(-1px)}
+  .pc-mark span{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--muted2)}
+  .pc-mark.pc-proj{background:var(--gold2)}.pc-mark.pc-proj span{color:var(--text);font-weight:600;top:-18px}
+  .pc-conf-h{display:flex;justify-content:space-between;font-size:13px;color:var(--muted2)}.pc-conf-h b{color:var(--text);font-variant-numeric:tabular-nums}
+  .pc-meter{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden;margin-top:4px}.pc-fill{height:100%;background:var(--green)}
+  .pc-chips,.pc-risks{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .pc-chip{font-size:13px;padding:5px 10px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
+  .pc-for{background:var(--pos-bg);color:var(--text);border:1px solid var(--pos-line)}.pc-for .pc-chip-mark{color:var(--green)}
+  .pc-against{background:var(--surface2);color:var(--muted2);border:1px solid var(--border2)}
+  .pc-risk{font-size:13px;color:var(--text);background:var(--surface2);border-radius:8px;padding:5px 10px}
+  .pc-sev{font-family:var(--label);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+  .pc-sev-high{background:var(--neg-bg);border:1px solid var(--neg-line)}.pc-sev-high .pc-sev{color:var(--red)}
+  .pc-sev-medium .pc-sev{color:var(--muted2)}.pc-sev-low .pc-sev{color:var(--muted)}
+  .pc-why summary{cursor:pointer;color:var(--muted2);font-size:13px;min-height:44px;display:flex;align-items:center}
+  .pc-why summary,.pk-more summary{list-style:none}.pc-why summary::-webkit-details-marker,.pk-more summary::-webkit-details-marker{display:none}
+  .pc-why summary::before,.pk-more summary::before{content:'▸';margin-right:6px}.pc-why[open] summary::before,.pk-more[open] summary::before{content:'▾'}
+  .pc-why-body{font-size:14px;line-height:1.5;color:var(--text);display:flex;flex-direction:column;gap:6px}.pc-why-body ul{padding-left:18px}
+  .pc-nh{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}.pc-auto{color:var(--muted);font-size:12px}
+  .pc-none{color:var(--muted);font-size:13px}
+  .pc-skel{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--surface);border-radius:14px}
+  .pc-skel-row{height:12px;border-radius:6px;background:var(--surface3);animation:pulse 1.6s infinite}.pc-skel-row.w60{width:60%}.pc-skel-row.w90{width:90%}.pc-skel-row.w40{width:40%}
+  .pc-empty{color:var(--muted2);font-size:14px;padding:18px;text-align:center;background:var(--surface);border-radius:14px}
+  .pc-error{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--neg-line);background:var(--neg-wash);border-radius:12px;color:var(--text)}.pc-error span{color:var(--muted2);font-size:13px}
+  .pc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}
+  .pk-play{background:var(--pos-bg);color:var(--green);border:1px solid var(--pos-line)}
+  .bd-why{min-width:44px;min-height:44px;background:none;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);font-size:12px;cursor:pointer}
+  .bd-card{grid-column:1/-1;margin-top:8px;cursor:default}
+  .bd-side{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .pk-more summary{cursor:pointer;color:var(--muted2);font-size:12px;min-height:44px;display:flex;align-items:center}
+  .pk-more .pick-card{margin-top:6px}
+  @media(max-width:480px){.pick-card{padding:14px 12px}.pc-nums{gap:6px}.pc-num{padding:7px 8px}.pc-num b{font-size:16px}.pc-num span{font-size:11.5px}.pc-call{font-size:21px}}
 
   /* Confidence tier coloring + reusable mini bar — shared across pick
      cards, top plays, and history so a strong pick reads at a glance
@@ -1896,6 +1945,7 @@
 <footer><p class="rg-foot">WIN AI is analytics, not betting advice. Must be 21+. If gambling is a problem, call <a href="tel:18004262537">1-800-GAMBLER</a>.</p></footer>
 
 <script src="/signals.js"></script>
+<script src="/pickcard.js"></script>
 <script>
 // Owner preview of the free plan: ?plan=free turns it on for this browser and ?plan=pro turns it off. While it is on, every request carries a header that makes the
 // server answer as it would for a free account (and the page shows a banner). It only ever takes things away from the browser that sends it.
@@ -2712,7 +2762,7 @@ const _analyzeAbort = { nba: null, wnba: null };
 // Reads the AI write-up as it is written. onText gets the whole text so far each time more arrives.
 async function streamAnalysisText(prompt, headers, signal, onText) {
   const res = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(headers || {}) }, body: JSON.stringify({ prompt, kind: 'prop', stream: true }), signal });
-  if (!res.ok) { const e = await res.json().catch(() => ({ error: 'Unknown' })); const err = new Error(e.error || `Error ${res.status}`); err.code = e.code; err.status = res.status; throw err; }
+  if (!res.ok) { const e = await res.json().catch(() => ({ error: 'Unknown' })); const err = new Error(e.error || `Error ${res.status}`); err.code = e.code; err.status = res.status; err.retryable = e.retryable; err.source = e.source; throw err; }
   if (!(res.headers.get('content-type') || '').includes('text/event-stream')) { const j = await res.json(); onText(j.response || ''); return j.response || ''; }   // an older server answers in one piece
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', text = '', done = false;
@@ -2725,7 +2775,7 @@ async function streamAnalysisText(prompt, headers, signal, onText) {
       const line = buf.slice(0, at).split('\n').find(l => l.startsWith('data:')); buf = buf.slice(at + 2);
       if (!line) continue;
       let ev; try { ev = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
-      if (ev.error) throw new Error(ev.error);
+      if (ev.error) { const err = new Error(ev.error); err.code = ev.code; err.retryable = ev.retryable; err.source = ev.source; throw err; }   // the server's error fields (code, retryable, source) come along
       if (ev.t) { text += ev.t; onText(text); }
       if (ev.done) done = true;
     }
@@ -3950,7 +4000,10 @@ function renderResult(raw, player, opp, propType, line, ctx, precomputedVerdict,
   const v2f = v2Facts(ctx, propType, line, edge, projection, league, opp);
   const v2Word = { over:'over', 'lean-over':'lean over', under:'under', 'lean-under':'lean under', pass:'pass' }[vc] || 'pass';
 
+  // NBA: the model's own pick at the live line (the locked schema, public/pickcard.js), first in the overview.
+  const pickCardHtml = league === 'nba' && ctx && ctx.pick && window.PickCard ? `<div class="section-divider">The model's pick at the live line</div>${PickCard.render(ctx.pick)}` : '';
   const overviewTab = `
+    ${pickCardHtml}
     ${v2KeyStats(ctx, propType, opp)}
     ${renderMarketValue(ctx, line)}
     ${renderGameLogSection(ctx, propType, line, league, isUnderSide ? 'under' : 'over')}
@@ -4712,7 +4765,7 @@ async function apiFetch(url, init, timeoutMs, fallbackLabel) {
   const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, timeoutMs || API_TIMEOUT_MS);
   try {
     const res = await fetch(url, { ...(init || {}), headers: { ...previewHeaders(), ...((init && init.headers) || {}) }, signal: ctl.signal });
-    if (!res.ok) { const e = await res.json().catch(()=>({error:'Unknown'})); const err = new Error(e.error || `${fallbackLabel} ${res.status}`); err.code = e.code; err.status = res.status; throw err; }
+    if (!res.ok) { const e = await res.json().catch(()=>({error:'Unknown'})); const err = new Error(e.error || `${fallbackLabel} ${res.status}`); err.code = e.code; err.status = res.status; err.retryable = e.retryable; err.source = e.source; throw err; }
     return await res.json();
   } catch (err) {
     if (timedOut) { const t = new Error('The server took too long to answer.'); t.code = 'timeout'; throw t; }
@@ -4752,9 +4805,13 @@ function describeError(err) {
   if (code === 'timeout') return { title: 'This is taking too long', detail: 'The server did not answer in time. Try again.', retry: true };
   if (code === 'auth_required' || s === 401) return { title: 'You are signed out', detail: 'Sign in again to continue.', retry: false, signin: true };
   if (code === 'pro_required' || s === 402) return { title: 'This is a Pro feature', detail: m || '', retry: false };
+  if (code === 'name_not_found') return { title: 'Player not found', detail: m || 'Check the spelling of the name.', retry: false };
+  if (code === 'feed_unavailable') return { title: 'A data source is not answering', detail: m || 'The stats or odds provider may be down. Try again in a few minutes.', retry: err.retryable !== false };
   if (s === 429) return { title: 'Too many requests', detail: /Daily|limit/i.test(m) ? m : 'Wait a minute, then try again.', retry: !/Daily/i.test(m) };
   if (s === 404) return { title: 'Not found', detail: m && !/^Server error/.test(m) ? m : 'That data is not available.', retry: false };
-  if (code === 'ai_unavailable') return { title: 'The write-up is unavailable', detail: m && !/^(Unknown|Server error)/.test(m) ? m : 'The written part is not available right now. The numbers are still good.', retry: true };   // the AI, not a stats or odds source
+  // The AI, not a stats or odds source: every ai_* code (ai_key_refused, ai_model_not_found, ai_rate_limited, ai_overloaded, ai_timeout, ai_not_configured,
+  // ai_unavailable). The server's own message says which; Try again only when the server says trying again can help.
+  if (/^ai_/.test(String(code || ''))) return { title: 'The write-up is unavailable', detail: m && !/^(Unknown|Server error)/.test(m) ? m : 'The written part is not available right now. The numbers are still good.', retry: err.retryable !== false };
   if (s === 502 || s === 503 || s === 504) return { title: 'A data source is not answering', detail: 'The stats or odds provider may be down. Try again in a few minutes.', retry: true };
   if (s >= 500) return { title: 'The server hit a problem', detail: 'It has been logged. Try again in a moment.', retry: true };
   if (typeof navigator !== 'undefined' && navigator.onLine === false || /Failed to fetch|NetworkError|Load failed|network/i.test(m) || (err && err.name === 'TypeError')) return { title: 'Cannot reach the server', detail: 'Check your connection, then try again.', retry: true };
@@ -5153,11 +5210,11 @@ function tdTopCard(p, i) {
   const opp = (p.opponent || '').split(' ').pop(), team = (p.team || '').split(' ').pop();
   return `<div class="td-card td-tp${p.injuryStatus === 'out' || p.injuryStatus === 'doubtful' ? ' td-out' : ''}" data-pick="${idx}" role="button" tabindex="0">
     <span class="td-rk">#${i + 1}</span>
-    <div class="td-tp-h">${pickAvatar(p.league, p.playerId, p.player)}<div><div class="td-tp-n">${escapeHtml(p.player)}${injBadge(p)}${p.bestBet ? ' <span class="td-best">BEST BET</span>' : ''}</div><div class="td-tp-s">${escapeHtml(tdMatchup(p, team, opp))}</div></div></div>
+    <div class="td-tp-h">${pickAvatar(p.league, p.playerId, p.player)}<div><div class="td-tp-n">${escapeHtml(p.player)}${injBadge(p)}${p.bestBet ? ' <span class="td-best">BEST BET</span>' : ''}${p.play === true ? ' ' + playBadge(p) : ''}</div><div class="td-tp-s">${escapeHtml(tdMatchup(p, team, opp))}</div></div></div>
     <div class="td-call">${fb ? `<span class="td-big">≈ PROJ ${escapeHtml(p.projection)}</span>` : `<span class="td-big ${over ? 'pos' : 'neg'}">${escapeHtml(p.direction)} ${escapeHtml(p.line)}</span>`}<span class="td-pill">${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())}</span></div>
     ${lineSource(p)}${priceNote(p)}
     <div class="td-m"><div><span>${TD.projMode === 'blend' ? 'Market blend' : 'Projection'}</span><b>${escapeHtml(tdProj(p))}</b>${lineGap(p)}${modelNote(p)}</div>
-      <div><span>Confidence</span><b>${fmtConf(conf)}</b><div class="td-cbar"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div></div>
+      <div><span title="${escapeHtml(confTitle(p))}">${confLabel(p)}</span><b>${fmtConf(conf)}</b><div class="td-cbar"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div></div>
       <div><span>EV</span><b${hot || (ev != null && ev < 0) ? ' class="neg"' : ''} title="${hot ? 'Unusually large: more often the model being overconfident than free money, so no stake is suggested.' : ev != null && ev < 0 ? 'Below break-even at the best posted price' : 'Expected profit per $1 at the best posted price'}">${ev == null && fb ? 'n/a' : fmtEv(ev)}${hot ? ' ⚠' : ''}</b>${ev != null && ev < 0 ? '<small class="td-model">below break-even</small>' : ev == null && fb ? '<small class="td-model">no line yet</small>' : ''}</div></div>${injNote(p)}</div>`;
 }
 
@@ -5180,7 +5237,7 @@ function tdTenRow(p, rank) {
     <span class="td-rk">#${rank}</span>
     <div class="td-gp-n"><b>${escapeHtml(p.player)}</b>${injBadge(p)}<small>${escapeHtml(p.book || '')}${price != null ? ' ' + bdOdds(price) : ''}${p.consensusLine != null && Math.abs(p.line - p.consensusLine) >= 0.5 ? ' · books ' + escapeHtml(p.consensusLine) : ''}</small></div>
     <span class="td-pill ${over ? 'pos' : 'neg'}">${escapeHtml(p.direction)} ${escapeHtml(p.line)} ${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())}</span>
-    <span class="td-gp-c" title="Strength: how reliable the numbers behind this are. It is not the chance of winning.">${fmtConf(tdShown(p))}</span>
+    <span class="td-gp-c" title="${escapeHtml(confTitle(p))}">${fmtConf(tdShown(p))}</span>
     <span class="td-gp-ev ${ev >= 0 ? 'pos' : 'neg'}">${fmtEv(ev)}</span>
   </div>`;
 }
@@ -5295,6 +5352,14 @@ function tdBooksHtml(p) {
     <div class="bk-scroll"><table class="bk-t"><thead><tr><th scope="col">Book</th><th scope="col" class="r">Line</th><th scope="col" class="r">Over</th><th scope="col" class="r">Under</th></tr></thead><tbody>${body}</tbody></table></div>
     <p class="bk-note">American odds. The highlighted row is the number shown on the row above.</p></div>`;
 }
+// The NBA pick card (public/pickcard.js) under a Board row: factors, risks and the reason, opened and closed by the row's Why button.
+function tdToggleCard(btn) {
+  const row = btn.closest('.bd-row'), p = _todayPicks[+btn.dataset.card]; if (!row || !p || !window.PickCard) return;
+  const open = row.querySelector('.bd-card');
+  if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+  row.insertAdjacentHTML('beforeend', `<div class="bd-card">${PickCard.render(p, { showPlayer: true })}</div>`);
+  btn.setAttribute('aria-expanded', 'true');
+}
 function tdToggleBooks(btn) {
   const row = btn.closest('.bd-row'), p = _todayPicks[+btn.dataset.books]; if (!row || !p) return;
   const open = row.querySelector('.bd-books');
@@ -5316,8 +5381,8 @@ function tdBoardRow(p, times) {
     <div class="bd-lp"><span class="bd-pt">${prop}</span><span class="bd-nums"><b class="bd-line">${escapeHtml(p.line)}</b><i aria-hidden="true">→</i><span class="bd-proj" title="${TD.projMode === 'blend' ? 'Market-blend projection' : 'Our projection'}">${escapeHtml(tdProj(p))}</span></span>${lineSource(p)}${modelNote(p)}</div>
     <div class="bd-edge">${edge == null ? '<b class="off">—</b>' : `<b class="${agree ? '' : 'off'}" title="${agree ? 'The projection is on the same side of the line as the call' : 'The market-blended projection is on the other side of the line. The call follows the model\'s own projection.'}">${bdSigned(edge)}</b><span class="bd-eb" aria-hidden="true"><i style="${edge >= 0 ? 'left:50%' : 'right:50%'};width:${half.toFixed(1)}%"></i></span>`}</div>
     <div class="bd-price"><b>${price != null ? bdOdds(price) : '—'}</b><small>${escapeHtml(p.book || '')}</small><small class="bd-ev ${ev != null && ev >= 0 ? 'pos' : 'neg'}" ${hot ? 'title="Unusually large: more often the model being overconfident than free money."' : ''}>EV ${fmtEv(ev)}${hot ? ' <span class="neg">⚠</span>' : ''}${isValuePick(p) ? ' <span class="td-val" title="The price on this side has an expected value of 3% or more">VALUE</span>' : ''}</small>${priceNote(p)}${p.books && p.books.length > 1 ? `<button type="button" class="bd-bk" data-books="${idx}" aria-expanded="false">all ${p.books.length} books</button>` : ''}</div>
-    <div class="bd-side"><span class="td-pill ${over ? 'pos' : 'neg'}">${over ? '↑' : '↓'} ${escapeHtml(p.direction)}</span></div>
-    <div class="bd-conf"><span class="td-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></span><span class="num" title="Strength: how reliable the numbers behind this are. It is not the chance of winning.">${fmtConf(conf)}</span></div>
+    <div class="bd-side"><span class="td-pill ${over ? 'pos' : 'neg'}">${over ? '↑' : '↓'} ${escapeHtml(p.direction)}</span>${playBadge(p)}${p.schemaVersion && window.PickCard ? `<button type="button" class="bd-why" data-card="${idx}" aria-expanded="false" aria-label="${escapeHtml(`Why: factors and risks for ${p.player} ${prop} ${p.direction} ${p.line}`)}">Why</button>` : ''}</div>
+    <div class="bd-conf"><span class="td-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></span><span class="num" title="${escapeHtml(confTitle(p))}">${fmtConf(conf)}</span></div>
     <button type="button" class="bd-add" data-add="${idx}" aria-pressed="${inList}" aria-label="${inList ? 'In your Prop List: ' : 'Add to your Prop List: '}${escapeHtml(`${p.player} ${prop} ${p.direction} ${p.line}`)}">${inList ? '✓' : '+'}</button>
   </div>`;
 }
@@ -5461,7 +5526,8 @@ function tdBindBoard() {
   const root = document.getElementById('today-root');
   root.onclick = e => {
     const bkb = e.target.closest('[data-books]'); if (bkb) return tdToggleBooks(bkb);
-    if (e.target.closest('.bd-books')) return;                       // a click inside the books table is not a click on the row
+    const why = e.target.closest('[data-card]'); if (why) return tdToggleCard(why);
+    if (e.target.closest('.bd-books') || e.target.closest('.bd-card')) return;   // a click inside the books table or the pick card is not a click on the row
     if (e.target.closest('#td-ten-btn')) { TD.ten = !TD.ten; return paintToday(); }
     const add = e.target.closest('[data-add]'); if (add) return tdQuickAdd(+add.dataset.add, add);
     const cf = e.target.closest('[data-conf]'); if (cf) { TD.minConf = +cf.dataset.conf; return tdRepaintBoard(); }
@@ -5703,6 +5769,12 @@ function renderMarketValue(ctx, userLine) {
       `<div class="mv-note">${notes.join('<br>')}</div>`,
   });
 }
+// NBA confidence v3 is the called side's chance of winning; anything older is the 25-97 strength score. Labels and tooltips follow which it is.
+const isChanceConf = p => !!p && Number(p.confVersion) === 3;
+const confLabel = p => (isChanceConf(p) ? 'Chance to win' : 'Confidence');
+const confTitle = p => (isChanceConf(p) ? 'The model\'s chance that this side wins, at this line.' : 'Strength: how reliable the numbers behind this are. It is not the chance of winning.');
+const playBadge = p => (p && p.play === true ? `<span class="pk-pill pk-play" title="${escapeHtml(p.playReason || 'Two or more strong factors for this side, no high risk, and the price is good enough.')}">PLAY</span>` : '');
+const whyDetails = p => (p && p.schemaVersion && window.PickCard ? `<details class="pk-more"><summary>Why</summary>${PickCard.render(p)}</details>` : '');
 function fmtConf(conf) { return (conf == null || isNaN(conf)) ? '—' : (Math.round(conf * 10) / 10).toFixed(1); }
 function confNumHtml(conf) { return `<span class="conf-num ${confTier(conf)}">${fmtConf(conf)}%</span>`; }
 // ── shared pick pieces: Top 3 cards and Today rows use the same avatar, pill and bar ──
@@ -5728,14 +5800,15 @@ function topPlayCard(p, i, league, conf, fallback) {
       <div class="pk-name">${escapeHtml(p.player)}${injBadge(p)}${code ? `<small>${escapeHtml(code)}</small>` : ''}</div>
       <div class="pk-prop">${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())} · vs ${escapeHtml(oppShort)}${!fallback && p.book ? ` · ${escapeHtml(p.book)}` : ''}</div>
       <div class="pk-row">${fallback ? `<span>Projection <b>${escapeHtml(p.projection)}</b></span>` : `<span>Line <b>${escapeHtml(p.line)}</b></span><span>Proj <b>${escapeHtml(p.projection)}</b></span>`}</div>
-      <div class="pk-row"><span>Confidence</span><b>${fmtConf(conf)}%</b></div>
+      <div class="pk-row"><span title="${escapeHtml(confTitle(p))}">${confLabel(p)}</span><b>${fmtConf(conf)}%</b></div>
       <div class="pk-bar"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div>
       <div class="pk-foot">
-        ${fallback ? '<span class="pk-pill">≈ PROJ</span>' : `<span class="pk-pill ${dir}">${escapeHtml(p.direction)}</span>`}
+        ${fallback ? '<span class="pk-pill">≈ PROJ</span>' : `<span class="pk-pill ${dir}">${escapeHtml(p.direction)}</span>${playBadge(p)}`}
         ${!fallback && p.edge != null ? `<span class="pk-edge ${sign}">${p.edge > 0 ? '+' : ''}${escapeHtml(p.edge)}<small>EDGE</small></span>` : ''}
       </div>
       ${fallback ? '' : evChip(p)}
       ${injNote(p)}
+      ${fallback ? '' : whyDetails(p)}
     </div>
   </div>`;
 }
@@ -5751,7 +5824,7 @@ async function renderTopPlays(league='nba') {
       return;
     }
     if (!data.topPlays?.length) {
-      box.innerHTML = `<div class="top-plays-empty">${data.scanned ? 'No plays cleared the edge threshold right now.' : 'No games/lines found for tonight\'s slate.'}</div>`;
+      box.innerHTML = `<div class="top-plays-empty">${data.scanned ? 'No plays cleared the edge threshold right now.' : league === 'nba' ? 'No NBA lines posted yet for today.' : 'No games/lines found for tonight\'s slate.'}</div>`;
       return;
     }
     const shownTop = uniqueConfs(data.topPlays);
