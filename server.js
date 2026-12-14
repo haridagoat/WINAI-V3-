@@ -5018,6 +5018,8 @@ app.get('/api/prop-board', async (req, res) => {
         overProbability: r.overProbability ?? null, underProbability: r.underProbability ?? null,
         priceSide: r.priceSide ?? null, priceEv: r.priceEv ?? null, consensusLine: r.consensusLine ?? null, bookCount: r.bookCount ?? null, realEdge: r.realEdge ?? null,
         books: r.scan?.books ?? null,                       // [book, line, over price, under price] for every book, so the page can show them all
+        // NBA rows: the locked pick schema (MODEL.md), so the Board can draw the same pick card as the analyzer. WNBA rows carry none.
+        ...(r.schemaVersion ? { schemaVersion: r.schemaVersion, confVersion: r.confVersion ?? null, reliability: r.reliability ?? null, play: r.play ?? null, playReason: r.playReason ?? null, factors: r.factors || [], risk_flags: r.risk_flags || [] } : {}),
       }));
     // The free plan sees no rows at all, only how many there are: the page draws a blurred placeholder, so nothing real is sent.
     if (planGated(req)) return res.json(planGate.lockedBoard(all, { league, date: getToday(), scanned: (candidates || []).length, ...(partial ? { scanning: true } : {}) }));
