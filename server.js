@@ -2938,7 +2938,7 @@ function nbaPickFields({ signals, rawProjection, side, ev, bookCount, minutesSta
 }
 function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, rawProjection, signalCtx }) {
   const projection = blendWithMarket(rawProjection, cand.consensusLine, cand.bookCount, cand.propType);
-  const a = assessProp({ propType: cand.propType, rawProjection: rawProjection.projection, sd: rawProjection.stdDev, books: cand.books });
+  const a = assessProp({ propType: cand.propType, rawProjection: rawProjection.projection * nbaCallScale(league), sd: rawProjection.stdDev, books: cand.books });
   const best = a && a.best, value = a && a.value;          // best = the call (the projection's side); value = the better-price side
   const line = best ? best.line : cand.line;
   const edge = calcEdgeScore(rawProjection.projection, line);
@@ -2987,9 +2987,14 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
 
 // What the analyzer shows against the live market: the better side at its own best number, with the market-anchored chance and EV.
 // The model's own number (mathProjection.projection) is what drives the model's chance; the market-blended estimate rides alongside it.
-function buildLiveMarket(mathProjection, propLines, propType) {
+// NBA only: the scale the call is worked out at (params nbaCall.scale, 1 = off, MODEL.md). WNBA, and any caller that names no league, get 1.
+function nbaCallScale(league) {
+  const s = league === 'nba' ? Number(modelParams.get().nbaCall?.scale) : 1;
+  return isFinite(s) && s > 0 ? s : 1;
+}
+function buildLiveMarket(mathProjection, propLines, propType, league) {
   if (!mathProjection || !propLines || propLines.error || !propLines.lines) return null;
-  const raw = mathProjection.projection;
+  const raw = mathProjection.projection * nbaCallScale(league);
   const a = assessProp({ propType, rawProjection: raw, sd: mathProjection.stdDev, books: propLines.lines });
   if (!a || !a.best) return null;
   const b = a.best, edge = calcEdgeScore(mathProjection.projection, b.line);
@@ -4007,7 +4012,7 @@ app.get('/api/prop-context', async (req, res) => {
   // independent of whatever the user has typed into the line field —
   // computed fresh every request, never attached to mathProjection itself
   // (which is cached across requests; the market line isn't).
-  const liveMarket = buildLiveMarket(mathProjection, propLines, propType || 'points');
+  const liveMarket = buildLiveMarket(mathProjection, propLines, propType || 'points', 'nba');
 
   mark('projection');
   console.log(`[Analyze] timing ${player}: ` + _marks.slice(1).map(([n, t], k) => `${n} ${t - _marks[k][1]}ms`).join(', ') + ` | in parallel: ${_parts.join(', ')} | total ${Date.now() - _marks[0][1]}ms`);

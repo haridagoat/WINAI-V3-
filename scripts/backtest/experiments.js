@@ -123,6 +123,67 @@ function expTop3(rows, confOf) {
 }
 module.exports.fitLogistic = fitLogistic;
 
+// ── item 6: over-lean correction ──
+// Re-call each prop with a changed rule; the chance, price and EV come from the live assessProp on the same books.
+function recall(S, r, { mult = 1, overMinRel = 0, toUnder = false } = {}) {
+  const a = S.assessProp({ propType: r.propType, rawProjection: r.proj * mult, sd: r.sd, books: r.books });
+  if (!a || !a.best) return null;
+  let pick = a.best;
+  if (a.lean === 'over' && overMinRel > 0 && r.consensus != null && (r.proj * mult - r.consensus) < overMinRel * r.consensus) pick = (toUnder ? a.under : a.value) || a.best;   // too small an over lean: the under, or the better price
+  const result = baseline.gradeSide(pick.side, pick.line, r.actual);
+  return result ? { ...r, side: pick.side, line: pick.line, price: pick.price, prob: pick.prob, ev: pick.ev, result } : null;
+}
+function expOverLean(rows, S) {
+  const out = [line('current: projection side', rows)];
+  const fitScore = [];
+  const forced = (name, choose) => { const sel = rows.map(r => { const a = S.assessProp({ propType: r.propType, rawProjection: r.proj, sd: r.sd, books: r.books }); const p = a && choose(a); const res = p && baseline.gradeSide(p.side, p.line, r.actual); return res ? { ...r, side: p.side, line: p.line, price: p.price, ev: p.ev, prob: p.prob, result: res } : null; }).filter(Boolean); out.push(line(name, sel)); };
+  forced('reference: always the under', a => a.under);
+  forced('reference: always the better price', a => a.value);
+  for (const t of [0.05, 0.1, 0.15, 0.2, 0.25]) { const sel = rows.map(r => recall(S, r, { overMinRel: t, toUnder: true })).filter(Boolean); const L = line(`projection kept; over needs >= ${t * 100}% above line, else the under`, sel); L.overShare = r3(sel.filter(r => r.side === 'over').length / sel.length); out.push({ ...L, mult: 1, overMinRel: t, toUnder: true }); }
+  for (const mult of [1, 0.98, 0.96, 0.94, 0.92, 0.9, 0.88, 0.85]) for (const overMinRel of [0, 0.03, 0.06, 0.1]) {
+    if (mult === 1 && overMinRel === 0) continue;
+    const sel = rows.map(r => recall(S, r, { mult, overMinRel })).filter(Boolean);
+    const L = line(`scale x${mult}, over needs >= ${overMinRel * 100}% above line`, sel);
+    L.overShare = r3(sel.filter(r => r.side === 'over').length / sel.length);
+    out.push({ ...L, mult, overMinRel });
+  }
+  return out;
+}
+module.exports.expOverLean = expOverLean;
+
+// ── item 10: projection factors the replay can test ──
+function expFactors(data, logs, currentSeason) {
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'model_params.json'), 'utf8'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'winai-exp-'));
+  const paramsFile = (name, over) => { const f = path.join(tmp, name.replace(/\W+/g, '_') + '.json'); fs.writeFileSync(f, JSON.stringify({ ...base, projection: { ...(base.projection || {}), ...over } })); return f; };
+  const P = require('../../lib/params');
+  const variants = [
+    ['current (no H2H, as the slate scan)', {}],
+    ['shrink k 4 (trust recent games more)', { paramsFile: paramsFile('k4', { shrinkK: 4 }) }],
+    ['shrink k 15', { paramsFile: paramsFile('k15', { shrinkK: 15 }) }],
+    ['shrink k 30 (lean on the season)', { paramsFile: paramsFile('k30', { shrinkK: 30 }) }],
+    ['shrink k 20', { paramsFile: paramsFile('k20', { shrinkK: 20 }) }],
+    ['shrink k 50', { paramsFile: paramsFile('k50', { shrinkK: 50 }) }],
+    ['no HOT/COLD nudge', { paramsFile: paramsFile('form0', { formNudge: 0 }) }],
+    ['no VOLATILE 0.97', { paramsFile: paramsFile('vol1', { volatileMult: 1 }) }],
+    ['H2H on, current weight (up to 45%)', { h2h: true }],
+    ['H2H on, up to 25%', { h2h: true, paramsFile: paramsFile('h25', { h2hMaxWeight: 0.25, h2hPerGame: 0.08 }) }],
+    ['H2H on, up to 10%', { h2h: true, paramsFile: paramsFile('h10', { h2hMaxWeight: 0.1, h2hPerGame: 0.04 }) }],
+  ];
+  const out = [];
+  try {
+    for (const [name, v] of variants) {
+      const rows = R.run({ data, logs, currentSeason, variant: v }).rows.map(enrich);
+      const maeBy = i => { const l = rows.filter(r => inHalf(r, i)); return l.length ? r3(mean(l.map(r => Math.abs(r.actual - r.proj)))) : null; };
+      const rel = l => (l.length ? r3(mean(l.map(r => Math.abs(r.actual - r.proj) / Math.max(1, r.consensus)))) : null);
+      const plays = rows.filter(r => play.decidePlay({ side: r.side, factors: r.factors, riskFlags: r.riskFlags, ev: r.ev }, P.get().play).play);
+      out.push({ ...line(name, rows), maeFit: maeBy(0), maeCheck: maeBy(1), relMaeAll: rel(rows), plays: line('plays', plays) });
+    }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); P.load(); }
+  return out;
+}
+module.exports.expFactors = expFactors;
+
 module.exports = Object.assign(module.exports, { enrich, line, print, halves, topPerGame, inHalf, expConfidence, expTop3 });
 
 if (require.main === module) {
@@ -141,6 +202,13 @@ if (require.main === module) {
     for (const c of results.confidence) console.log(`${c.name}\n   Brier fit ${c.brierFit} check ${c.brierCheck}  monotonic on check: ${c.monotonicCheck}\n   fit   ${c.bucketsFit}\n   check ${c.bucketsCheck}`);
     results.top3 = expTop3(rows, r => r.prob);
     print('Top 3 Most Confident (item 5)', results.top3);
+  }
+  if (only.includes('overlean')) { results.overlean = expOverLean(rows, base.S); print('Over-lean correction (item 6); share of overs after each', results.overlean.map(x => ({ ...x, name: x.name + (x.overShare != null ? ` [over ${Math.round(x.overShare * 100)}%]` : '') }))); }
+  if (only.includes('factors')) {
+    results.factors = expFactors(data, logs, currentSeason);
+    print('Projection factors (item 10): every call', results.factors);
+    console.log('\n   miss per prop (MAE, lower is better) fit / check, relative miss, and the PLAY record under each:');
+    for (const x of results.factors) console.log(`   ${x.name.padEnd(42)} MAE ${x.maeFit} / ${x.maeCheck}  rel ${x.relMaeAll} | PLAY n ${x.plays.all.n} hit ${x.plays.all.hit} roi@price ${x.plays.all.roiPrice} (fit ${x.plays.fit.roiPrice} on ${x.plays.fit.n}, check ${x.plays.check.roiPrice} on ${x.plays.check.n})`);
   }
   if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(results, null, 2));
 }

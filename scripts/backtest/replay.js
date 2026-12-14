@@ -71,7 +71,7 @@ function run({ data, logs, currentSeason, variant = {} }) {
     if (replay.statOf(game, r.prop_type) !== Number(r.actual)) { skip('stored stat differs from nba.com'); continue; }
     const ps = replay.playerStatsAsOf(pl, r.date, currentSeason);
     if (!ps) { skip('fewer than 3 earlier games'); continue; }
-    const ctx = { league: 'nba', h2hStats: null, gameContext: null, playerRoster: null, nbaPlayerStats: [], playerPlaytypes: {}, oppDefPlaytypes: {}, dataAvailable: {} };
+    const ctx = { league: 'nba', h2hStats: variant.h2h ? replay.h2hAsOf(pl, r.date, game.oppAbbr) : null, gameContext: null, playerRoster: null, nbaPlayerStats: [], playerPlaytypes: {}, oppDefPlaytypes: {}, dataAvailable: {} };
     let proj = P.buildProjection(ps, ctx, r.prop_type);
     if (!proj) { skip('no projection'); continue; }
     if (variant.projection) proj = variant.projection(proj, { ps, ctx, propType: r.prop_type, P });
@@ -90,7 +90,7 @@ function run({ data, logs, currentSeason, variant = {} }) {
     if (row.result) out.push(row);
   }
   params.load();
-  return { rows: out, skipped };
+  return { rows: out, skipped, S };
 }
 
 // The numbers a variant is judged on.
