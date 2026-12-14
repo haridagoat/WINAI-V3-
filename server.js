@@ -5027,8 +5027,19 @@ function noteAiKeyRefused(status, text) {
   try { store.addEvent('ai', 'error', msg); } catch (_) {}
   try { alerts.notify({ key: 'ai-key', level: 'critical', kind: 'ai', message: msg }).catch(() => {}); } catch (_) {}
 }
+// A refused key or a missing model stays broken until the owner changes a setting, so the owner is told (once a day each); an outage is not.
+let aiModelNotedDay = '';
+function noteAiConfigProblem(fail, status, text) {
+  if (fail?.kind === 'auth') return noteAiKeyRefused(status || 401, text);
+  if (fail?.kind !== 'model') return;
+  const day = getToday(); if (aiModelNotedDay === day) return; aiModelNotedDay = day;
+  const msg = `Anthropic did not find the model "${ANTHROPIC_MODEL}" (${status || 404}). Every written breakdown fails until ANTHROPIC_MODEL names a current model (for example claude-sonnet-5 or claude-sonnet-5-5).`;
+  try { store.addEvent('ai', 'error', msg); } catch (_) {}
+  try { alerts.notify({ key: 'ai-model', level: 'critical', kind: 'ai', message: msg }).catch(() => {}); } catch (_) {}
+}
 const ANTHROPIC_BASE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(process.env.ANTHROPIC_BASE_URL || '') ? process.env.ANTHROPIC_BASE_URL : 'https://api.anthropic.com';
 let analyzeDay = '', analyzeCount = 0;
+const AI_NOT_SET_UP = 'AI write-ups are offline: the site has no AI key set up. The numbers above are unaffected.';
 // `kind` says what the prompt is for. 'team' is the free written breakdown on Daily Matchups: its prompt must
 // be the app's own template, so it cannot be used as a free general-purpose AI. 'prop' is the prop analyzer,
 // which needs a ticket from /api/analysis/start while the paywall is on.
@@ -5049,7 +5060,7 @@ app.post('/api/analyze', analyzeRateLimiter, (req, res, next) => {
     if (++analyzeCount > envNum(process.env.ANALYZE_DAILY_CAP, 400)) return res.status(429).json({ error: 'Daily AI analysis limit reached. It resets at midnight.' });
   }
   if (!process.env.ANTHROPIC_KEY || process.env.ANTHROPIC_KEY.includes('your_')) {
-    return res.status(500).json({ error: 'Anthropic API key not configured in .env' });
+    return res.status(503).json({ error: AI_NOT_SET_UP, code: 'ai_not_configured', retryable: false, source: 'ai' });
   }
   if (req.body.stream === true) return streamAnalysis(req, res, prompt);
   try {
@@ -5073,8 +5084,8 @@ app.post('/api/analyze', analyzeRateLimiter, (req, res, next) => {
     console.error(`[Claude] Error ${errStatus}:`, errMsg);
     console.error('[Claude] Full error:', JSON.stringify(err.response?.data || {}, null, 2));
     const fail = errorsLib.aiFailure(err, errMsg);          // the real reason stays in the log above; the visitor gets a plain one
-    if (fail.kind === 'auth') noteAiKeyRefused(errStatus, errMsg);
-    res.status(fail.status).json({ error: fail.message, code: 'ai_unavailable' });
+    noteAiConfigProblem(fail, errStatus, errMsg);
+    res.status(fail.status).json({ error: fail.message, code: fail.code, retryable: fail.retryable, source: fail.source });
   }
 });
 
@@ -5130,8 +5141,8 @@ async function streamAnalysis(req, res, prompt) {
     if (!spent && req.analysisTicket) store.releaseTicket(req.analysisTicket);      // nothing was delivered, so it is not spent
     console.error(`[Claude] Stream error ${err.response?.status || ''}:`, msg);
     const sf = errorsLib.aiFailure(err, msg);
-    if (sf.kind === 'auth') noteAiKeyRefused(err.response?.status || 401, msg);
-    send({ error: sf.message, code: 'ai_unavailable' }); res.end();
+    noteAiConfigProblem(sf, err.response?.status || 0, msg);
+    send({ error: sf.message, code: sf.code, retryable: sf.retryable, source: sf.source }); res.end();
   }
 }
 
