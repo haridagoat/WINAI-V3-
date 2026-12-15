@@ -1,11 +1,11 @@
 /* WINAI design tokens (design/DESIGN.md). Two themes on one shared scale:
- *   [data-brand="live"] (default): near-black, Barlow. The live brand, refined.
+ *   [data-brand="live"] (default): night (near-black blue) with a sky-blue accent, Host Grotesk and JetBrains Mono.
  *   [data-brand="navy"]: navy, Bebas Neue / DM Sans / DM Mono. The original brand, refined.
  * Every text colour below is checked against the surfaces it sits on: `node design/contrast.js` (WCAG AA, 4.5:1 for text, 3:1 for UI shapes).
  * Colour roles, never mixed:
  *   --accent      brand: selected tab, primary button, focus ring, confidence meter
- *   --over/--under direction of a call (always with an arrow and the word, never colour alone)
- *   --pos/--neg   outcome and quality: EV sign, hit/miss, profit/loss
+ *   --over/--under direction of a call: green over, red under (always with an arrow and the word, never colour alone)
+ *   --pos/--neg   outcome and quality: EV sign, hit/miss, profit/loss (the same green and red; the sign or the word says which)
  *   --warn/--neg  risk severity (medium/high); low risk is neutral
  */
 
@@ -52,40 +52,42 @@
   :root { --dur-fast: 0ms; --dur: 0ms; }
 }
 
-/* ── Theme A: live near-black + Barlow (default) ───────────────────────── */
+/* ── Theme A: night (default). Dealt by the design-taste skill for an AI product: palette "Night and sky blue"
+ *    (near-black blue ground, sky-blue accent), type "host" (Host Grotesk, JetBrains Mono for numbers). ── */
 :root, [data-brand="live"] {
-  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
-  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-label: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
-  --font-num: 'Barlow', system-ui, sans-serif;          /* always with font-variant-numeric: tabular-nums */
-  --display-weight: 800; --display-tracking: 0.02em; --num-weight: 600;
+  --font-display: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;   /* tabular by design */
+  --display-weight: 600; --display-tracking: -0.02em; --num-weight: 500;
 
-  --bg: #0a0a0b;
-  --surface-1: #111113;      /* cards */
-  --surface-2: #18181b;      /* tiles, inputs, rows on hover */
-  --surface-3: #202024;      /* meter tracks, skeletons, pressed */
-  --border: rgba(255,255,255,0.09);
-  --border-strong: rgba(255,255,255,0.18);
+  --bg: #0a0d14;
+  --surface-1: #131824;      /* cards */
+  --surface-2: #1a2030;      /* tiles, inputs, rows on hover */
+  --surface-3: #242c3e;      /* meter tracks, skeletons, pressed */
+  --border: rgba(233,237,243,0.09);
+  --border-strong: rgba(233,237,243,0.18);
 
-  --text: #ececee;           /* primary */
-  --text-2: #c4c4cb;         /* secondary */
-  --text-3: #9a9aa3;         /* tertiary: the dimmest colour allowed for text */
-  --text-on-accent: #07140d;
+  --text: #e9edf3;           /* primary */
+  --text-2: #bcc3cf;         /* secondary */
+  --text-3: #9099aa;         /* tertiary: the dimmest colour allowed for text */
+  --text-on-accent: #0a0d14;
 
-  --accent: #4cb47e;  --accent-soft: #12261b;  --accent-line: #2a6b47;
-  --focus: #ececee;
+  --accent: #5ab9fc;  --accent-soft: #0f2335;  --accent-line: #2a5f86;
+  --focus: #5ab9fc;
 
-  --over: #6cb4ff;    --over-soft: #0e1d2e;   --over-line: #2b5a8a;
-  --under: #c3a2ff;   --under-soft: #1b1430;  --under-line: #574184;
+  /* direction: over is green, under is red (the owner's call, 2026-12-15); always with an arrow and the word */
+  --over: #4cb47e;    --over-soft: #12261b;   --over-line: #2a6b47;
+  --under: #ff6b6b;   --under-soft: #2a1414;  --under-line: #7a2f2f;
 
   --pos: #4cb47e;     --pos-soft: #12261b;    --pos-line: #2a6b47;
   --neg: #ff6b6b;     --neg-soft: #2a1414;    --neg-line: #7a2f2f;
   --warn: #e5b94e;    --warn-soft: #261f0d;   --warn-line: #6b5420;
 
-  /* confidence (chance to win, v3): one hue, stronger with the chance */
-  --conf-low: #6e6e78;  --conf-fair: #a3a3ad;  --conf-good: #3f9a6b;  --conf-high: #4cb47e;
+  /* confidence (chance to win, v3): the accent's hue, stronger with the chance; never green or red, which mean over and under */
+  --conf-low: #77829a;  --conf-fair: #8f9ab0;  --conf-good: #3d8fcb;  --conf-high: #5ab9fc;
 
-  --shadow-card: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-card: 0 1px 0 rgba(233,237,243,0.03) inset, 0 8px 24px rgba(0,0,0,0.35);
   --shadow-pop: 0 18px 48px rgba(0,0,0,0.55);
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
 }

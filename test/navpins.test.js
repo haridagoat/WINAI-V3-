@@ -22,7 +22,7 @@ test('the bar pins: whole bar under the header on a wide screen, the tab row alo
   assert.ok(/\.result-sidebar\{top:calc\(var\(--hdr-h,0px\) \+ var\(--nav-h,0px\)/.test(html));
   assert.ok(/--nav-h/.test(html.slice(html.indexOf('function pinOffset') > 0 ? html.indexOf('function pinOffset') : html.indexOf('(function pinOffset'))));
   // the header (z 100) must stay above the bar, because the Tonight list opens from the header over the bar
-  assert.ok(/position:sticky;top:0;background:rgba\(10,10,11,0\.97\);backdrop-filter:blur\(12px\);z-index:100;/.test(html));
+  assert.ok(/position:sticky;top:0;background:rgba\(10,13,20,0\.97\);backdrop-filter:blur\(12px\);z-index:100;/.test(html));
 });
 
 test('a search pick shows its form: scrolls below the pinned bars, outlines it, focuses the next field, closes the suggestion list', () => {

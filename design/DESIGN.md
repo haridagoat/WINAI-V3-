@@ -1,5 +1,18 @@
 # WINAI design spec (Phase 2)
 
+> **Revision, 2026-12-15 (the design-taste pass; this note wins over the rest of this file where they differ).**
+> - **Theme A is now "night"**, dealt by the design-taste skill for an AI product: ground `#0a0d14`, surfaces `#131824` → `#242c3e`,
+>   text `#e9edf3`, accent **sky blue `#5ab9fc`** (brand, PLAY, selected states, focus, the confidence meter).
+> - **Type:** Host Grotesk for titles and text (titles sentence case, weight 600, tracking −0.02 to −0.035em);
+>   **JetBrains Mono for every number** (line → projection, edges, chance, prices, EV, counts).
+> - **Direction (the owner's call):** over is **green** `#4cb47e` ↑, under is **red** `#ff6b6b` ↓, always with the arrow and the word.
+>   EV and results keep the same green and red; the sign or the word says which. Confidence stays in the accent's blue, never green or red.
+> - **Board first screen:** a slate header (date, "Tonight's prop board", the counts in mono: games, props scanned, PLAYs), which
+>   rises in once a visit; the Top picks lead with #1 as a tall card beside #2 and #3 on wide screens, listing its strongest reasons.
+> - **Motion** (ported from the skill's motion layer): buttons step 1px on hover and press 1px at .985; clickable cards lift 2px;
+>   a card's headshot zooms 1.03; links draw their underline; nothing moves under reduced motion. No scroll-linked motion.
+> - Theme B (navy) is unchanged and unused.
+
 One system, two themes, chosen at approval:
 
 | | Theme A: **Live** (refined) | Theme B: **Navy** (refined) |
