@@ -895,11 +895,12 @@
   .logo{font-family:var(--display);font-weight:800;font-size:30px;font-style:italic;letter-spacing:.02em;color:var(--text);}
   .logo span{font-style:normal;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.2em;}
   .card-label,.section-divider{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);color:var(--text-3);}
-  .top-plays-title{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.03em;color:var(--text);}   /* a section title, not the accent: green means good/PLAY */
+  .top-plays-title{font-family:var(--font-display);font-weight:600;font-size:22px;letter-spacing:-0.02em;color:var(--text);}
+  .top-plays-title small{font-family:var(--font-label);font-weight:600;font-size:var(--fs-label);letter-spacing:var(--tracking-label);color:var(--text-3);margin-left:8px;margin-right:auto;}
   .ssb-label,.stat-chip .sl,.gl2-title,.gl2-tl,.gl2-rl,.gl2-hitlabel,.key-stats-title{font-family:var(--display);font-weight:700;letter-spacing:.1em;}
   .ssb-val,.stat-chip .sv,.gl2-tv,.gl2-rv,.gl2-hitpct{font-family:var(--display);font-weight:800;}
-  .analyze-btn,.scan-btn,.mini-btn,.result-btn{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
-  .analyze-btn{font-size:18px;}
+  .analyze-btn,.scan-btn,.mini-btn,.result-btn{font-family:var(--font-label);font-weight:600;letter-spacing:0;text-transform:none;}   /* buttons: a verb and an object, sentence case */
+  .analyze-btn{font-size:16px;}
   .input-card,.result-area{border-radius:var(--r-lg);} .history-item,.stat-summary-box{border-radius:var(--r-md);}
 
   .h-player{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:uppercase;}
@@ -1335,14 +1336,15 @@
   /* Page navigation: three sections (Board, Analyze, Track); each section has a small tab row for its own pages */
   .nav-bar{display:flex;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid var(--border);}
   .nav-tabs{display:flex;gap:6px;}
-  .nav-tab{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 18px;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted);font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;}
+  .nav-tab{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 18px;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted);font-family:var(--font-display);font-weight:600;font-size:16px;letter-spacing:-0.01em;cursor:pointer;}
   .nav-tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-  .nav-tab:hover{background:var(--surface);color:var(--text);}
-  .nav-tab[aria-current="page"]{background:var(--surface2);border-color:var(--border2);color:var(--text);box-shadow:inset 0 -2px 0 var(--viz);}
+  .nav-tab:hover{color:var(--text);}
+  /* the current page: its word in the text colour over a 2px accent bar (design-taste nav), not a filled pill */
+  .nav-tab[aria-current="page"]{background:transparent;border-color:transparent;color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0;}
   .nav-tab:focus-visible,.subtab:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
   .nav-count{background:var(--text);color:var(--bg);border-radius:10px;padding:1px 8px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.04em;}
   .subtabs{display:flex;gap:26px;border-bottom:1px solid var(--border);margin:0 0 18px;}
-  .subtab{min-height:44px;padding:8px 2px;margin-bottom:-1px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;}
+  .subtab{min-height:44px;padding:8px 2px;margin-bottom:-1px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:-0.01em;cursor:pointer;}
   .subtab:hover{color:var(--text);}
   .subtab[aria-current="page"]{color:var(--text);border-bottom-color:var(--viz);}
   @media (max-width:760px){
@@ -1468,6 +1470,11 @@
   .up-list li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pos,#4cb47e);margin-top:8px}
   .up-price{margin-top:16px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1}
   .up-price small{font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--muted);margin-left:8px}
+  /* Track's counts read like the Board's slate facts: no boxes, the number large in mono over its label. */
+  #betslip-summary-bar{gap:var(--sp-2) var(--sp-8) !important;align-items:flex-end;}
+  #betslip-summary-bar .stat-summary-box{background:none;border:0;padding:0;min-width:0;display:flex;flex-direction:column-reverse;gap:2px;}
+  #betslip-summary-bar .ssb-label{margin:0;letter-spacing:0;font-size:var(--fs-label);}
+  #betslip-summary-bar .ssb-val{font-family:var(--font-num);font-weight:500;font-size:28px;letter-spacing:-0.03em;line-height:1.1;}
   .pl-record{display:flex;align-items:baseline;gap:var(--sp-3);flex-basis:100%;margin:0 0 var(--sp-1);color:var(--text-2);font-size:var(--fs-small);}
   .pl-record b{font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--text);letter-spacing:.01em;}
   .pl-day{margin-bottom:var(--sp-5);}
@@ -1806,8 +1813,8 @@
     .t3[role="button"]:hover .pk-av{transform:scale(1.03);transition-duration:600ms;}
   }
   .analyze-btn:active:not(:disabled),.td-chip:active,.td-seg button:active:not(:disabled),.acct-btn:active,.bd-add:active,.bd-why:active,.bd-fbtn:active,.result-btn:active,.pl-empty button:active,.mini-btn:active:not(:disabled),.scan-btn:active:not(:disabled),.top-plays-refresh:active{transform:translateY(1px) scale(.985);transition-duration:90ms;}
-  .td-link,.rg-foot a,.bd-books-btn{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat,linear-gradient(var(--border-strong),var(--border-strong)) 0 100%/100% 1px no-repeat;transition:background-size 150ms cubic-bezier(.2,.8,.2,1);}
-  @media (hover:hover) and (pointer:fine){ .td-link:hover,.rg-foot a:hover,.bd-books-btn:hover{background-size:100% 1px,100% 1px;} }
+  .td-link,.bd-books-btn{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat,linear-gradient(var(--border-strong),var(--border-strong)) 0 100%/100% 1px no-repeat;transition:background-size 150ms cubic-bezier(.2,.8,.2,1);}
+  @media (hover:hover) and (pointer:fine){ .td-link:hover,.bd-books-btn:hover{background-size:100% 1px,100% 1px;} }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
   @media (max-width:760px){
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea{font-size:16px !important;min-height:44px;}
@@ -1849,7 +1856,7 @@
 <div id="sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 <header>
-  <div class="logo">WIN AI <span>NBA + WNBA PROPS ENGINE</span></div>
+  <div class="logo">WIN AI <span>NBA + WNBA props engine</span></div>
   <div style="display:flex;align-items:center;gap:16px;">
     <div class="gp-wrap" id="gp-wrap" hidden>
       <button type="button" class="gp-pill" id="gp-pill" aria-haspopup="true" aria-expanded="false" aria-controls="gp-dd" onclick="gpToggle()">
@@ -1890,19 +1897,19 @@
 <div id="panel-analyzer" class="panel">
   <nav class="subtabs" data-section="analyze"></nav>
   <div class="top-plays-box">
-    <div class="top-plays-title">Top 3 Most Confident — NBA <span class="top-plays-refresh" onclick="renderTopPlays('nba')" title="Refresh" aria-label="Refresh top plays">⟳</span></div>
+    <div class="top-plays-title">Top 3 most confident <small>NBA</small> <span class="top-plays-refresh" onclick="renderTopPlays('nba')" title="Refresh" aria-label="Refresh top plays">⟳</span></div>
     <div id="top-plays-nba" class="top-plays-grid"><div class="top-plays-empty">Loading tonight's slate...</div></div>
   </div>
   <div class="analyzer-grid">
     <div class="input-card">
       <div class="data-feed-status">
-        <span class="dfs-label"><span style="opacity:0.7;">📶</span> DATA FEED STATUS</span>
+        <span class="dfs-label">Data feeds</span>
         <span class="dfs-synced idle" id="dfs-status-nba"><span class="dfs-dot"></span> Checking feeds…</span>
       </div>
       <div class="dfs-sub" id="dfs-sub-nba" aria-live="polite"></div>
-      <div class="card-label">Player Prop Input</div>
+      <div class="card-label">Analyze a prop</div>
       <div class="field-group">
-        <label>PLAYER NAME <span class="verified-badge" id="player-verified"><span class="vb-dot">✓</span> verified</span></label>
+        <label>Player <span class="verified-badge" id="player-verified"><span class="vb-dot">✓</span> verified</span></label>
         <div class="field-wrap field-lookup">
           <span class="field-search-icon">🔍</span>
           <input type="text" id="player-name" class="has-icons" placeholder="e.g. Anthony Edwards" autocomplete="off" oninput="onPlayerInput(this.value)" / aria-label="Player name">
@@ -1911,7 +1918,7 @@
         </div>
       </div>
       <div class="field-group">
-        <label>OPPOSING TEAM <span id="opp-auto-label" style="color:var(--green);font-size:11px;letter-spacing:1px;"></span></label>
+        <label>Opponent <span id="opp-auto-label" style="color:var(--green);font-size:11px;letter-spacing:1px;"></span></label>
         <div class="field-lookup field-wrap" style="position:relative;">
           <span class="field-search-icon">🔍</span>
           <input type="text" id="opp-team" class="has-icons" placeholder="Auto-detected from today's schedule..." maxlength="50" autocomplete="off" oninput="onOppTeamInput(this.value)" onfocus="onOppTeamFocus()" / aria-label="Opposing team">
@@ -1922,7 +1929,7 @@
       </div>
       <div class="field-row">
         <div class="field-group">
-          <label>PROP TYPE</label>
+          <label>Prop</label>
           <select id="prop-type" aria-label="Prop type">
             <option value="points">Points</option>
             <option value="rebounds">Rebounds</option>
@@ -1942,7 +1949,7 @@
         </div>
       </div>
       <div class="field-group">
-        <label>GAME CONTEXT</label>
+        <label>Game context</label>
         <select id="game-context" aria-label="Game context">
           <option value="unknown">Let AI assess</option>
           <option value="close">Projected close game</option>
@@ -1965,19 +1972,19 @@
 <div id="panel-wnba" class="panel">
   <nav class="subtabs" data-section="analyze"></nav>
   <div class="top-plays-box">
-    <div class="top-plays-title">Top 3 Most Confident — WNBA <span class="top-plays-refresh" onclick="renderTopPlays('wnba')" title="Refresh" aria-label="Refresh top plays">⟳</span></div>
+    <div class="top-plays-title">Top 3 most confident <small>WNBA</small> <span class="top-plays-refresh" onclick="renderTopPlays('wnba')" title="Refresh" aria-label="Refresh top plays">⟳</span></div>
     <div id="top-plays-wnba" class="top-plays-grid"><div class="top-plays-empty">Loading tonight's slate...</div></div>
   </div>
   <div class="analyzer-grid">
     <div class="input-card">
       <div class="data-feed-status">
-        <span class="dfs-label"><span style="opacity:0.7;">📶</span> DATA FEED STATUS</span>
+        <span class="dfs-label">Data feeds</span>
         <span class="dfs-synced idle" id="dfs-status-wnba"><span class="dfs-dot"></span> Checking feeds…</span>
       </div>
       <div class="dfs-sub" id="dfs-sub-wnba" aria-live="polite"></div>
-      <div class="card-label">WNBA Player Prop Input</div>
+      <div class="card-label">Analyze a WNBA prop</div>
       <div class="field-group">
-        <label>PLAYER NAME <span class="verified-badge" id="player-verified-wnba"><span class="vb-dot">✓</span> verified</span></label>
+        <label>Player <span class="verified-badge" id="player-verified-wnba"><span class="vb-dot">✓</span> verified</span></label>
         <div class="field-wrap field-lookup">
           <span class="field-search-icon">🔍</span>
           <input type="text" id="player-name-wnba" class="has-icons" placeholder="e.g. A'ja Wilson" autocomplete="off" oninput="onPlayerInput(this.value,'wnba')" / aria-label="Player name">
@@ -1986,7 +1993,7 @@
         </div>
       </div>
       <div class="field-group">
-        <label>OPPOSING TEAM <span id="opp-auto-label-wnba" style="color:var(--green);font-size:11px;letter-spacing:1px;"></span></label>
+        <label>Opponent <span id="opp-auto-label-wnba" style="color:var(--green);font-size:11px;letter-spacing:1px;"></span></label>
         <div class="field-lookup field-wrap" style="position:relative;">
           <span class="field-search-icon">🔍</span>
           <input type="text" id="opp-team-wnba" class="has-icons" placeholder="Auto-detected from today's schedule..." maxlength="50" autocomplete="off" oninput="onOppTeamInput(this.value,'wnba')" onfocus="onOppTeamFocus('wnba')" / aria-label="Opposing team">
@@ -1997,7 +2004,7 @@
       </div>
       <div class="field-row">
         <div class="field-group">
-          <label>PROP TYPE</label>
+          <label>Prop</label>
           <select id="prop-type-wnba" aria-label="Prop type">
             <option value="points">Points</option>
             <option value="rebounds">Rebounds</option>
@@ -2017,7 +2024,7 @@
         </div>
       </div>
       <div class="field-group">
-        <label>GAME CONTEXT</label>
+        <label>Game context</label>
         <select id="game-context-wnba" aria-label="Game context">
           <option value="unknown">Let AI assess</option>
           <option value="close">Projected close game</option>
@@ -2055,7 +2062,7 @@
     <select id="matchup-team1" aria-label="Team"></select>
     <div style="font-family:var(--body);font-size:18px;color:var(--muted);padding-bottom:9px;">VS</div>
     <select id="matchup-team2" aria-label="Opponent"></select>
-    <button class="scan-btn" onclick="analyzeMatchup()">SCAN MATCHUP →</button>
+    <button class="scan-btn" onclick="analyzeMatchup()">Scan matchup →</button>
   </div>
   <div class="matchup-result" id="matchup-result">
     <div style="display:flex;align-items:center;justify-content:center;height:220px;color:var(--muted);font-family:var(--label);font-size:11px;letter-spacing:1px;flex-direction:column;gap:10px;">
