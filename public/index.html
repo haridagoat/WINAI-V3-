@@ -1349,6 +1349,80 @@
   .td-hint{font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;}
   .td-body{display:flex;flex-direction:column;gap:22px;}
   .td-sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .pm{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 16px 12px;margin:4px 0 22px;}
+  .pm-head h2{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.01em;text-transform:uppercase;margin:0;}
+  .pm-head p{margin:4px 0 12px;color:var(--muted2);font-size:13.5px;line-height:1.45;max-width:70ch;}
+  .pm-load{color:var(--muted);font-size:14px;padding:18px 2px;}
+  @media(max-width:480px){.nav-tab{flex-direction:column;gap:3px;min-height:52px;padding:6px 2px;font-size:13.5px;letter-spacing:.05em;}}   /* four tabs on a phone: icon above the word */
+  .pm-filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px;}
+  .pm-fg{display:flex;align-items:center;gap:8px;}
+  .pm-fl{font-family:var(--label);font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);}
+  .pm-seg{display:inline-flex;border:1px solid var(--border2);border-radius:9px;overflow:hidden;}
+  .pm-seg button{background:none;border:0;border-left:1px solid var(--border2);color:var(--muted2);font:inherit;font-size:13px;font-weight:600;padding:6px 11px;cursor:pointer;min-height:34px;}
+  .pm-seg button:first-child{border-left:0;}
+  .pm-seg button[aria-pressed="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 -2px 0 var(--text);}
+  .pm-seg button:focus-visible{outline:2px solid var(--text);outline-offset:-2px;}
+  .pm-showmore{margin:12px 0 0;background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;}
+  .pm-showmore:hover{border-color:var(--muted);}
+  .pm-count{margin:10px 0 0;color:var(--muted2);font-size:13px;}
+  @media(max-width:560px){.pm-filters{gap:8px;} .pm-fg{width:100%;justify-content:space-between;} .pm-seg button{padding:6px 9px;}}
+  .pm-stat{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);margin:6px 0 2px;}
+  .pm-stat button{background:none;border:0;color:var(--muted2);font:inherit;font-family:var(--label);font-weight:700;font-size:13.5px;letter-spacing:.3px;padding:6px 14px;border-radius:999px;cursor:pointer;}
+  .pm-stat button[aria-pressed="true"]{background:var(--text);color:#0a0a0b;}
+  .pm-stat button:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+  .pc-pace{display:inline-flex;align-items:center;border-radius:999px;padding:4px 11px;font-family:var(--label);font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--muted2);border:1px solid var(--border2);}
+  .pc-pace.up{color:var(--pos);border-color:rgba(76,180,126,.45);} .pc-pace.dn{color:var(--neg);border-color:rgba(255,93,93,.4);}
+  .pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .pc-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;}
+  .pc-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .pc-who{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-width:0;}
+  .pc-who:hover b{text-decoration:underline;}
+  .pc-av{position:relative;width:54px;height:54px;flex:none;border-radius:50%;border:2px solid var(--border2);background:var(--surface);overflow:visible;}
+  .pc-card.top .pc-av{border-color:#f0a23a;box-shadow:0 0 0 3px rgba(240,162,58,.18);}
+  .pc-av > img:first-child{width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;}
+  .pc-badge{position:absolute;right:-5px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);padding:2px;}
+  .pc-id{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .pc-id b{font-size:17px;font-weight:700;}
+  .pc-id small{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--muted);font-size:13px;}
+  .pc-id small img{width:16px;height:16px;}
+  .pc-id em{color:#f0a23a;font-style:normal;}
+  .pc-tags{display:flex;gap:6px;flex-wrap:wrap;}
+  .pc-grade,.pc-sig{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-family:var(--label);font-weight:700;font-size:12.5px;letter-spacing:.3px;white-space:nowrap;}
+  .pc-grade{color:#f5b04d;border:1px solid rgba(240,162,58,.55);background:rgba(240,162,58,.1);}
+  .pc-grade svg{width:13px;height:13px;color:#f0a23a;}
+  .pc-sig{color:var(--muted2);border:1px solid var(--border2);background:var(--surface);}
+  .pc-chip{margin:0;align-self:flex-start;border:1px solid var(--border2);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--text);background:var(--surface);}
+  .pc-chip.hot{border-color:rgba(240,162,58,.45);box-shadow:0 0 14px rgba(240,162,58,.12);}
+  .pc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pc-t{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 13px;min-width:0;}
+  .pc-l{min-width:0;}
+  .pc-k{font-family:var(--label);font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+  .pc-v{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2;margin-top:3px;}
+  .pc-t.up .pc-v{color:var(--pos);} .pc-t.dn .pc-v{color:var(--neg);}
+  .pc-v .pt-ar{width:18px;height:18px;}
+  .pc-s{color:var(--muted2);font-size:12.5px;line-height:1.4;margin-top:2px;}
+  .pc-r{flex:none;}
+  .pc-chart{width:110px;height:44px;display:block;}
+  .pc-meter{display:flex;flex-direction:column;align-items:flex-end;gap:7px;width:104px;}
+  .pc-meter-r{font-weight:700;font-size:13px;}
+  .pc-track{position:relative;width:100%;height:6px;border-radius:3px;background:var(--border);}
+  .pc-fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,rgba(240,162,58,.15),#f0a23a);}
+  .pc-mark{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:var(--text);}
+  .pc-court{width:62px;height:58px;display:block;}
+  .pc-z{fill:rgba(240,162,58,.32);} .pc-z.soft{fill:rgba(76,180,126,.38);} .pc-z.tough{fill:rgba(255,93,93,.32);}
+  .pc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 13px;margin-top:auto;}
+  .pc-ln{display:inline-flex;align-items:center;gap:8px;color:var(--muted2);font-size:13.5px;}
+  .pc-ln svg{width:15px;height:15px;flex:none;}
+  .pc-ln b{color:var(--text);font-size:15px;}
+  .pc-who:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+  .pm-more-pro{margin:12px 0 0;color:var(--muted2);font-size:14px;}
+  @media(max-width:1100px){.pc-grid{grid-template-columns:1fr;}}
+  @media(max-width:560px){.pc-card{padding:12px;} .pc-tiles{gap:8px;} .pc-t{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:10px;} .pc-r{order:2;} .pc-chart{width:100%;height:34px;} .pc-meter{width:100%;align-items:flex-start;} .pc-court{width:52px;height:48px;} .pc-v{font-size:21px;} .pc-chip{font-size:13px;}}
+  .pt-ar{width:16px;height:16px;flex:none;}
+  .pm-note{margin:12px 0 2px;color:var(--muted);font-size:12.5px;line-height:1.5;max-width:90ch;}
+  @media(max-width:760px){
+    .pm{padding:14px 12px 10px;} .pm-head h2{font-size:22px;}
+  }
   .td-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0;}
   .td-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;}
   .td-fresh{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-4px 0 12px;} .td-fresh b{font-weight:600;color:var(--muted2);} .td-fresh .warn{color:#e0a43a;}
@@ -1665,6 +1739,7 @@
 <div class="nav-bar">
   <nav class="nav-tabs" aria-label="Sections">
     <button type="button" class="nav-tab" data-section="board" aria-current="page" onclick="goSection('board')"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg><span>Board</span></button>
+    <button type="button" class="nav-tab" data-section="matchups" onclick="goSection('matchups')"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="5.5" r="2.3"/><path d="M2.5 15.5v-1.6a3.5 3.5 0 0 1 7 0v1.6"/><circle cx="14.5" cy="11" r="4.5"/><circle cx="14.5" cy="11" r="1.4"/></svg><span>Matchups</span></button>
     <button type="button" class="nav-tab" data-section="analyze" onclick="goSection('analyze')"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.6"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg><span>Analyze</span></button>
     <button type="button" class="nav-tab" data-section="track" onclick="goSection('track')"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5l1.6 1.6L8 3.8M3.5 11l1.6 1.6L8 9.8M11 5.5h6M11 11.5h6M3.5 16.5h13"/></svg><span>Track</span><span class="nav-count" id="betslip-count" style="display:none;">0</span></button>
   </nav>
@@ -1837,6 +1912,13 @@
   </div>
 </div>
 
+<div id="panel-scout" class="panel">
+  <section class="pm" id="pm-sec" aria-labelledby="pm-h"><div class="pm-head"><h2 id="pm-h">Best points matchups</h2><div class="pm-stat" role="group" aria-label="Stat"><button type="button" data-pms="pts" aria-pressed="true">Points</button><button type="button" data-pms="reb" aria-pressed="false">Rebounds</button><button type="button" data-pms="ast" aria-pressed="false">Assists</button></div><p id="pm-sub">Tonight's players with a soft defense against their position, rising minutes, a fast game, and a scoring streak that counts only when the defense is soft.</p><div class="pm-filters" role="group" aria-label="Filters">
+      <div class="pm-fg"><span class="pm-fl" id="pmf-pace-l">Pace</span><div class="pm-seg" role="group" aria-labelledby="pmf-pace-l"><button type="button" data-pmf="pace" data-v="any" aria-pressed="true">Any</button><button type="button" data-pmf="pace" data-v="fast" aria-pressed="false">Fast games</button></div></div>
+      <div class="pm-fg"><span class="pm-fl" id="pmf-sig-l">Signals</span><div class="pm-seg" role="group" aria-labelledby="pmf-sig-l"><button type="button" data-pmf="sig" data-v="any" aria-pressed="true">Any</button><button type="button" data-pmf="sig" data-v="3" aria-pressed="false">3+</button></div></div>
+      <div class="pm-fg"><span class="pm-fl" id="pmf-pos-l">Position</span><div class="pm-seg" role="group" aria-labelledby="pmf-pos-l"><button type="button" data-pmf="pos" data-v="all" aria-pressed="true">All</button><button type="button" data-pmf="pos" data-v="G" aria-pressed="false">Guards</button><button type="button" data-pmf="pos" data-v="F" aria-pressed="false">Forwards</button><button type="button" data-pmf="pos" data-v="C" aria-pressed="false">Centers</button></div></div>
+    </div></div><div id="pm-body" class="pm-load">Loading tonight's matchups…</div></section>
+</div>
 <div id="panel-matchups" class="panel">
   <nav class="subtabs" data-section="board"></nav>
   <div class="card-label" style="margin-bottom:8px;">Select A Day</div>
@@ -1972,6 +2054,193 @@ const WNBA_TEAM_ABBR = {
   'minnesota lynx':'min','new york liberty':'ny','phoenix mercury':'phx','portland fire':'por',
   'seattle storm':'sea','toronto tempo':'tor','washington mystics':'wsh',
 };
+// ── Best points / rebounds / assists matchups (Board > Games) ─────────────────────────────────────────────────────────────
+const PM_STAT = {
+  pts: { word: 'points', label: 'Scoring', prop: 'points', sub: 'Tonight\'s players with a soft defense against their position, rising minutes, a fast game, and a scoring streak that counts only when the defense is soft.' },
+  reb: { word: 'rebounds', label: 'Rebounding', prop: 'rebounds', chance: 'Rebound chances', sub: 'Ranked by rising minutes first, then a defense that gives up rebounds to their position. In testing, game pace and rebounding streaks did not predict rebounds, so they are shown but not ranked.' },
+  ast: { word: 'assists', label: 'Assists', prop: 'assists', chance: 'Potential assists', sub: 'Ranked by a defense that gives up assists to their position, rising minutes, and a fast game. In testing, an assist streak did not predict assists, so it is shown but not ranked.' },
+};
+let pmStat = 'pts', pmCache = {}, pmMore = false;
+const PM_F = { pace: 'any', sig: 'any', pos: 'all' };   // the page's filters, applied to the list the server sent
+let pmData = null;
+const PM_GRP = { G: 'guards', F: 'forwards', C: 'centers' };
+const pmOrd = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const pmNick = t => String(t || '').split(' ').pop();
+const pmSign = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 10) / 10);
+const pmQuery = r => { const q = new URLSearchParams({ player: r.player, opp: r.opp, prop: PM_STAT[pmStat].prop }); if (r.line) q.set('line', r.line.line); return q.toString(); };
+// The plain-words reasons, strongest first. Nothing is said about a factor that sits near average.
+function pmReasons(r) {
+  const out = [], d = r.defense, grp = PM_GRP[r.position] || 'his position';
+  if (d.rank <= 8) out.push(`the ${pmNick(r.opp)} give up the ${d.rank === 1 ? 'most' : pmOrd(d.rank) + ' most'} ${PM_STAT[pmStat].word} to ${grp}`);
+  else if (d.rank > d.of - 8) out.push(`a tough matchup: the ${pmNick(r.opp)} give up the ${d.of - d.rank + 1 === 1 ? 'fewest' : pmOrd(d.of - d.rank + 1) + ' fewest'} ${PM_STAT[pmStat].word} to ${grp}`);
+  const dm = r.minutes.last5 - r.minutes.season;
+  if (r.minutes.pct >= 5) out.push(`he is playing ${pmSign(dm).replace('+', '')} more minutes a game over his last 5`);
+  else if (r.minutes.pct <= -5) out.push(`his minutes are down ${Math.abs(Math.round(dm * 10) / 10)} a game lately`);
+  if (r.pace && r.pace.counted && r.pace.diff >= 1) out.push(`a fast game, about ${escapeHtml(String(r.pace.diff))} more possessions than average`);
+  if (r.scoring.counted && r.scoring.pct >= 8) out.push(`he has scored ${escapeHtml(String(r.scoring.last5))} a game over his last 5, against ${escapeHtml(String(r.scoring.season))} for the season`);
+  return out;
+}
+// Trend arrows, drawn (not text glyphs).
+const PM_TR_UP = '<svg class="pt-ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5 6.5 8l3 3L14 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 5.5h4.5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PM_TR_DN = '<svg class="pt-ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5 6.5 8l3-3L14 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10.5h4.5V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// The card: grade badge, signal count, pace, matchup chip, four tiles with small charts, line footer. A free account gets the top card and locked slots.
+const PC_FLAME = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.3 2.3-1.4 3.4-2.5 4.8C5 7.3 4.3 8.6 4.3 10.1A3.8 3.8 0 0 0 8 14a3.8 3.8 0 0 0 3.8-3.9c0-1.4-.6-2.6-1.4-3.5.1 1-.3 1.9-1 2.3.3-2.9-.4-5.6-.8-7.7Z" fill="currentColor"/></svg>';
+const PC_LOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+function pcAbbr(team) { const a = NBA_TEAM_ABBR[String(team || '').toLowerCase()] || ''; return ({ utah: 'UTA', gs: 'GSW', ny: 'NYK', no: 'NOP', sa: 'SAS', wsh: 'WAS' })[a] || a.toUpperCase(); }   // ESPN logo codes to the usual three letters
+function pcSpark(vals, avg, dir) {
+  const col = dir === 'up' ? 'var(--pos)' : dir === 'dn' ? 'var(--neg)' : 'var(--muted)', gid = 'pcg' + (dir || 'n');   // points, oldest to newest, with the season average as a dashed line
+  if (!vals || vals.length < 2) return '';
+  const W = 110, H = 44, lo = Math.min(...vals, avg) - 2, hi = Math.max(...vals, avg) + 2, y = v => (H - 4 - (v - lo) / (hi - lo) * (H - 8)).toFixed(1), x = i => (4 + i * (W - 8) / (vals.length - 1)).toFixed(1);
+  const pts = vals.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  return `<svg class="pc-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="2" x2="${W - 2}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 3"/>
+    <polygon points="${x(0)},${H} ${pts} ${x(vals.length - 1)},${H}" fill="url(#${gid})"/>
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === vals.length - 1 ? 3.4 : 2.6}" fill="${col}"/>`).join('')}</svg>`;
+}
+function pcBars(vals, avg) {   // minutes, oldest to newest; green when above his season average
+  if (!vals || !vals.length) return '';
+  const W = 110, H = 44, hi = Math.max(...vals, avg) * 1.05, bw = 15, gap = (W - bw * vals.length) / (vals.length - 1);
+  return `<svg class="pc-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${vals.map((v, i) => { const h = Math.max(4, v / hi * H); return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" fill="${v > avg ? 'var(--viz-d)' : 'var(--border2)'}"/>`; }).join('')}</svg>`;
+}
+function pcMeter(rank, of) {   // further right = gives up more
+  const p = Math.round((of - rank) / (of - 1) * 100);
+  return `<div class="pc-meter"><span class="pc-meter-r">${pmOrd(rank)} of ${of}</span><span class="pc-track"><span class="pc-fill" style="width:${p}%"></span><span class="pc-mark" style="left:${p}%"></span></span></div>`;
+}
+const PC_ZONE_PATH = {
+  'At the rim': 'M24.5 3 A5.5 5.5 0 0 0 35.5 3 L35.5 0 L24.5 0 Z',
+  'Paint': 'M22 0 H38 V24 H22 Z',
+  'Mid-range': 'M4 0 V10 A26.3 26.3 0 0 0 56 10 V0 Z M22 0 V24 H38 V0 Z',
+  'Corner 3': 'M0 0 H4 V10 H0 Z M56 0 H60 V10 H56 Z',
+  'Above-break 3': 'M0 10 H4 A26.3 26.3 0 0 0 56 10 H60 V56 H0 Z',
+};
+function pcCourt(zone, tone) {
+  const d = PC_ZONE_PATH[zone];
+  return `<svg class="pc-court" viewBox="0 0 60 56" aria-hidden="true">${d ? `<path d="${d}" fill-rule="evenodd" class="pc-z ${tone}"/>` : ''}
+    <g fill="none" stroke="var(--border2)" stroke-width="1"><rect x=".5" y=".5" width="59" height="55" rx="2"/><rect x="22" y="0" width="16" height="24"/><circle cx="30" cy="24" r="6"/><path d="M4 0 V10 A26.3 26.3 0 0 0 56 10 V0"/><circle cx="30" cy="6" r="1.6"/><path d="M24 56 A6 6 0 0 1 36 56"/></g></svg>`;
+}
+function pcTile(cls, label, value, dir, sub, side, srWord) {
+  return `<div class="pc-t ${dir || ''} ${cls}"><div class="pc-l"><div class="pc-k">${label}</div><div class="pc-v">${value}${dir === 'up' ? PM_TR_UP : dir === 'dn' ? PM_TR_DN : ''}${dir && srWord ? `<span class="tg-sr"> (${srWord})</span>` : ''}</div><div class="pc-s">${sub}</div></div>${side ? `<div class="pc-r">${side}</div>` : ''}</div>`;
+}
+// A locked slot: made-up numbers drawn behind a blur, so the shape of the card shows without anything real in it.
+function pcLockedCard(rank) {
+  const fake = `<div class="pc-hd"><span class="pc-who"><span class="pc-av"></span><span class="pc-id"><b>Another Player</b><small>Team vs Team · F</small></span></span><div class="pc-tags"><span class="pc-grade">${PC_FLAME}Strong matchup</span></div></div>
+    <p class="pc-chip">vs XXX · 4th most allowed to F</p>
+    <div class="pc-tiles">${pcTile('', 'Stat', '14.2', 'up', 'last 5 · 11.6 season', pcSpark([9, 12, 15, 13, 18], 11.6, 'up'), '')}${pcTile('', 'Matchup', '44.8', 'up', 'allowed a game', pcMeter(4, 30), '')}${pcTile('', 'Minutes', '31.0', 'up', 'last 5 · 28.4 season', pcBars([29, 31, 30, 33, 32], 28.4), '')}${pcTile('', 'Trend', '+0.8', '', 'last 5', '', '')}</div>`;
+  return `<article class="pc-card lk" role="group" aria-label="Matchup ${rank} is part of Pro"><div class="lk-fake" aria-hidden="true">${fake}</div>
+    <div class="lk-over lk-card">${LOCK_IC}<div class="lk-t">Matchup #${rank}</div><div class="lk-s">Free accounts see the top matchup of the night.</div>${lkBtn('matchups')}</div></article>`;
+}
+// Which way each factor points for this player, and how many point his way (the "signals" count and its filter).
+function pcSignals(r) {
+  const def = r.defense, z = r.zones, ch = r.chances, pc = r.pace;
+  const sc = r.scoring.pct >= 8 ? 'up' : r.scoring.pct <= -8 ? 'dn' : '';
+  const mu = def.rank <= 8 ? 'up' : def.rank > def.of - 8 ? 'dn' : '';
+  const mi = r.minutes.pct >= 5 ? 'up' : r.minutes.pct <= -5 ? 'dn' : '';
+  const zo = !z ? '' : z.fit >= 1 ? 'up' : z.fit <= -1 ? 'dn' : '';
+  const co = !ch ? '' : ch.pct >= 8 ? 'up' : ch.pct <= -8 ? 'dn' : '';
+  const pa = !pc ? '' : pc.diff >= 1 ? 'up' : pc.diff <= -1 ? 'dn' : '';
+  const signals = [sc, mu, mi, pmStat === 'pts' ? zo : co, pc && pc.counted ? pa : ''].filter(x => x === 'up').length;
+  return { sc, mu, mi, zo, co, pa, signals };
+}
+const pmPasses = r => (PM_F.pace !== 'fast' || (r.pace && r.pace.diff >= 1)) && (PM_F.sig !== '3' || pcSignals(r).signals >= 3) && (PM_F.pos === 'all' || r.position === PM_F.pos);
+function renderPmMock(body, d) {
+  const n = d.considered || d.rows.length, filtering = PM_F.pace !== 'any' || PM_F.sig !== 'any' || PM_F.pos !== 'all';
+  const real = d.rows.filter(r => !r.locked), slots = d.rows.filter(r => r.locked), match = real.filter(pmPasses);
+  const shownReal = pmMore ? match : match.slice(0, 10), top = [...shownReal, ...slots];
+  const emptyMsg = match.length ? '' : d.locked ? 'Your free card does not match these filters. Pro filters the full top 30.' : `No one in tonight's top ${real.length} matches these filters.`;
+  if (emptyMsg && !slots.length) { body.className = 'pm-load'; body.textContent = emptyMsg; return; }
+  const tipOf = r => (d.slate || []).find(g => g.home === r.team || g.away === r.team)?.tip || '';
+  body.className = '';
+  body.innerHTML = `${emptyMsg ? `<p class="pm-count">${escapeHtml(emptyMsg)}</p>` : ''}<div class="pc-grid">${top.map((r, i) => {
+    if (r.locked) return pcLockedCard(r.rank);
+    const def = r.defense, z = r.zones, grp = r.position;
+    const st = PM_STAT[pmStat], ch = r.chances, pc = r.pace;
+    const { sc, mu, mi, zo, co, pa, signals } = pcSignals(r);
+    const paceTag = pc ? `<span class="pc-pace ${pc.counted ? pa : ''}" title="Expected game pace: ${escapeHtml(String(pc.game))} possessions, league ${escapeHtml(String(pc.league))}${pc.counted ? '' : '. Not used in the rebounds ranking'}">${pa === 'up' ? 'Fast game' : pa === 'dn' ? 'Slow game' : 'Average pace'} ${pc.diff > 0 ? '+' : pc.diff < 0 ? '−' : ''}${Math.abs(pc.diff)}</span>` : '';
+    const pctile = d.rows.indexOf(r) / Math.max(1, d.considered || n);
+    const grade = pctile < 0.04 ? 'A+ matchup' : pctile < 0.12 ? 'Strong matchup' : '';
+    const chip = mu === 'up' ? `${r.home ? 'vs' : 'at'} ${escapeHtml(pcAbbr(r.opp))} · ${def.rank === 1 ? 'Most' : pmOrd(def.rank) + ' most'} ${st.word} allowed to ${escapeHtml(grp)}` : escapeHtml((pmReasons(r)[0] || 'No single factor stands out').replace(/^./, c => c.toUpperCase()));
+    const zRank = z && z.top.rank ? (z.top.rank > z.top.of / 2 ? `${pmOrd(z.top.of - z.top.rank + 1)} softest` : `${pmOrd(z.top.rank)} toughest`) : '';
+    const zTone = !z || !z.top.rank ? '' : z.top.rank > z.top.of - 8 ? 'soft' : z.top.rank <= 8 ? 'tough' : 'mid';
+    const tip = tipOf(r);
+    const lineHtml = r.line ? `<span class="pc-ln"><b>${escapeHtml(String(r.line.line))}</b> ${st.word}${r.line.projection != null ? ` · model ${escapeHtml(String(r.line.projection))}` : ''}</span>`
+      : `<span class="pc-ln">${PC_LOCK}Line pending${tip ? ` · tips ${escapeHtml(tip)}` : ''}</span>`;
+    return `<article class="pc-card${grade === 'A+ matchup' ? ' top' : ''}">
+      <div class="pc-hd">
+        <a class="pc-who" href="/analyze?${escapeHtml(pmQuery(r))}" data-pm-analyze="${escapeHtml(pmQuery(r))}">
+          <span class="pc-av">${r.headshot ? `<img src="${escapeHtml(r.headshot)}" alt="${escapeHtml(r.player)}" loading="lazy">` : ''}<img class="pc-badge" src="${escapeHtml(teamLogoUrl('nba', r.team))}" alt="${escapeHtml(r.team)} logo" loading="lazy"></span>
+          <span class="pc-id"><b>${escapeHtml(r.player)}</b><small><img src="${escapeHtml(teamLogoUrl('nba', r.team))}" alt="${escapeHtml(r.team)} logo" loading="lazy">${escapeHtml(pmNick(r.team))} ${r.home ? 'vs' : 'at'} <img src="${escapeHtml(teamLogoUrl('nba', r.opp))}" alt="${escapeHtml(r.opp)} logo" loading="lazy">${escapeHtml(pmNick(r.opp))} · ${escapeHtml(grp)}${r.status ? ` · <em>${escapeHtml(r.status)}</em>` : ''}</small></span>
+        </a>
+        <div class="pc-tags">${grade ? `<span class="pc-grade">${PC_FLAME}${grade}</span>` : ''}${signals >= 2 ? `<span class="pc-sig">${signals} signals</span>` : ''}${paceTag}</div>
+      </div>
+      <p class="pc-chip${mu === 'up' ? ' hot' : ''}">${chip}</p>
+      <div class="pc-tiles">
+        ${pcTile('', st.label, escapeHtml(String(r.scoring.last5)), sc, `last 5 · ${escapeHtml(String(r.scoring.season))} season`, pcSpark(r.scoring.games, r.scoring.season, sc), sc === 'up' ? 'trending up' : 'trending down')}
+        ${pcTile('', 'Matchup', escapeHtml(String(def.allowed)), mu, `allowed to ${escapeHtml(grp)} a game`, pcMeter(def.rank, def.of), mu === 'up' ? 'soft defense' : 'tough defense')}
+        ${pcTile('', 'Minutes', escapeHtml(String(r.minutes.last5)), mi, `last 5 · ${escapeHtml(String(r.minutes.season))} season`, pcBars(r.minutes.games, r.minutes.season), mi === 'up' ? 'trending up' : 'trending down')}
+        ${pmStat !== 'pts' ? (ch ? pcTile('', st.chance, escapeHtml(String(ch.last5)), co, `last 5 · ${escapeHtml(String(ch.season))} season`, pcBars(ch.games, ch.season), co === 'up' ? 'trending up' : 'trending down') : pcTile('', st.chance, '–', '', 'No tracking data yet', '', ''))
+        : z ? pcTile('', 'Zone strength', `${z.fit > 0 ? '+' : z.fit < 0 ? '−' : ''}${Math.abs(z.fit)}%`, zo, `FG% in his zones<br>${escapeHtml(z.top.zone)} (${z.top.sharePct}% of shots)${zRank ? ': ' + zRank : ''}`, pcCourt(z.top.zone, zTone), zo === 'up' ? 'defense weak in his zones' : 'defense strong in his zones')
+            : pcTile('', 'Zone strength', '–', '', 'No shot data yet', '', '')}
+      </div>
+      <div class="pc-foot">${lineHtml}</div>
+    </article>`; }).join('')}</div>
+    ${match.length > 10 ? `<button type="button" class="pm-showmore" data-pm-more>${pmMore ? 'Show top 10' : `Show all ${match.length}`}</button>` : ''}
+    ${filtering && !d.locked ? `<p class="pm-count">${match.length} of tonight's top ${real.length} ${match.length === 1 ? 'matches' : 'match'} these filters.</p>` : ''}
+    ${d.locked && d.locked.hidden ? `<p class="pm-more-pro">${d.locked.hidden} more ranked ${escapeHtml(PM_STAT[pmStat].word)} matchups tonight with Pro.</p>` : ''}
+    <p class="pm-note">Grade: A+ is the top 4% of tonight's ${d.considered || n} players, Strong the next 8%. Signals counts what is trending his way. Pace is the two teams' possessions a game averaged, against the league's ${escapeHtml(String(d.leaguePace ?? ''))}.${pmStat !== 'pts' ? ` ${PM_STAT[pmStat].chance} are nba.com tracking numbers, shown but not ranked yet.` : ''} The scoring line is his last 5 games with his season average dashed; minute bars are green above his season average; the court shades his busiest zone (green: the defense is among the 8 softest there, red: among the 8 toughest). Zone strength is shown only, not used in the ranking. A scouting list, not picks.</p>`;
+}
+// One cached answer per stat and per account state, so signing in or out never shows the other plan's list.
+const pmKey = () => `${pmStat}|${AUTH.user ? AUTH.user.id || AUTH.user.email || 'u' : ''}|${JSON.stringify(AUTH.plan || null)}`;
+async function loadPointsMatchups(force) {
+  const body = document.getElementById('pm-body');
+  const ck = pmKey();
+  pmData = pmCache[ck] || null;
+  if (!body || (pmData && !force)) { if (pmData) renderPointsMatchups(); return; }
+  const want = pmStat;
+  try {
+    const r = await fetch(`/api/points-matchups?stat=${want}`, { headers: previewHeaders() });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'failed');
+    pmCache[ck] = d; if (want !== pmStat) return;
+    pmData = d; renderPointsMatchups();
+  } catch (e) {
+    console.warn('points matchups:', e.message);
+    body.className = 'pm-load'; body.textContent = `Tonight's ${PM_STAT[want].word} matchups are not available right now. Reload the page to try again.`;
+  }
+}
+function pmSetStat(v) {
+  pmStat = ['pts', 'reb', 'ast'].includes(v) ? v : 'pts'; pmMore = false;
+  document.querySelectorAll('[data-pms]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pms === pmStat)));
+  const h = document.getElementById('pm-h'), sub = document.getElementById('pm-sub');
+  if (h) h.textContent = `Best ${PM_STAT[pmStat].word} matchups`;
+  if (sub) sub.textContent = PM_STAT[pmStat].sub;
+}
+function renderPointsMatchups() {
+  const body = document.getElementById('pm-body'), d = pmData;
+  if (!body || !d) return;
+  if (!d.games) { body.className = 'pm-load'; body.textContent = 'No NBA games tonight.'; return; }
+  if (!d.rows || !d.rows.length) { body.className = 'pm-load'; body.textContent = 'Not enough recent games to rank tonight\'s players yet.'; return; }
+  renderPmMock(body, d);
+}
+document.addEventListener('click', e => {
+  const fb = e.target.closest('[data-pmf]');
+  if (fb) {
+    PM_F[fb.dataset.pmf] = fb.dataset.v; pmMore = false;
+    document.querySelectorAll(`[data-pmf="${fb.dataset.pmf}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === fb)));
+    renderPointsMatchups(); return;
+  }
+  if (e.target.closest('[data-pm-more]')) { pmMore = !pmMore; renderPointsMatchups(); return; }
+  const sb = e.target.closest('[data-pms]');
+  if (sb) {
+    pmSetStat(sb.dataset.pms);
+    replaceUrl(ROUTES.scout + (pmStat !== 'pts' ? '?stat=' + pmStat : ''));
+    const body = document.getElementById('pm-body'); if (!pmCache[pmKey()]) { body.className = 'pm-load'; body.textContent = 'Loading tonight\'s matchups…'; }
+    loadPointsMatchups(); return;
+  }
+  const a = e.target.closest('[data-pm-analyze]');
+  if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); history.pushState(null, '', '/analyze?' + a.dataset.pmAnalyze); applyLocation(); }
+});
+
 function teamLogoUrl(league, teamName) {
   const map = league === 'wnba' ? WNBA_TEAM_ABBR : NBA_TEAM_ABBR;
   const abbr = map[(teamName || '').toLowerCase().trim()];
@@ -4839,15 +5108,16 @@ function extractSection(text, header) {
 // section's pages. switchTab(page) is still what actually shows a page, so every link and button elsewhere keeps working.
 const SECTIONS = {
   board:   { label: 'Board',   pages: [['today', 'Props'], ['matchups', 'Games']] },
+  matchups: { label: 'Matchups', pages: [['scout', 'Matchups']] },
   analyze: { label: 'Analyze', pages: [['analyzer', 'NBA'], ['wnba', 'WNBA']] },
   track:   { label: 'Track',   pages: [['betslip', 'Prop List'], ['history', 'History']] },
 };
 const PAGE_SECTION = Object.fromEntries(Object.entries(SECTIONS).flatMap(([sec, v]) => v.pages.map(([pg]) => [pg, sec])));
-const PAGE_NAME = { today: 'Today', matchups: 'Daily Matchups', analyzer: 'NBA prop analyzer', wnba: 'WNBA prop analyzer', history: 'History / CLV', betslip: 'Prop List' };
+const PAGE_NAME = { today: 'Today', matchups: 'Games', scout: 'Matchups', analyzer: 'NBA prop analyzer', wnba: 'WNBA prop analyzer', history: 'History / CLV', betslip: 'Prop List' };
 // ROUTES-BEGIN
 // Real addresses for each page, so Back, Forward, reload and a pasted link land on the right screen. The server answers each of these
 // with this same page (PAGE_PATHS in server.js, checked by a test). "/" is still the Board.
-const ROUTES = { today: '/board', matchups: '/board/games', analyzer: '/analyze', wnba: '/analyze/wnba', betslip: '/track', history: '/track/history' };
+const ROUTES = { today: '/board', matchups: '/board/games', scout: '/matchups', analyzer: '/analyze', wnba: '/analyze/wnba', betslip: '/track', history: '/track/history' };
 const PATH_PAGE = Object.fromEntries(Object.entries(ROUTES).map(([pg, p]) => [p, pg]));
 const cleanPath = p => (String(p || '/').toLowerCase().replace(/\/+$/, '') || '/');
 function pageForPath(p) { const c = cleanPath(p); return c === '/' ? 'today' : (PATH_PAGE[c] || 'today'); }
@@ -4884,7 +5154,7 @@ function analysisQuery(f) {
 }
 // ROUTES-END
 // Where each section was last left, so Board always returns to the page you were on. Analyze also remembers across visits.
-const SECTION_LAST = { board: 'today', analyze: (() => { try { return localStorage.getItem('winai_analyze_page') === 'wnba' ? 'wnba' : 'analyzer'; } catch (_) { return 'analyzer'; } })(), track: 'betslip' };
+const SECTION_LAST = { board: 'today', matchups: 'scout', analyze: (() => { try { return localStorage.getItem('winai_analyze_page') === 'wnba' ? 'wnba' : 'analyzer'; } catch (_) { return 'analyzer'; } })(), track: 'betslip' };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.subtab'); if (b && b.dataset.page) switchTab(b.dataset.page); });
 function goSection(sec) { switchTab(SECTION_LAST[sec] || SECTIONS[sec].pages[0][0]); }
 function paintNav(page) {
@@ -4923,7 +5193,7 @@ function pushPageUrl(name) {
   const here = cleanPath(location.pathname);
   if (pageForPath(here) === name && (here === want || (here === '/' && name === 'today'))) return;
   const ds = toDateStr(matchupSelectedDate);
-  const query = name === 'matchups' && ds !== toDateStr(new Date()) ? '?date=' + ds : '';
+  const query = name === 'matchups' && ds !== toDateStr(new Date()) ? '?date=' + ds : name === 'scout' && pmStat !== 'pts' ? '?stat=' + pmStat : '';
   try { history.pushState({ page: name }, '', want + query); } catch (_) {}
 }
 // Rewrites the address without adding a Back step (a day picked, or an analysis started).
@@ -4947,6 +5217,7 @@ function applyLocation() {
       loadScheduleForDate(ds);
     }
   }
+  if (page === 'scout') pmSetStat(new URLSearchParams(location.search).get('stat'));   // only pts, reb or ast are taken
   switchTab(page, { push: false });
   if (page === 'analyzer' || page === 'wnba') {
     const league = page === 'wnba' ? 'wnba' : 'nba', f = routeAnalysis(location.search);
@@ -4971,6 +5242,7 @@ function switchTab(name, opts) {
   if (name==='betslip') loadBetslip();
   if (name==='history') renderHistory();
   if (name==='matchups' && !window._matchupScheduleLoaded) loadScheduleForDate(toDateStr(matchupSelectedDate));
+  if (name==='scout') loadPointsMatchups();
   if (name==='analyzer') renderTopPlays('nba');
   if (name==='wnba') renderTopPlays('wnba');
   if (name==='today') renderTodayPage();
@@ -5558,7 +5830,7 @@ function goToTodayPick(idx) {
 }
 
 // ── GLOBAL SEARCH: players, teams and pages from anywhere (Ctrl/Cmd+K focuses it) ──
-const GS_PAGES = [['Today', 'today'], ['NBA analyzer', 'analyzer'], ['WNBA analyzer', 'wnba'], ['Daily Matchups', 'matchups'], ['History / CLV', 'history'], ['Prop List', 'betslip']];
+const GS_PAGES = [['Today', 'today'], ['Best matchups', 'scout'], ['NBA analyzer', 'analyzer'], ['WNBA analyzer', 'wnba'], ['Games', 'matchups'], ['History / CLV', 'history'], ['Prop List', 'betslip']];
 let _gsItems = null, _gsRes = [], _gsSel = 0;
 function gsItems() {
   if (_gsItems && _gsItems.nba === NBA_PLAYERS.length && _gsItems.wnba === WNBA_PLAYERS.length) return _gsItems.list;

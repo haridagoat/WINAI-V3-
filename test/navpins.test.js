@@ -9,9 +9,9 @@ test('the section tabs are still one labelled navigation landmark, and the bar a
   assert.equal((html.match(/<nav class="nav-tabs" aria-label="Sections">/g) || []).length, 1);
   assert.ok(/<div class="nav-bar">/.test(html));
   assert.ok(!/<nav class="nav-bar"/.test(html));
-  // all three tabs sit inside that landmark
+  // all four tabs sit inside that landmark
   const nav = html.slice(html.indexOf('<nav class="nav-tabs"'), html.indexOf('</nav>', html.indexOf('<nav class="nav-tabs"')));
-  for (const s of ['board', 'analyze', 'track']) assert.ok(nav.includes(`data-section="${s}"`), s);
+  for (const s of ['board', 'matchups', 'analyze', 'track']) assert.ok(nav.includes(`data-section="${s}"`), s);
 });
 
 test('the bar pins: whole bar under the header on a wide screen, the tab row alone on a phone', () => {

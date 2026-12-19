@@ -14,7 +14,7 @@ const R = ctx.__x;
 const plain = o => JSON.parse(JSON.stringify(o));
 
 test('every page has its own address and the address maps back to the page', () => {
-  assert.deepEqual(plain(R.ROUTES), { today: '/board', matchups: '/board/games', analyzer: '/analyze', wnba: '/analyze/wnba', betslip: '/track', history: '/track/history' });
+  assert.deepEqual(plain(R.ROUTES), { today: '/board', matchups: '/board/games', scout: '/matchups', analyzer: '/analyze', wnba: '/analyze/wnba', betslip: '/track', history: '/track/history' });
   for (const [page, p] of Object.entries(R.ROUTES)) assert.equal(R.pageForPath(p), page);
 });
 

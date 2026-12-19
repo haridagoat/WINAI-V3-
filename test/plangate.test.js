@@ -52,3 +52,19 @@ test('the prop board is just a count', () => {
   const wire = JSON.stringify(out); for (const s of SECRET.slice(0, 3)) assert.ok(!wire.includes(s));
   assert.equal(lockedBoard(null).total, 0);
 });
+
+test('best matchups: a free account gets the top card and four empty slots, nothing about the rest', () => {
+  const { lockedStatMatchups } = require('../lib/plangate');
+  const row = (player, i) => ({ player, playerId: 100 + i, team: 'Phoenix Suns', opp: 'Milwaukee Bucks', score: 90 - i, defense: { allowed: 46 - i }, line: { line: 24.5 + i } });
+  const data = { stat: 'pts', date: '2026-12-18', games: 12, considered: 131, slate: [{ away: 'Phoenix Suns', home: 'Milwaukee Bucks', tip: '8:00 PM ET' }], rows: [row('Dillon Brooks', 0), ...SECRET.map((p, i) => row(p, i + 1))] };
+  const before = JSON.stringify(data);
+  const out = lockedStatMatchups(data);
+  assert.equal(out.rows[0].player, 'Dillon Brooks');
+  assert.deepEqual(out.rows.slice(1), [2, 3, 4, 5].map(rank => ({ locked: true, rank })));
+  assert.deepEqual(out.locked, { shown: 1, hidden: SECRET.length });
+  assert.equal(out.considered, 131); assert.equal(out.slate.length, 1);
+  const wire = JSON.stringify(out);
+  for (const s of SECRET) assert.ok(!wire.includes(s), `${s} must not be in what is sent`);
+  assert.ok(!wire.includes('25.5') && !wire.includes('"playerId":101'), 'nor their lines or ids');
+  assert.equal(JSON.stringify(data), before, 'the shared cached list is not changed');
+});

@@ -40,6 +40,7 @@ const dbSwap = require('./lib/dbswap');
 const oddsGuard = require('./lib/oddsguard');
 const shotCharts = require('./lib/shotcharts');
 const gameTrack = require('./lib/gametrack');
+const pointsMatchups = require('./lib/pointsmatchups');
 const biasLib = require('./lib/bias');
 modelParams.load();
 const { AsyncLocalStorage } = require('node:async_hooks');
@@ -3462,6 +3463,37 @@ app.get('/api/slate-extras', async (req, res) => {
   }
 });
 
+// Best points matchups for tonight's NBA slate (lib/pointsmatchups.js). Reads only files already on disk (per-game logs, what each defense
+// allows by position) plus ESPN rosters for positions and injury status, and tonight's saved scan for lines: no Odds API calls.
+let pointsMatchupsCache = null;
+app.get('/api/points-matchups', async (req, res) => {
+  try {
+    const today = getToday();
+    const stat = ['reb', 'ast'].includes(req.query.stat) ? req.query.stat : 'pts', propType = { pts: 'points', reb: 'rebounds', ast: 'assists' }[stat];
+    const hit = pointsMatchupsCache && pointsMatchupsCache[stat];
+    const send = body => res.json(planGated(req) ? planGate.lockedStatMatchups(body) : body);   // free accounts get the top card only
+    if (hit && hit.day === today && Date.now() - hit.at < 10 * 60 * 1000) return send(hit.body);
+    await ensureTodaysGames();
+    const games = todaysGames.map(g => [g.visitor_team.full_name, g.home_team.full_name]);
+    const rosters = new Map();
+    await Promise.all([...new Set(games.flat())].map(async t => { const r = await fetchESPNRoster(t).catch(() => null); rosters.set(t, (r && r.players) || []); }));
+    const scan = slateScanCache.nba;
+    const lines = new Map();
+    if (scan && scan.dateKey === today) for (const r of scan.data?.results || []) if (r.propType === propType && r.line != null) lines.set(gameTrack.norm(r.player), { line: r.line, projection: r.projection, direction: r.direction });
+    let shotCharts = null; try { shotCharts = JSON.parse(fs.readFileSync(path.join(__dirname, 'shotcharts_nba.json'), 'utf8')).charts || null; } catch (_) {}
+    const pace = new Map(); for (const t of loadNBAStats()?.teamAdvanced || []) if (t && t.TEAM_NAME && Number.isFinite(+t.PACE)) pace.set(t.TEAM_NAME, +t.PACE);
+    const out = pointsMatchups.buildPointsMatchups({ games, rosters, gameLogs: readGameTrack(), dvpData: loadDvp(), shotCharts, pace, stat, lines, today, limit: 30 });   // the page shows the top 10 and filters the top 30
+    const tip = g => { const st = g.status || ''; if (st.includes('T') && st.includes(':')) { try { return new Date(st).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', hour12: true }) + ' ET'; } catch (_) {} } return st || 'TBD'; };
+    const slate = todaysGames.map(g => ({ away: g.visitor_team.full_name, home: g.home_team.full_name, tip: tip(g), at: Date.parse(g.status) || 0 }));
+    const body = { date: today, games: games.length, slate, ...out, rows: out.rows.map(r => ({ ...r, headshot: headshotUrl('nba', r.playerId) })) };
+    pointsMatchupsCache = { ...(pointsMatchupsCache || {}), [stat]: { day: today, at: Date.now(), body } };
+    send(body);
+  } catch (err) {
+    console.error('[points-matchups]', err.message);
+    res.status(500).json({ error: 'Could not build tonight\'s points matchups.' });
+  }
+});
+
 // Real, data-driven "top targets" for a matchup — ranked by opportunity
 // (real USG_PCT) and recent form (real L3-vs-L10 hot/cold trend), not
 // Claude's free-text guessing. Split into its own endpoint (rather than
@@ -5098,7 +5130,7 @@ async function streamAnalysis(req, res, prompt) {
 
 // The page's own addresses (public/index.html, ROUTES). Each one is the same single page; the page reads the address and shows that screen.
 // They are listed one by one, not matched with a catch-all, so a mistyped address is still "not found" and never hides a broken link.
-const PAGE_PATHS = ['/board', '/board/games', '/analyze', '/analyze/wnba', '/track', '/track/history'];
+const PAGE_PATHS = ['/board', '/board/games', '/matchups', '/analyze', '/analyze/wnba', '/track', '/track/history'];
 app.get(['/', ...PAGE_PATHS], (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 // ── PLAYER MATCHUP LOOKUP ─────────────────────────────────────────
