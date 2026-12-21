@@ -126,20 +126,21 @@ test('player result: potential assists show for assist props and rebound chances
   assert.match(html, /\.\.\.v2TrackingChips\(ctx, propType\)/);
 });
 
-test('one-column pages: the confidence and recommendation are repeated under the player header, with the tier, and hidden when the sidebar is beside the page', () => {
-  const src = html.match(/function v2ConfBar\(confidence, vc, line, edge, propType\) \{[\s\S]*?\n\}\n/)[0];
-  const f = new Function('fmtConf', 'escapeHtml', src + '; return v2ConfBar;')(c => (Math.round(c * 10) / 10).toFixed(1), s => String(s));
-  const strong = f(84.5, 'over', 8.5, 2.9, 'rebounds'), lean = f(62, 'lean-under', 24.5, -1.2, 'points'), thin = f(40, 'pass', 20.5, 0.1, 'points');
-  assert.match(strong, /class="v2-cbar strong"/); assert.match(strong, /84\.5<small>%<\/small>/); assert.match(strong, /<b class="strong">STRONG<\/b>/); assert.match(strong, /OVER 8\.5/); assert.match(strong, /\+2\.9 vs line/);
-  assert.match(lean, /class="v2-cbar lean"/); assert.match(lean, /LEAN UNDER 24\.5/); assert.match(lean, /-1\.2 vs line/); assert.match(lean, /v2-cbar-rec under/);
-  assert.match(thin, /class="v2-cbar thin"/); assert.match(thin, /<b>PASS<\/b>/, 'a pass has no line after it');
-  assert.match(strong, /role="group" aria-label="Confidence 84\.5 percent, strong\. Recommendation OVER 8\.5"/);
-  assert.match(strong, /<button type="button" class="v2-cbar-more" onclick="v2JumpToWhy\(this\)">See why/);
-  assert.ok(f(150, 'over', 1, 0, 'points').includes('width:100.0%') && f(-5, 'over', 1, 0, 'points').includes('width:0.0%'), 'the bar never leaves its track');
-  assert.ok(html.indexOf('${v2Header(ctx, player, opp, propType, line, projection, edge, league, playerId)}\n        ${v2ConfBar(') > 0, 'it sits right under the header, before the tabs');
-  assert.match(html, /\.v2-cbar\{display:none;/); assert.match(html, /@media\(max-width:1150px\)\{\.v2-cbar\{display:block;\}\}/, 'shown exactly when the sidebar stacks under the page');
-  assert.match(html, /@media\(max-width:1150px\)\{\.result-shell\{grid-template-columns:1fr;\}/);
-  assert.match(html, /\.v2-cbar-more\{[^}]*min-height:44px/); assert.match(html, /side\.setAttribute\('tabindex', '-1'\); side\.focus\(\{ preventScroll: true \}\)/);
+test('result hero: the confidence ring starts at the bottom and fills clockwise, coloured by tier; the verdict banner and the projected line sit beside it', () => {
+  const src = html.match(/function v2Gauge\(confidence\) \{[\s\S]*?\r?\n\}\r?\n/)[0];
+  const f = new Function('fmtConf', src + '; return v2Gauge;')(c => (Math.round(c * 10) / 10).toFixed(1));
+  const C = 2 * Math.PI * 50, strong = f(84.5), lean = f(62), thin = f(33.7), none = f(0);
+  assert.match(strong, /class="nx-g strong"/); assert.match(lean, /class="nx-g lean"/); assert.match(thin, /class="nx-g thin"/);
+  assert.match(thin, /33\.7<small>%<\/small>/); assert.match(thin, /<i>THIN<\/i>/);
+  assert.ok(thin.includes(`stroke-dashoffset:${(C * (1 - 0.337)).toFixed(2)}`), 'the arc length is the confidence share of the circle');
+  assert.ok(f(150).includes('stroke-dashoffset:0.00') && !none.includes('class="arc"'), 'never past full, and nothing drawn at zero');
+  assert.match(strong, /aria-label="Confidence 84\.5 percent, STRONG\. The ring starts at the bottom and fills clockwise\."/);
+  // a circle is drawn from 3 o'clock, clockwise; a quarter turn clockwise puts the start at 6 o'clock (the bottom) and keeps the direction
+  assert.match(html, /\.nx-gw svg\{[^}]*transform:rotate\(90deg\)/);
+  assert.ok(!/stroke-dashoffset:-/.test(thin), 'a negative offset would draw it counter-clockwise');
+  assert.match(html, /\$\{v2Header\(ctx, player, opp, propType, line, projection, edge, league, playerId, vc, confidence, precomputedVerdict\?\.conflict \|\| null\)\}/);
+  assert.ok(!/v2ConfBar|v2-cbar/.test(html), 'the one-column repeat is gone: the hero already sits at the top at every width');
+  assert.match(html, /@media\(max-width:760px\)\{\.nx-main\{grid-template-columns:minmax\(0,1fr\);\}/, 'ring drops under the verdict on phones');
 });
 
 test('an AI failure is called what it is on the page ("the write-up is unavailable"), not a stats or odds source being down', () => {
@@ -193,7 +194,7 @@ test('no lines: no "0 props" chip or "0 props across N games", a plain empty boa
 });
 
 test('a pick with no line shows "n/a, no line yet" for EV instead of a bare dash, and a real EV is untouched', () => {
-  assert.match(html, /\$\{ev == null && fb \? 'n\/a' : fmtEv\(ev\)\}/); assert.match(html, /ev == null && fb \? '<small class="td-model">no line yet<\/small>'/);
+  assert.match(html, /const evTxt = ev == null \? \(fb \? 'EV n\/a · no line yet' : ''\) : `\$\{fmtEv\(ev\)\} EV/);
 });
 
 test('pick cards say "away @ home" like the game cards, found from the pick\'s two teams, and keep "team vs opponent" when the game is not on the slate', () => {
@@ -232,4 +233,65 @@ test('a flagged pick shows a badge, says what it means for the pick, and is mark
 
 test('a long name plus a badge leaves room for the rank in the card corner', () => {
   assert.match(html, /\.td-tp \.td-tp-h\{padding-right:38px;\}/);
+});
+
+test('result hero: only the projected line sits under the verdict banner; the plain sentence stays only for a conflict or a large gap', () => {
+  assert.ok(!/nx-tile/.test(html), 'the four tiles are gone');
+  assert.match(html, /<div class="nx-projline"><span class="k">Projected<\/span><span class="v">\$\{escapeHtml\(String\(projection\)\)\}<small>\$\{escapeHtml\(short\)\}<\/small><\/span><span class="e \$\{sign\}">\$\{edge > 0 \? '\+' : ''\}\$\{edge\} \$\{edge >= 0 \? 'over' : 'under'\} line<\/span><\/div>/);
+  assert.match(html, /const why = \(conflict \|\| \(ln > 0 && Math\.abs\(edge\) \/ ln >= 0\.12\)\) \? v2Sentence\(conflict, vc, edge, projection, line, propType, confidence\) : '';/, 'a conflict (why a pick reads PASS) and a large gap (confirm lineup news) keep their sentence');
+  assert.match(html, /\$\{why \? `<p class="nx-why">\$\{escapeHtml\(why\)\}<\/p>` : ''\}/);
+});
+
+test('top picks: the headshot ring follows the side, the logos have alt text, the confidence bar follows the tier, there is no line chart, and nothing the old card said is lost', () => {
+  const src = html.match(/function tdGameFor\(p\) \{[\s\S]*?\r?\n\}\r?\nfunction tdTopCard\(p, i\) \{[\s\S]*?\r?\n\}\r?\n/)[0];
+  assert.ok(!/spark|polyline|<svg/i.test(src), 'no line chart on the card');
+  const tdLast = n => String(n || '').trim().toLowerCase().split(/\s+/).pop();
+  const games = [{ league: 'nba', away: 'New York Knicks', home: 'Cleveland Cavaliers', gameTime: '7:00 PM ET' }];
+  const env = {
+    TD: { data: { games }, projMode: 'model' }, tdLast, EV_TRUST_LIMIT: 25, PROP_LABEL: { points: 'PTS' },
+    escapeHtml: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), tdOpenIdx: () => 0, tdShown: p => p.confidence,
+    tdMatchup: () => 'Knicks @ Cavaliers', pickAvatar: () => '<img class="pk-av" alt="x">', injBadge: () => '', injNote: () => '', lineSource: () => '<small class="bd-mkt">DraftKings · books 24.5</small>',
+    priceNote: () => '<small class="bd-flip">price favors under +3%</small>', lineGap: () => '<small class="td-model">+0.2 vs line</small>', modelNote: () => '', tdProj: p => p.projection,
+    fmtEv: ev => (ev >= 0 ? '+' : '−') + Math.abs(ev * 100).toFixed(1) + '%', fmtConf: c => c.toFixed(1), teamLogoUrl: (lg, t) => /knicks|cavaliers/i.test(t) ? `https://logo/${tdLast(t)}.png` : '',
+  };
+  const card = new Function(...Object.keys(env), src + '; return tdTopCard;')(...Object.values(env));
+  const base = { league: 'nba', player: 'Donovan Mitchell', team: 'Cleveland Cavaliers', opponent: 'New York Knicks', propType: 'points', line: 25.5, projection: 25.7, confidence: 85.6, direction: 'OVER', realEdge: { finalProb: 48.4, expectedValue: -0.06 } };
+  const over = card(base, 0), under = card({ ...base, direction: 'UNDER', confidence: 62 }, 1), thin = card({ ...base, confidence: 40 }, 2);
+  assert.match(over, /class="tdx-av ov"/); assert.match(over, /class="tdx-big ov">OVER 25\.5</); assert.match(over, /class="tdx-cl"><span[^>]*>Confidence<\/span><b class="strong">85\.6<\/b>/);
+  assert.match(under, /class="tdx-av un"/); assert.match(under, /<b class="lean">62\.0<\/b>/); assert.match(thin, /<b class="thin">40\.0<\/b>/);
+  assert.match(over, /alt="New York Knicks logo"/); assert.match(over, /alt="Cleveland Cavaliers logo"/); assert.ok(!/alt=""/.test(over));
+  assert.match(over, /Knicks @ Cavaliers · 7:00 PM ET/); assert.match(over, /48% win chance · <span class="neg" title="Below break-even at the best posted price">−6\.0% EV<\/span>/);
+  assert.match(over, /Projection: 25\.7 PTS · Line: 25\.5<small class="td-model">\+0\.2 vs line<\/small>/);
+  assert.match(over, /bd-mkt/); assert.match(over, /bd-flip/, 'the book note and the price-favours-the-other-side note are kept');
+  const noLine = card({ ...base, line: null, direction: 'OVER', realEdge: null }, 0);
+  assert.match(noLine, /≈ PROJ 25\.7/); assert.match(noLine, /EV n\/a · no line yet/); assert.ok(!/class="tdx-av (ov|un)"/.test(noLine), 'no side, no coloured ring');
+});
+
+test('a game card carries its spread in the header (favourite, bar toward its side), the time and the total under the names, and the win pill only inside game cards', () => {
+  const maps = html.match(/const NBA_TEAM_ABBR = \{[\s\S]*?\};\r?\nconst WNBA_TEAM_ABBR = \{[\s\S]*?\};/)[0];
+  const abbr = new Function(maps + '; ' + html.match(/const tdAbbr = [^\r\n]+/)[0] + '; return tdAbbr;')();
+  assert.equal(abbr('nba', 'Golden State Warriors'), 'GSW'); assert.equal(abbr('nba', 'New York Knicks'), 'NYK'); assert.equal(abbr('nba', 'Philadelphia 76ers'), 'PHI');
+  assert.equal(abbr('wnba', 'Las Vegas Aces'), 'LV'); assert.equal(abbr('nba', 'Nowhere Nobodies'), '');
+  assert.match(html, /<div class="td-lines" data-lines="\$\{escapeHtml\(key\)\}"><\/div><\/div>\s*<div class="td-gm-s td-hint"><span>\$\{escapeHtml\(g\.gameTime \|\| g\.status \|\| 'TBD'\)\}<\/span><span data-extra="\$\{escapeHtml\(key\)\}"><\/span><\/div>/);
+  assert.match(html, /<i style="\$\{homeFav \? 'left' : 'right'\}:50%;width:\$\{pct\}%"><\/i>/, 'the bar grows from the middle toward the favourite');
+  assert.match(html, /\.td-gm \.td-gp-c\{display:inline-flex/); assert.ok(!/(?<!\.td-gm )\.td-gp-c\{display:inline-flex/.test(html),'the win pill must not reach the ranks 4-10 rows, where the same number is strength');
+  assert.ok(!/td-mchip/.test(html), 'the old spread, total and moneyline chips are replaced');
+});
+
+test('header: the account slot sits in the header; signed in it shows notifications, a plan pill only where there is a paywall, and the profile; the bell lists props whose line moved', () => {
+  const hdr = html.match(/<header[\s\S]*?<\/header>/)[0], nav = html.match(/<div class="nav-bar">[\s\S]*?<div class="fresh-banner"/)[0];
+  assert.match(hdr, /<div class="acct-slot" id="acct-slot"><\/div>/); assert.ok(!/acct-slot/.test(nav), 'no longer in the nav row');
+  assert.ok(!/acct-btn in|acct-btn\.in|acct-em/.test(html), 'the old signed-in button is gone');
+  assert.match(html, /const planPill = !AUTH\.paywall \? ''/);
+  assert.match(html, /onclick="toggleNtfMenu\(\)"/); assert.match(html, /id="ntf-menu" role="dialog" aria-label="Notifications" hidden/);
+  assert.match(html, /document\.addEventListener\('click', e => \{ if \(!e\.target\.closest\('\.acct-slot'\)\) \{ closeAcctMenu\(\); closeNtfMenu\(\); \} \}\);/);
+  const src = html.match(/function acctAlerts\(\) \{[^\r\n]*\r?\nfunction acctAlertsHtml\(\) \{[\s\S]*?\r?\n\}\r?\n/)[0];
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const make = betslip => new Function('betslip', 'escapeHtml', 'PROP_LABEL', src + '; return { acctAlerts, acctAlertsHtml };')(betslip, escapeHtml, { points: 'PTS' });
+  const moved = { player: 'A <b>B</b>', propType: 'points', line: 24.5, closingLine: 23.5, result: null };
+  const f = make([moved, { ...moved, closingLine: 24.5 }, { ...moved, closingLine: null }, { ...moved, result: 'win' }]);
+  assert.equal(f.acctAlerts().length, 1, 'only an open prop whose line moved');
+  const out = f.acctAlertsHtml();
+  assert.match(out, /Line moved 24\.5 → 23\.5/); assert.match(out, /A &#60;b&#62;B&#60;\/b&#62; PTS/); assert.ok(!/<b>B<\/b>/.test(out), 'a player name is escaped');
+  assert.match(make([]).acctAlertsHtml(), /Nothing new\. If a line moves on a prop in your Prop List, it shows here\./);
 });
