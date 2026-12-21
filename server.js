@@ -2029,19 +2029,25 @@ async function fetchLineups() {
 const propLinesCache = {};
 const PROP_LINES_TTL = 3 * 60 * 1000;
 
+// The Odds API market for every prop type the analyzer offers. NBA, WNBA and the closing-line job all read this one map.
+// Pts + Ast, Pts + Reb and Reb + Ast used to be missing from the two fetchers' own copies, and a missing type fell back to
+// player_points, so those props showed the POINTS line and the market blend pulled the projection toward it. A type that is not
+// listed now gets no line at all rather than another stat's.
+const PROP_MARKET_BY_TYPE = {
+  points: 'player_points', rebounds: 'player_rebounds', assists: 'player_assists', '3pm': 'player_threes',
+  pra: 'player_points_rebounds_assists', pr: 'player_points_rebounds', pa: 'player_points_assists', ra: 'player_rebounds_assists',
+  steals: 'player_steals', blocks: 'player_blocks',
+};
+
 async function fetchPropLines(playerName, propType, opts = {}) {
   const cacheKey = `nba:${playerName}:${propType}`;
   const cached = propLinesCache[cacheKey];
   if (cached && (Date.now() - cached.ts) < PROP_LINES_TTL) return cached.data;
 
   if (!process.env.ODDS_API_KEY || process.env.ODDS_API_KEY.includes('your_')) return { error: 'No odds key' };
-  const propMap = {
-    points: 'player_points', rebounds: 'player_rebounds',
-    assists: 'player_assists', '3pm': 'player_threes',
-    pra: 'player_points_rebounds_assists', steals: 'player_steals', blocks: 'player_blocks'
-  };
+  const market = PROP_MARKET_BY_TYPE[propType];
+  if (!market) return { error: `No odds market for "${propType}"` };
   try {
-    const market = propMap[propType] || 'player_points';
     const events = await getOddsEvents('basketball_nba');
 
     const lines = {};
@@ -2706,13 +2712,9 @@ async function fetchWNBAPropLines(playerName, propType, opts = {}) {
   if (cached && (Date.now() - cached.ts) < PROP_LINES_TTL) return cached.data;
 
   if (!process.env.ODDS_API_KEY || process.env.ODDS_API_KEY.includes('your_')) return { error: 'No odds key' };
-  const propMap = {
-    points: 'player_points', rebounds: 'player_rebounds',
-    assists: 'player_assists', '3pm': 'player_threes',
-    pra: 'player_points_rebounds_assists', steals: 'player_steals', blocks: 'player_blocks'
-  };
+  const market = PROP_MARKET_BY_TYPE[propType];
+  if (!market) return { error: `No odds market for "${propType}"` };
   try {
-    const market = propMap[propType] || 'player_points';
     const events = await getOddsEvents('basketball_wnba');
     const lines = {};
     const target = opts.opponent ? findEventForTeams(events, opts.opponent, opts.playerTeam) : null;
@@ -6193,10 +6195,6 @@ function applyCLV(e) {
 // (~1 request per market). Never captured after tip-off: live lines are a
 // different thing, and those picks are marked 'missed' instead of faked.
 const CLOSING_WINDOW_MIN = 15;
-const PROP_MARKET_BY_TYPE = {
-  points: 'player_points', rebounds: 'player_rebounds', assists: 'player_assists', '3pm': 'player_threes',
-  pra: 'player_points_rebounds_assists', steals: 'player_steals', blocks: 'player_blocks',
-};
 const closingNextCheck = {}; // league -> epoch ms; skips pointless polling until near tip-off
 let closingRunning = false;
 

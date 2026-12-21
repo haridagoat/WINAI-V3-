@@ -210,26 +210,6 @@
   .ev-chip.neg{color:var(--red);border-color:rgba(255,93,93,0.35);}
 
 
-  /* Confidence + recommendation under the header, only when the page is one column (see v2ConfBar) */
-  .v2-cbar{display:none;margin:0 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
-  .v2-cbar.strong{border-color:rgba(76,180,126,.45);} .v2-cbar.thin{border-color:rgba(255,93,93,.35);}
-  .v2-cbar-top{display:flex;align-items:center;gap:14px;}
-  .v2-cbar-num{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;}
-  .v2-cbar-num small{font-size:20px;color:var(--muted2);margin-left:2px;}
-  .v2-cbar-mid{flex:1 1 0;min-width:0;}
-  .v2-cbar-lbl{font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);}
-  .v2-cbar-lbl b{margin-left:6px;} .v2-cbar-lbl b.strong{color:var(--pos);} .v2-cbar-lbl b.thin{color:var(--neg);} .v2-cbar-lbl b.lean{color:var(--text);}
-  .v2-cbar-track{position:relative;height:8px;margin-top:9px;border-radius:99px;background:var(--surface3);overflow:hidden;}
-  .v2-cbar-track i{position:absolute;left:0;top:0;bottom:0;background:var(--viz);border-radius:99px;}
-  .v2-cbar-track u{position:absolute;top:0;bottom:0;width:2px;background:var(--surface);text-decoration:none;}
-  .v2-cbar-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
-  .v2-cbar-rec b{display:block;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;line-height:1.1;}
-  .v2-cbar-rec.over b{color:var(--pos);} .v2-cbar-rec.under b{color:var(--neg);}
-  .v2-cbar-rec span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;}
-  .v2-cbar-more{font-family:var(--label);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;}
-  .v2-cbar-more:focus-visible{outline:2px solid var(--muted2);outline-offset:2px;}
-  @media(max-width:1150px){.v2-cbar{display:block;}}
-  @media(max-width:420px){.v2-cbar{padding:12px 14px;}.v2-cbar-num{font-size:38px;}}
   .result-sidebar:focus{outline:none;}
   /* Rebound chances / potential assists, game by game (nba.com tracking). One card per stat, one blue for both. */
   .tg{--tgb:#4aa3ff;--tgb-d:#2c6db3;--tgb-g:rgba(74,163,255,.2);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px;font-variant-numeric:tabular-nums;}
@@ -694,13 +674,8 @@
   .v2-sub{color:var(--muted);font-size:13px;margin-top:3px;}
   .v2-addbtn{font-family:var(--display);font-weight:700;letter-spacing:.1em;font-size:14px;text-transform:uppercase;padding:9px 18px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;white-space:nowrap;}
   .v2-addbtn:hover{background:var(--surface3);}
-  .v2-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 8px;border-block:1px solid var(--border);}
-  .v2-nums>div{padding:10px 14px;} .v2-nums>div+div{border-left:1px solid var(--border);}
-  .v2-nums .k{font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:12px;color:var(--muted);text-transform:uppercase;}
-  .v2-nums .v{font-family:var(--display);font-weight:800;font-size:52px;line-height:1.05;}
-  .v2-nums .v small{font-size:16px;color:var(--muted);margin-left:4px;}
   .v2-range{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.5;}
-  @media(max-width:560px){.v2-nums .v{font-size:36px;}.v2-name{font-size:30px;}.v2-av,.v2-av .result-headshot,.v2-av .result-avatar-fallback{width:64px;height:64px;}}
+  @media(max-width:560px){.v2-name{font-size:30px;}.v2-av,.v2-av .result-headshot,.v2-av .result-avatar-fallback{width:64px;height:64px;}}
 
   /* key stats chips */
   .v2-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 14px;}
@@ -711,32 +686,10 @@
   .v2-chip .v{font-family:var(--display);font-weight:800;font-size:25px;line-height:1.1;white-space:nowrap;}
   .v2-chip .v small{font-size:12px;color:var(--muted);margin-left:3px;letter-spacing:.04em;}
 
-  /* sidebar: confidence */
-  /* Confidence dial: an open ring in three zones (thin, lean, strong). The zones show faintly even where the fill has not reached. */
-  .v2-gauge{width:100%;max-width:236px;display:block;margin:4px auto 0;overflow:visible;}
-  .v2-gauge .z{fill:none;stroke-width:9;stroke-linecap:butt;}
-  .v2-gauge .z.t0{stroke:var(--surface3);} .v2-gauge .z.t1{stroke:color-mix(in srgb,var(--viz) 13%,var(--surface3));} .v2-gauge .z.t2{stroke:color-mix(in srgb,var(--viz) 26%,var(--surface3));}
-  .v2-gauge .fil{fill:none;stroke:var(--viz);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--viz) 32%,transparent));}
-  .v2-gauge .nt{stroke:var(--surface);stroke-width:3;}
-  .v2-gauge .knob{fill:var(--text);stroke:var(--surface);stroke-width:3;}
-  .v2-gauge .tk{fill:var(--dim);font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:.04em;}
-  .v2-gauge .big{fill:var(--text);font-family:var(--display);font-weight:800;font-size:46px;font-variant-numeric:tabular-nums;letter-spacing:.01em;}
-  .v2-gauge .big .pc{font-size:22px;fill:var(--muted2);font-weight:700;}
-  .v2-gauge .sm{fill:var(--muted2);font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.28em;}
-  .v2-gauge .sm.strong{fill:var(--pos);} .v2-gauge .sm.thin{fill:var(--neg);}
-  @media (prefers-reduced-motion:no-preference){.v2-gauge .fil{transition:stroke-dasharray .7s cubic-bezier(.4,0,.2,1);}}
-  .v2-edge{text-align:center;margin-top:2px;}
-  .v2-edge .e{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;}
-  .v2-edge .k{font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:11px;color:var(--muted);text-transform:uppercase;}
   .v2-cb{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;font-size:12px;margin-top:7px;color:var(--muted);}
   .v2-cbt{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden;} .v2-cbt i{display:block;height:100%;background:var(--viz);border-radius:3px;}
   .v2-cb b{color:var(--text);font-weight:600;text-align:right;}
   .v2-hint{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5;}
-  .v2-rec.over{border-color:var(--pos-line);background:linear-gradient(180deg,var(--pos-wash),var(--surface) 90%);}
-  .v2-rec.under{border-color:var(--neg-line);background:linear-gradient(180deg,var(--neg-wash),var(--surface) 90%);}
-  .v2-rec .v{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;letter-spacing:.02em;text-transform:uppercase;}
-  .v2-rec .v.over{color:var(--pos);} .v2-rec .v.under{color:var(--neg);}
-  .v2-rec p{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55;}
   .v2-risk{border-color:var(--neg-line);background:linear-gradient(180deg,var(--neg-wash),var(--surface) 70%);}
 
   /* factor lists */
@@ -779,6 +732,64 @@
   .v2-pill.out{background:var(--neg-bg);color:var(--neg);border:1px solid var(--neg-line);}
   .v2-pill.dtd{background:transparent;color:var(--muted);border:1px solid var(--border2);}
   .v2-foot{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5;}
+
+  /* new analyzer layout: hero (verdict, tiles, confidence ring), signal cards, trends, odds, game details */
+  .nx-hero{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;min-width:0;}
+  .nx-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+  .nx-nm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .nx-tm{font-family:var(--display);font-weight:700;letter-spacing:.1em;font-size:13px;padding:2px 9px;border-radius:5px;background:var(--surface3);color:var(--muted2);border:1px solid var(--border2);}
+  .nx-topr{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  .nx-ek{font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:12px;color:var(--muted);text-transform:uppercase;}
+  .nx-ev{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted2);} .nx-ev.pos{color:var(--pos);} .nx-ev.neg{color:var(--neg);}
+  .nx-topr .v2-addbtn{margin-top:4px;}
+  .nx-main{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:center;margin-top:16px;}
+  .nx-banner{padding:13px 16px;border-radius:10px;text-align:center;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.06em;line-height:1.1;border:1px solid var(--border2);background:var(--surface2);color:var(--muted2);}
+  .nx-banner.over{color:var(--pos);border-color:var(--pos-line);background:var(--pos-wash);}
+  .nx-banner.under{color:var(--neg);border-color:var(--neg-line);background:var(--neg-wash);}
+  .nx-banner.pass{color:#e8b04a;border-color:rgba(232,176,74,.45);background:rgba(232,176,74,.08);}
+  .nx-why{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted);}
+  .nx-projline{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+  .nx-projline .k{font-family:var(--display);font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--muted);text-transform:uppercase;}
+  .nx-projline .v{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;}
+  .nx-projline .v small{font-size:13px;color:var(--muted);margin-left:5px;letter-spacing:.06em;}
+  .nx-projline .e{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);} .nx-projline .e.pos{color:var(--pos);} .nx-projline .e.neg{color:var(--neg);}
+  /* Confidence ring: the svg is turned a quarter turn so the arc starts at the bottom and fills clockwise (bottom, left, top, right). */
+  .nx-g{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center;--nx-col:var(--neg);}
+  .nx-g.lean{--nx-col:#e8b04a;} .nx-g.strong{--nx-col:var(--pos);}
+  .nx-gw{position:relative;width:148px;height:148px;margin:0 auto;}
+  .nx-gw svg{width:100%;height:100%;display:block;transform:rotate(90deg);}
+  .nx-gw .trk{fill:none;stroke:var(--surface3);stroke-width:10;}
+  .nx-gw .arc{fill:none;stroke:var(--nx-col);stroke-width:10;stroke-linecap:round;}
+  @media (prefers-reduced-motion:no-preference){.nx-gw .arc{animation:nx-fill .8s cubic-bezier(.22,1,.36,1);}}
+  @keyframes nx-fill{from{stroke-dashoffset:var(--nx-c);}}
+  .nx-gt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .nx-gt b{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;}
+  .nx-gt b small{font-size:14px;color:var(--muted2);margin-left:1px;}
+  .nx-gt span{font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:11px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+  .nx-gt i{font-style:normal;font-family:var(--display);font-weight:800;letter-spacing:.24em;font-size:13px;color:var(--nx-col);margin-top:2px;}
+  .nx-g p{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.4;}
+  @media(max-width:760px){.nx-main{grid-template-columns:minmax(0,1fr);}.nx-banner{font-size:22px;}.nx-topr{align-items:flex-start;text-align:left;}}
+  /* signal cards */
+  .nx-sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;}
+  @media(max-width:760px){.nx-sigs{grid-template-columns:minmax(0,1fr);}}
+  .nx-sig{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
+  .nx-sig-trend{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;}
+  .nx-sig .k{font-family:var(--display);font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--muted);text-transform:uppercase;}
+  .nx-sig .m{font-weight:700;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums;}
+  .nx-sig .s{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:1px;}
+  .nx-sig svg{width:80px;height:44px;flex:none;fill:none;} .nx-sig svg path{stroke:var(--viz);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;} .nx-sig svg circle{fill:var(--viz);}
+  /* sidebar: verdict badge, trend bullets, odds, game details */
+  .nx-badge{display:inline-block;font-family:var(--display);font-weight:800;letter-spacing:.08em;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted2);margin-bottom:12px;}
+  .nx-badge.over{color:var(--pos);border-color:var(--pos-line);background:var(--pos-wash);} .nx-badge.under{color:var(--neg);border-color:var(--neg-line);background:var(--neg-wash);}
+  .nx-badge.pass{color:#e8b04a;border-color:rgba(232,176,74,.45);background:rgba(232,176,74,.08);}
+  .nx-tr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5;color:#bcbcc4;}
+  .nx-tr li{display:flex;gap:9px;align-items:flex-start;} .nx-tr b{color:var(--text);}
+  .nx-m{flex:0 0 18px;font-weight:800;text-align:center;color:var(--dim);} .nx-m.ok{color:var(--pos);} .nx-m.bad{color:#e8b04a;}
+  .nx-odds{display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums;}
+  .nx-odd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:12.5px;}
+  .nx-odd .n small{color:var(--muted);} .nx-odd .p{display:flex;gap:14px;color:var(--muted2);} .nx-odd .p .best{color:var(--pos);font-weight:800;}
+  .nx-gd{display:flex;flex-direction:column;gap:8px;font-size:12.5px;}
+  .nx-gd .r{display:flex;justify-content:space-between;gap:12px;color:var(--muted);} .nx-gd .r b{color:var(--text);font-weight:600;text-align:right;} .nx-gd .r em{font-style:normal;color:var(--pos);margin-left:8px;}
 
   /* leftover hard-coded tints (gold, amber, navy) neutralised inside the redesigned tabs */
   .analyze-btn{color:#0a0a0b;}
@@ -1240,9 +1251,7 @@
   .acct-slot{position:relative;flex:none;display:flex;align-items:stretch}
   .acct-btn{display:inline-flex;align-items:center;gap:8px;max-width:240px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:8px 16px;font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text);cursor:pointer}
   .acct-btn:hover{background:var(--surface3)}
-  .acct-btn.in{padding:5px 12px 5px 6px;letter-spacing:.03em;text-transform:none;font-weight:600;color:var(--muted2)}
   .acct-av{width:28px;height:28px;border-radius:50%;background:var(--surface3);border:1px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:14px;color:var(--text);flex:none}
-  .acct-em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .acct-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:6px;z-index:70;box-shadow:0 12px 32px rgba(0,0,0,.5)}
   .acct-menu[hidden]{display:none}
   .acct-menu .who{padding:8px 12px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1337,7 +1346,23 @@
   .pl-empty{padding:34px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:12px}
   .pl-empty b{display:block;color:var(--muted2);font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
   .pl-empty button{margin-top:14px;background:#e6e6ea;border:1px solid #e6e6ea;color:#0a0a0b;border-radius:9px;padding:10px 20px;font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-  @media (max-width:760px){ .nav-bar .acct-slot{order:3;margin-left:0} .acct-btn.in{padding:4px} .acct-btn.in .acct-em{display:none} }
+  /* the header's account cluster: notifications, plan and profile */
+  .hdx{display:flex;align-items:center;gap:10px;}
+  .hdx-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--muted2);font-family:var(--label);font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer;}
+  .hdx-pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .hdx-pill:hover{background:var(--surface3);color:var(--text);}
+  .hdx-pill.pro{background:rgba(232,176,74,.12);border-color:rgba(232,176,74,.45);color:#e8b04a;} .hdx-pill.pro svg{fill:#e8b04a;stroke:#e8b04a;}
+  .hdx-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;} .hdx-badge[hidden]{display:none;}
+  .hdx-me{display:inline-flex;align-items:center;gap:10px;padding:0 4px;background:none;border:0;cursor:pointer;color:var(--text);text-align:left;}
+  .hdx-me .acct-av{width:38px;height:38px;font-size:17px;}
+  .hdx-nm{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
+  .hdx-nm b{font-family:var(--label);font-weight:700;font-size:14px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hdx-nm small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .ntf-menu{min-width:300px;}
+  .ntf-menu button{text-transform:none;letter-spacing:0;font-weight:600;font-size:14px;line-height:1.35;}
+  .ntf-menu button small{display:block;color:#e8b04a;font-weight:600;font-size:12.5px;}
+  .ntf-empty{margin:0;padding:10px 12px 12px;color:var(--muted);font-size:13px;line-height:1.5;}
+  @media (max-width:760px){ .hdx{gap:6px;} .hdx-pill{padding:0 10px;} .hdx-pill .t{display:none;} .hdx-nm{display:none;} .hdx-me{padding:0;} .ntf-menu{min-width:260px;} }
 
   /* Today page (all classes td-) */
   #today-root{padding:6px 0 0;display:flex;flex-direction:column;gap:18px;}
@@ -1460,16 +1485,42 @@
   .td-cbar i{display:block;height:100%;background:var(--viz);border-radius:4px;}
   .td-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
   .td-gm{display:flex;flex-direction:column;gap:12px;}
-  .td-gm-t{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .td-gm-t{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;}
   .td-teams{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase;}
   .td-teams em{font-style:normal;color:var(--dim);font-size:16px;}
   .td-lg{width:30px;height:30px;object-fit:contain;flex:none;}
   .td-gm-t .td-hint{white-space:nowrap;}
   @media (max-width:480px){.td-gm-t{flex-wrap:wrap;} .td-teams{font-size:19px;gap:8px;min-width:0;} .td-gm-t .td-hint{white-space:normal;}}
-  .td-lines{display:flex;gap:10px;flex-wrap:wrap;min-height:0;}
-  .td-mchip{display:flex;flex-direction:column;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 12px;min-width:92px;}
-  .td-mchip span{font-family:var(--label);font-weight:700;font-size:11.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;}
-  .td-mchip b{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.02em;}
+  .td-lines{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:0;}
+  .td-lines b{font-family:var(--display);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .td-spbar{position:relative;display:block;width:130px;height:6px;background:var(--surface3);border-radius:3px;}
+  .td-spbar::after{content:'';position:absolute;left:50%;top:-3px;width:2px;height:12px;margin-left:-1px;background:var(--muted2);}
+  .td-spbar i{position:absolute;top:0;height:6px;border-radius:3px;background:var(--pos);}
+  .td-gm-s{margin-top:-6px;}
+  /* top pick cards: a ring round the headshot (green for an OVER, red for an UNDER), the team logos, and a full-width confidence bar */
+  .td-tp .td-tp-h{align-items:flex-start;}
+  .tdx-av{flex:0 0 72px;width:72px;height:72px;border-radius:50%;border:3px solid var(--border2);overflow:hidden;background:var(--surface2);display:grid;place-items:center;}
+  .tdx-av.ov{border-color:var(--pos);} .tdx-av.un{border-color:var(--neg);}
+  .tdx-av .pk-av{width:100%;height:100%;border-radius:0;object-fit:cover;object-position:top;margin:0;border:0;}
+  .tdx-id{min-width:0;flex:1;}
+  .tdx-call{display:flex;align-items:baseline;gap:6px;margin-top:6px;}
+  .tdx-big{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;letter-spacing:.01em;}
+  .tdx-big.ov{color:var(--pos);} .tdx-big.un{color:var(--neg);}
+  .tdx-unit{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
+  .tdx-sub{font-size:13px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums;} .tdx-sub .neg{color:var(--neg);}
+  .tdx-logos{display:flex;gap:6px;align-items:center;margin-left:auto;flex:0 0 auto;} .tdx-logos img{width:26px;height:26px;object-fit:contain;}
+  .tdx-cl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;color:var(--muted2);}
+  .tdx-cl b{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;}
+  .tdx-cl b.strong{color:var(--pos);} .tdx-cl b.lean{color:#e8b04a;} .tdx-cl b.thin{color:var(--neg);}
+  .tdx-conf .td-cbar{height:8px;border-radius:99px;margin:6px 0 7px;} .tdx-conf .td-cbar i{border-radius:99px;}
+  .td-cbar.lean i{background:#e8b04a;} .td-cbar.thin i{background:var(--neg);}
+  .tdx-pj{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;} .tdx-pj .td-model{display:inline;margin-left:8px;}
+  /* a game's pick rows: our chance as a filled pill with an arrow for the side (only here: on the ranks 4-10 rows the same number is strength, not a chance) */
+  .td-gm .td-gp-c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-weight:700;font-size:13px;color:#08170f;background:var(--pos);}
+  .td-gm .td-gp-c:empty{display:none;}
+  .td-gm .td-gp-c::before{content:'↗';} .td-gm .td-gp-c::after{content:'win';font-weight:600;font-size:11px;opacity:.8;}
+  .td-gm .td-pill.neg ~ .td-gp-c{background:var(--neg);color:#2a0606;} .td-gm .td-pill.neg ~ .td-gp-c::before{content:'↘';}
+  @media (max-width:560px){.td-gm .td-gp-c{display:none;}} @media (max-width:480px){.tdx-av{flex-basis:56px;width:56px;height:56px;} .tdx-big{font-size:26px;white-space:nowrap;} .tdx-logos{display:none;} .td-gp .td-gp-n small{font-size:11px;} .td-gp .td-gp-n small .bkl{width:12px;height:12px;margin-right:3px;vertical-align:-2px;}}
   .td-gps{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px;}
   .td-gp{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;}
   .td-gp:hover{background:var(--surface2);}
@@ -1575,6 +1626,11 @@
   .td-card > .bd-flip{margin:-4px 0 8px;}
   .bd-mkt{display:block;color:var(--muted2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .td-card > .bd-mkt{margin:-4px 0 8px;}
+  .bkl{display:inline-block;flex:none;width:18px;height:18px;border-radius:22%;margin-right:6px;vertical-align:-4px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.12);}
+  .bkl-i{display:inline-flex;align-items:center;justify-content:center;font:800 8px/1 var(--display);letter-spacing:.02em;background:var(--surface3);color:var(--muted2);}
+  .nx-odd .bkl{width:24px;height:24px;margin-right:9px;vertical-align:middle;} .nx-odd .bkl-i{font-size:10px;}
+  .bk-t .bkl{width:20px;height:20px;margin-right:8px;vertical-align:middle;} .bk-t .bkl-i{font-size:8px;}
+  .td-gp-n small .bkl,.bd-mkt .bkl,.bd-price small .bkl{width:14px;height:14px;margin-right:5px;vertical-align:-3px;} .td-gp-n small .bkl-i,.bd-mkt .bkl-i,.bd-price small .bkl-i{font-size:6px;}
   .bd-nums{display:flex;align-items:baseline;gap:6px;white-space:nowrap;}
   .bd-line{font-weight:700;font-size:17px;} .bd-nums i{font-style:normal;color:var(--dim);} .bd-proj{color:var(--muted2);font-size:16px;}
   .bd-edge{display:flex;flex-direction:column;gap:5px;}
@@ -1733,6 +1789,7 @@
       </button>
       <div class="gp-dd" id="gp-dd" role="dialog" aria-label="Tonight's games" hidden></div>
     </div>
+    <div class="acct-slot" id="acct-slot"></div>
   </div>
 </header>
 
@@ -1750,7 +1807,6 @@
     <span class="gs-k">Ctrl K</span>
     <div class="gs-res" id="gs-res" role="listbox" hidden></div>
   </div>
-  <div class="acct-slot" id="acct-slot"></div>
   </div>
 </div>
 <div class="fresh-banner" id="fresh-banner" role="status" hidden></div>
@@ -3526,35 +3582,71 @@ function v2Facts(ctx, propType, line, edge, projection, league, oppName) {
   return { side, key, risk, context, agreement: sig.agreement, facts: sig.facts };
 }
 
-function v2Header(ctx, player, opp, propType, line, projection, edge, league, playerId) {
+// What the stat comes to at a few playing times, at the player's own season rate per minute. A role change (teammates out, a start) moves minutes far more than
+// the usual blended estimate allows for, so this shows the spread instead of one number. Hidden when the season rate or minutes are not reliable.
+function v2MinutesScenario(ctx, propType, line) {
+  const st = ctx?.playerStats || {}, sa = st.seasonAvg;
+  const total = v2PropAvg(sa, propType), mins = parseFloat(sa?.min), g = Number(st.seasonGames);
+  const ln = parseFloat(line);
+  if (total == null || !isFinite(mins) || mins < 5 || !(g >= 8) || !(ln > 0)) return '';
+  const rate = total / mins;
+  if (!(rate > 0)) return '';
+  const pm = parseFloat(ctx?.mathProjection?.projectedMinutes);
+  const at = m => v2F(rate * m);
+  const needs = Math.round(ln / rate);
+  return `<div class="v2-range">At his season rate (${rate.toFixed(2)} per minute): ${[15, 25, 35].map(m => `${m} min ${at(m)}`).join(', ')}. The line ${escapeHtml(String(line))} takes about ${needs} minutes.${isFinite(pm) ? ` The model has him at ${v2F(pm)} minutes (his season average is ${v2F(mins)}).` : ''}</div>`;
+}
+
+function v2Header(ctx, player, opp, propType, line, projection, edge, league, playerId, vc, confidence, conflict) {
   const stats = ctx?.playerStats || {}, p = stats.player || {};
   const POS = { C:'Center', F:'Forward', G:'Guard' };
   const tg = ctx?.todayGame || {};
   const home = tg.home || tg.home_team?.full_name || '', away = tg.away || tg.visitor_team?.full_name || '';
   const last = (p.team || '').split(' ').pop().toLowerCase();
   const isHome = home && last ? home.toLowerCase().includes(last) : (typeof ctx?.gameContext?.isHome === 'boolean' ? ctx.gameContext.isHome : null);
+  const abbr = isHome === true ? tg.home_team?.abbreviation : isHome === false ? tg.visitor_team?.abbreviation : '';
+  const tip = tg.gameTime || (tg.datetime ? new Date(tg.datetime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
   const sign = edge > 0 ? 'pos' : edge < 0 ? 'neg' : '';
-  const label = V2_PROP[propType] || propType;
+  const short = V2_SHORT[propType] || '';
+  const ln = parseFloat(line);
+  const v10 = (stats.last10Games || []).map(g => gameStatValue(g, propType)).filter(isFinite);
+  const hits = ln > 0 && v10.length ? v10.filter(v => v > ln).length : null;
+  const side = vc === 'over' || vc === 'lean-over' ? 'over' : vc === 'under' || vc === 'lean-under' ? 'under' : 'pass';
+  const word = { over:'OVER', 'lean-over':'LEAN OVER', under:'UNDER', 'lean-under':'LEAN UNDER', pass:'PASS' }[vc] || 'PASS';
+  const banner = vc === 'pass' ? `PASS · NO CLEAR LEAN ON ${line} ${short}` : `${word} ${line} ${short}`;
+  // The plain 'X is below the line' sentence repeats the projected line and the ring, so it is kept only where it says something they do not: a conflict (why a pick reads PASS) and a large gap (confirm lineup news first).
+  const why = (conflict || (ln > 0 && Math.abs(edge) / ln >= 0.12)) ? v2Sentence(conflict, vc, edge, projection, line, propType, confidence) : '';
   return `
-    <div class="v2-head">
-      <div class="v2-who">
-        <div class="v2-av">${renderResultHeadshot(league, playerId, player)}<span class="v2-ck">✓</span></div>
-        <div style="min-width:0;">
-          <div class="v2-name">${escapeHtml(player)}</div>
-          <div class="v2-sub">${escapeHtml([p.team, POS[p.position] || p.position].filter(Boolean).join(' · '))}</div>
-          <div class="v2-sub">${isHome === false ? 'at' : 'vs'} ${escapeHtml(opp || '')}${tg.gameTime ? ' · ' + escapeHtml(tg.gameTime) : ''}</div>
+    <section class="nx-hero">
+      <div class="nx-top">
+        <div class="v2-who">
+          <div class="v2-av">${renderResultHeadshot(league, playerId, player)}<span class="v2-ck">✓</span></div>
+          <div style="min-width:0;">
+            <div class="nx-nm"><span class="v2-name">${escapeHtml(player)}</span>${abbr ? `<span class="nx-tm">${escapeHtml(abbr)}</span>` : ''}</div>
+            <div class="v2-sub">${escapeHtml([POS[p.position] || p.position, p.team].filter(Boolean).join(' · '))}</div>
+            <div class="v2-sub">${isHome === false ? 'at' : 'vs'} ${escapeHtml(opp || '')}${tip ? ' · ' + escapeHtml(tip) : ''}</div>
+          </div>
+        </div>
+        <div class="nx-topr">
+          <div class="nx-ek">Edge vs line</div>
+          <div class="nx-ev ${sign}">${edge > 0 ? '+' : ''}${edge} ${escapeHtml(short.toLowerCase())}${hits != null ? ` · hit ${hits} of ${v10.length}` : ''}</div>
+          <button id="add-to-list-btn" class="v2-addbtn" onclick="addToBetslip()">+ Add to list</button>
         </div>
       </div>
-      <button id="add-to-list-btn" class="v2-addbtn" onclick="addToBetslip()">+ Add to list</button>
-    </div>
-    <div class="v2-nums">
-      <div><div class="k">${escapeHtml(label)} line</div><div class="v">${escapeHtml(String(line))}</div></div>
-      <div><div class="k">Projection</div><div class="v ${sign}">${escapeHtml(String(projection))}</div></div>
-      <div><div class="k">Edge</div><div class="v ${sign}">${edge > 0 ? '+' : ''}${edge}${edge > 0 ? ' ↑' : edge < 0 ? ' ↓' : ''}</div></div>
-    </div>
-    ${ctx?.mathProjection?.marketBlendProjection != null && Math.abs(ctx.mathProjection.marketBlendProjection - ctx.mathProjection.projection) >= 0.3 ? `<div class="v2-range">Market-blended estimate <b>${escapeHtml(String(ctx.mathProjection.marketBlendProjection))}</b> (the model's number pulled toward the books' ${escapeHtml(String(ctx.mathProjection.marketBlend?.bookCount ?? ''))}-book line). The posted line has been closer than the model on graded picks, so the win chance and EV lean on the blend.</div>` : ''}
-    ${v2RangeBar(ctx?.mathProjection, line)}
-    ${ctx?.mathProjection?.lowerBound != null ? `<div class="v2-range">80% range ${ctx.mathProjection.lowerBound} to ${ctx.mathProjection.upperBound} ${escapeHtml((V2_PROP[propType] || '').toLowerCase())}.${ctx?.propLines?.softestLine != null ? ` Best line ${v2F(ctx.propLines.softestLine)}${ctx.propLines.softestBook ? ' at ' + escapeHtml(ctx.propLines.softestBook) : ''}${ctx.propLines.consensusLine != null ? `, consensus ${v2F(ctx.propLines.consensusLine)}` : ''}.` : ''}</div>` : ''}`;
+      <div class="nx-main">
+        <div class="nx-l">
+          <div class="nx-banner ${side}" role="status">${escapeHtml(banner)}</div>
+          ${why ? `<p class="nx-why">${escapeHtml(why)}</p>` : ''}
+          <div class="nx-projline"><span class="k">Projected</span><span class="v">${escapeHtml(String(projection))}<small>${escapeHtml(short)}</small></span><span class="e ${sign}">${edge > 0 ? '+' : ''}${edge} ${edge >= 0 ? 'over' : 'under'} line</span></div>
+        </div>
+        ${v2Gauge(confidence)}
+      </div>
+      ${ctx?.mathProjection?.marketBlendProjection != null && Math.abs(ctx.mathProjection.marketBlendProjection - ctx.mathProjection.projection) >= 0.3 ? `<div class="v2-range">Market-blended estimate <b>${escapeHtml(String(ctx.mathProjection.marketBlendProjection))}</b> (the model's number pulled toward the books' ${escapeHtml(String(ctx.mathProjection.marketBlend?.bookCount ?? ''))}-book line). The posted line has been closer than the model on graded picks, so the win chance and EV lean on the blend.</div>` : ''}
+      ${v2RangeBar(ctx?.mathProjection, line)}
+      ${ctx?.mathProjection?.lowerBound != null ? `<div class="v2-range">80% range ${ctx.mathProjection.lowerBound} to ${ctx.mathProjection.upperBound} ${escapeHtml((V2_PROP[propType] || '').toLowerCase())}.${ctx?.propLines?.softestLine != null ? ` Best line ${v2F(ctx.propLines.softestLine)}${ctx.propLines.softestBook ? ' at ' + escapeHtml(ctx.propLines.softestBook) : ''}${ctx.propLines.consensusLine != null ? `, consensus ${v2F(ctx.propLines.consensusLine)}` : ''}.` : ''}</div>` : ''}
+      ${v2MinutesScenario(ctx, propType, line)}
+    </section>
+    ${v2Signals(ctx, propType, opp, league)}`;
 }
 
 // The model's 80% range as a band on one axis, with the projection and the posted line marked, so the edge and the uncertainty read at a glance.
@@ -3790,56 +3882,106 @@ function v2KeyStats(ctx, propType, opp) {
 
 function v2FactorList(items, ok, emptyText) {
   return items.length
-    ? `<ul class="v2-fl">${items.map(f => `<li><span class="v2-ic ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '!'}</span><div><b>${escapeHtml(f.title)}</b><p>${escapeHtml(f.text)}</p></div></li>`).join('')}</ul>`
+    ? `<ul class="v2-fl">${items.map(f => `<li><span class="v2-ic ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '&#9888;&#xFE0E;'}</span><div><b>${escapeHtml(f.title)}</b><p>${escapeHtml(f.text)}</p></div></li>`).join('')}</ul>`
     : `<p class="v2-none">${emptyText}</p>`;
 }
 
+// Confidence dial. The ring is drawn from 3 o'clock, clockwise; turning the whole svg a quarter turn (CSS rotate 90deg) makes it start at the bottom and fill
+// clockwise: bottom, then left, then top, then right. Tier colours match the old gauge: thin under 55, lean 55 to 75, strong from 75.
 function v2Gauge(confidence) {
-  // 240 degrees, open at the bottom. p is 0..100; the dial runs clockwise from lower left, over the top, to lower right.
-  const cx = 100, cy = 98, R = 76, SPAN = 240, START = 210, rad = d => d * Math.PI / 180;
-  const pt = (p, r = R) => { const a = rad(START - SPAN * p / 100); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
-  const arc = (p0, p1) => { const [x0, y0] = pt(p0), [x1, y1] = pt(p1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${SPAN * (p1 - p0) / 100 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
-  const c = Math.max(0, Math.min(100, Number(confidence) || 0));
-  const tier = c >= 75 ? 'STRONG' : c >= 55 ? 'LEAN' : 'THIN';
-  const notch = p => { const [x1, y1] = pt(p, R - 7), [x2, y2] = pt(p, R + 7); return `<line class="nt" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; };
-  const lab = p => { const [x, y] = pt(p, R + 17); return `<text class="tk" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle">${p}</text>`; };
-  const [kx, ky] = pt(c);
-  return `<svg class="v2-gauge" viewBox="0 0 200 160" role="img" aria-label="Confidence ${fmtConf(confidence)} percent, ${tier}">
-    <path class="z t0" d="${arc(0, 55)}"/><path class="z t1" d="${arc(55, 75)}"/><path class="z t2" d="${arc(75, 100)}"/>
-    ${c > 0.5 ? `<path class="fil" d="${arc(0, c)}"/>` : ''}
-    ${notch(55)}${notch(75)}
-    ${c > 0.5 ? `<circle class="knob" cx="${kx.toFixed(2)}" cy="${ky.toFixed(2)}" r="5.5"/>` : ''}
-    ${lab(55)}${lab(75)}
-    <text class="big" x="100" y="106" text-anchor="middle">${fmtConf(confidence)}<tspan class="pc">%</tspan></text>
-    <text class="sm ${tier.toLowerCase()}" x="100" y="132" text-anchor="middle">${tier}</text>
-  </svg>`;
-}
-
-// A compact confidence + recommendation bar for when the page is one column (phones, tablets): there the sidebar with the full gauge, the
-// recommendation and the factors lands below every chart, so the headline numbers are repeated right under the player header.
-// Hidden on wide screens (the sidebar is beside the page there). The button scrolls to the full breakdown.
-function v2ConfBar(confidence, vc, line, edge, propType) {
+  const C = 2 * Math.PI * 50;
   const c = Math.max(0, Math.min(100, Number(confidence) || 0));
   const tier = c >= 75 ? 'strong' : c >= 55 ? 'lean' : 'thin';
-  const sideCls = vc === 'over' || vc === 'lean-over' ? 'over' : vc === 'under' || vc === 'lean-under' ? 'under' : 'pass';
-  const word = { over: 'OVER', 'lean-over': 'LEAN OVER', under: 'UNDER', 'lean-under': 'LEAN UNDER', pass: 'PASS' }[vc] || 'PASS';
-  const e = Number(edge);
-  return `<div class="v2-cbar ${tier}" role="group" aria-label="Confidence ${fmtConf(c)} percent, ${tier}. Recommendation ${word}${vc === 'pass' ? '' : ' ' + escapeHtml(String(line))}">
-    <div class="v2-cbar-top">
-      <div class="v2-cbar-num">${fmtConf(c)}<small>%</small></div>
-      <div class="v2-cbar-mid"><div class="v2-cbar-lbl">Confidence <b class="${tier}">${tier.toUpperCase()}</b></div>
-        <div class="v2-cbar-track" aria-hidden="true"><i style="width:${c.toFixed(1)}%"></i><u style="left:55%"></u><u style="left:75%"></u></div></div>
+  return `<div class="nx-g ${tier}" role="img" aria-label="Confidence ${fmtConf(confidence)} percent, ${tier.toUpperCase()}. The ring starts at the bottom and fills clockwise.">
+    <div class="nx-gw">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="50"/>${c > 0.5 ? `<circle class="arc" cx="60" cy="60" r="50" style="stroke-dasharray:${C.toFixed(2)};stroke-dashoffset:${(C * (1 - c / 100)).toFixed(2)};--nx-c:${C.toFixed(2)}"/>` : ''}</svg>
+      <div class="nx-gt"><b>${fmtConf(confidence)}<small>%</small></b><span>Confidence</span><i>${tier.toUpperCase()}</i></div>
     </div>
-    <div class="v2-cbar-bot">
-      <div class="v2-cbar-rec ${sideCls}"><b>${word}${vc === 'pass' ? '' : ' ' + escapeHtml(String(line))}</b>${isFinite(e) ? `<span>${e > 0 ? '+' : ''}${e} vs line</span>` : ''}</div>
-      <button type="button" class="v2-cbar-more" onclick="v2JumpToWhy(this)">See why <span aria-hidden="true">↓</span></button>
-    </div>
+    <p>How far to trust the projection. Not a win chance.</p>
   </div>`;
 }
-function v2JumpToWhy(btn) {
-  const side = btn.closest('.result-shell')?.querySelector('.result-sidebar'); if (!side) return;
-  side.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  side.setAttribute('tabindex', '-1'); side.focus({ preventScroll: true });          // keyboard and screen reader users land on it too
+
+// The one-sentence reason under the verdict banner (it used to sit in the sidebar's Recommendation card).
+function v2Sentence(conflict, vc, edge, projection, line, propType, confidence) {
+  const tier = confidence >= 75 ? 'strong' : confidence >= 55 ? 'lean' : 'thin';
+  const unit = (V2_PROP[propType] || 'points').toLowerCase();
+  const gapPct = parseFloat(line) > 0 ? Math.abs(edge) / parseFloat(line) : 0;
+  const pctOf = x => Math.round(x * 1000) / 10;
+  return conflict
+    ? `The projection (${projection}) is ${conflict.rawSide === 'over' ? 'above' : 'below'} the line ${line}, but the win chance favours the ${conflict.rawSide === 'over' ? 'Under' : 'Over'}: Over ${pctOf(conflict.pOver)}%, Under ${pctOf(conflict.pUnder)}%. That chance counts the books' line and how widely the stat swings, so there is no clear lean.`
+    : vc === 'pass'
+    ? `Projection ${projection} is about even with the line ${line}, so there is no clear lean.`
+    : `Projection is ${Math.abs(edge)} ${unit} ${edge > 0 ? 'above' : 'below'} the line, with ${tier} reliability.${gapPct >= 0.12 ? ' A gap this large is more often the model being overconfident than free money, so confirm lineup news first.' : ''}`;
+}
+
+// Three small signal cards under the hero: recent trend (with a sparkline), minutes, and the matchup. Each is dropped when its numbers are missing.
+function v2Signals(ctx, propType, opp, league) {
+  const stats = ctx?.playerStats || {}, mp = ctx?.mathProjection || {}, ranks = ctx?.oppRanks || {};
+  const T = ctx?.totalTeamsInLeague || (league === 'wnba' ? 15 : 30);
+  const short = V2_SHORT[propType] || '', oppShort = (opp || '').split(' ').pop() || 'The opponent';
+  const v10 = (stats.last10Games || []).map(g => gameStatValue(g, propType)).filter(isFinite).reverse();   // oldest first, as a line reads
+  const cards = [];
+  if (v10.length >= 3) {
+    const mx = Math.max(...v10, 1), n = v10.length;
+    const pts = v10.map((v, i) => `${(2 + i * (74 / (n - 1))).toFixed(1)},${(40 - (v / mx) * 34).toFixed(1)}`);
+    const lastPt = pts[n - 1].split(',');
+    cards.push(`<div class="nx-sig nx-sig-trend"><div><div class="k">${escapeHtml(V2_PROP[propType] || '')} trend</div><div class="m">${v2F(v2Mean(v10))} ${escapeHtml(short)} a game</div><div class="s">last ${n} games</div></div>
+      <svg viewBox="0 0 80 44" aria-hidden="true"><path d="M${pts.join(' L')}"/><circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3"/></svg></div>`);
+  }
+  const pm = parseFloat(mp.projectedMinutes), mins = parseFloat(stats.seasonAvg?.min);
+  if (isFinite(pm)) {
+    cards.push(`<div class="nx-sig"><div class="k">Minutes</div><div class="m">${v2F(pm)} min projected</div><div class="s">${isFinite(mins) ? `Season average ${v2F(mins)}.` : ''}${stats.minutesStability ? ` ${escapeHtml(String(stats.minutesStability).charAt(0).toUpperCase() + String(stats.minutesStability).slice(1).toLowerCase())} minutes.` : ''}</div></div>`);
+  }
+  if (ranks.defRating || ranks.pace) {
+    cards.push(`<div class="nx-sig"><div class="k">Matchup</div><div class="m">${escapeHtml(oppShort)}${ranks.defRating ? ` defense ${v2Ord(ranks.defRating)} of ${T}` : ''}</div><div class="s">${ctx?.oppAdvanced?.DEF_RATING != null ? `Defensive rating ${(+ctx.oppAdvanced.DEF_RATING).toFixed(1)}` : ''}${ctx?.oppAdvanced?.DEF_RATING != null && ctx?.oppAdvanced?.PACE != null ? ' · ' : ''}${ctx?.oppAdvanced?.PACE != null ? `pace ${(+ctx.oppAdvanced.PACE).toFixed(1)}` : ''}</div></div>`);
+  }
+  return cards.length ? `<div class="nx-sigs">${cards.join('')}</div>` : '';
+}
+
+// Plain bullets for the sidebar, each from a number already on the page. ok = true (supports the lean), false (works against it), null (context only).
+function v2Trends(ctx, facts, propType, line, edge, opp) {
+  const stats = ctx?.playerStats || {}, mp = ctx?.mathProjection || {}, lm = ctx?.liveMarket;
+  const ln = parseFloat(line), short = V2_SHORT[propType] || '', oppShort = (opp || '').split(' ').pop() || 'the opponent';
+  const leanOver = edge >= 0, supports = overGood => (leanOver ? overGood : !overGood);
+  const out = [], b = x => `<b>${x}</b>`;
+  const v10 = (stats.last10Games || []).map(g => gameStatValue(g, propType)).filter(isFinite);
+  if (ln > 0 && v10.length >= 3) { const hits = v10.filter(v => v > ln).length; out.push({ ok: supports(hits * 2 >= v10.length), html: `Cleared ${escapeHtml(String(line))} ${escapeHtml(short.toLowerCase())} in ${b(`${hits} of ${v10.length}`)} recent games` }); }
+  const season = v2PropAvg(stats.seasonAvg, propType), smin = parseFloat(stats.seasonAvg?.min);
+  if (season != null && ln > 0) out.push({ ok: supports(season > ln), html: `Season average ${b(v2F(season))} ${escapeHtml(short.toLowerCase())}${isFinite(smin) ? ` in ${v2F(smin)} minutes` : ''}` });
+  const tm = (facts?.context || []).find(c => c.title === 'Teammates out');
+  if (tm) out.push({ ok: null, html: escapeHtml(tm.text.replace(/\.$/, '')) });
+  const h2h = ctx?.h2hStats, h2hAvg = h2h && h2h.gamesVsOpp >= 1 ? v2PropAvg(h2h, propType) : null;
+  if (h2hAvg != null && ln > 0) out.push({ ok: supports(h2hAvg > ln), html: `${escapeHtml(String(h2h.gamesVsOpp))} game${h2h.gamesVsOpp > 1 ? 's' : ''} vs ${escapeHtml(oppShort)} average ${b(v2F(h2hAvg))}${h2h.gamesVsOpp < 5 ? '. Small sample' : ''}` });
+  const pm = parseFloat(mp.projectedMinutes);
+  if (isFinite(pm) && season != null && isFinite(smin) && smin >= 5 && ln > 0 && season > 0) { const needs = Math.round(ln / (season / smin)); out.push({ ok: supports(pm >= needs), html: `Model has him at ${b(v2F(pm))} minutes. The line takes about ${b(needs)} at his season rate` }); }
+  if (lm && Math.abs(Number(lm.line) - ln) < 0.01 && Number.isFinite(lm.overProbability) && Number.isFinite(lm.underProbability)) {
+    const p = x => Math.round(x * 1000) / 10;
+    out.push({ ok: supports(lm.overProbability >= lm.underProbability), html: `Win chance: Over ${b(p(lm.overProbability) + '%')}, Under ${b(p(lm.underProbability) + '%')}` });
+  }
+  return out;
+}
+const v2Price = n => (n > 0 ? '+' : '') + n;
+function v2Odds(ctx, line) {
+  const books = Object.entries(ctx?.propLines?.lines || {}).map(([name, o]) => ({ name, over: o?.Over, under: o?.Under })).filter(x => x.over && x.under && Number.isFinite(x.over.price) && Number.isFinite(x.under.price));
+  if (!books.length) return '';
+  const bestO = Math.max(...books.map(x => x.over.price)), bestU = Math.max(...books.map(x => x.under.price));
+  const ln = parseFloat(line);
+  return `<section class="v2-card"><h3 class="v2-label">Market odds <small>best: Over ${v2Price(bestO)}, Under ${v2Price(bestU)}</small></h3>
+    <div class="nx-odds">${books.map(x => `<div class="nx-odd"><span class="n">${bookMark(x.name)}${escapeHtml(x.name)}${Math.abs(x.over.point - ln) > 0.01 ? ` <small>line ${escapeHtml(String(x.over.point))}</small>` : ''}</span><span class="p"><span class="${x.over.price === bestO ? 'best' : ''}">O ${v2Price(x.over.price)}</span><span class="${x.under.price === bestU ? 'best' : ''}">U ${v2Price(x.under.price)}</span></span></div>`).join('')}</div>
+    <p class="v2-foot">Prices are for the line shown by each book. Green marks the best price on each side.</p></section>`;
+}
+function v2GameDetails(ctx, facts) {
+  const tg = ctx?.todayGame, gc = ctx?.gameContext || {};
+  const home = tg?.home_team?.full_name || tg?.home || '', away = tg?.visitor_team?.full_name || tg?.away || '';
+  if (!home || !away) return '';
+  const tip = tg.gameTime || (tg.datetime ? new Date(tg.datetime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
+  const spread = isFinite(parseFloat(gc.spread)) ? parseFloat(gc.spread) : null;
+  const tm = (facts?.context || []).find(c => c.title === 'Teammates out');
+  const row = (k, v) => `<div class="r"><span>${k}</span><b>${v}</b></div>`;
+  return `<section class="v2-card"><h3 class="v2-label">Game details</h3><div class="nx-gd">
+    ${row('Away', escapeHtml(away))}${row('Home', `${escapeHtml(home)}${spread != null ? ` <em>${spread > 0 ? '+' : ''}${spread}</em>` : ''}`)}
+    ${gc.total ? row('Total', escapeHtml(String(gc.total))) : ''}${tip ? row('Tip-off', escapeHtml(tip)) : ''}${tm ? row('Teammates out', escapeHtml(tm.text.replace(/\.$/, '').replace(/^Without /, ''))) : ''}
+  </div></section>`;
 }
 
 // "Signals agree / Mixed / Conflict": how much of the plain evidence (hit rate, season average, defense, minutes ...) points the same way as the model's pick.
@@ -3861,31 +4003,27 @@ function v2Agreement(facts, ctx, propType, line, projection) {
   }
   return `<div class="v2-agree ${a.label}"><b>${word}</b><div class="n">${a.forN} for · ${a.againstN} against. ${note}</div>${why}</div>`;
 }
-function v2Sidebar(ctx, facts, edge, projection, line, propType, verdict, vc, confidence) {
+function v2Sidebar(ctx, facts, edge, projection, line, propType, verdict, vc, confidence, conflict, opp) {
   const cb = ctx?.mathProjection?.confidenceBreakdown;
   const parts = cb ? [['Consistency', cb.consistency], ['Minutes', cb.minutes], ['Sample depth', cb.depth], ['Data coverage', cb.coverage], ['Situation', cb.situation]] : [];
   const tier = confidence >= 75 ? 'strong' : confidence >= 55 ? 'lean' : 'thin';
-  const sideCls = vc === 'over' || vc === 'lean-over' ? 'over' : vc === 'under' || vc === 'lean-under' ? 'under' : '';
-  const word = { over:'OVER', 'lean-over':'LEAN OVER', under:'UNDER', 'lean-under':'LEAN UNDER', pass:'PASS' }[vc] || 'PASS';
-  const unit = (V2_PROP[propType] || 'points').toLowerCase();
-  const gapPct = parseFloat(line) > 0 ? Math.abs(edge) / parseFloat(line) : 0;
-  const sentence = vc === 'pass'
-    ? `Projection ${projection} is about even with the line ${line}, so there is no clear lean.`
-    : `Projection is ${Math.abs(edge)} ${unit} ${edge > 0 ? 'above' : 'below'} the line, with ${tier} reliability.${gapPct >= 0.12 ? ' A gap this large is more often the model being overconfident than free money, so confirm lineup news first.' : ''}`;
-  const sign = edge > 0 ? 'pos' : edge < 0 ? 'neg' : '';
+  const sideCls = vc === 'over' || vc === 'lean-over' ? 'over' : vc === 'under' || vc === 'lean-under' ? 'under' : 'pass';
+  const word = { over:'OVER', 'lean-over':'LEAN OVER', under:'UNDER', 'lean-under':'LEAN UNDER', pass:'NO CALL' }[vc] || 'NO CALL';
+  const trends = v2Trends(ctx, facts, propType, line, edge, opp);
+  const mark = ok => ok === true ? '<span class="nx-m ok">✓</span>' : ok === false ? '<span class="nx-m bad">&#9888;&#xFE0E;</span>' : '<span class="nx-m">•</span>';
   return `
+    ${v2Odds(ctx, line)}
     <section class="v2-card">
-      <h3 class="v2-label">Confidence <small>how far to trust the projection</small></h3>
-      ${v2Gauge(confidence)}
-      <div class="v2-edge"><div class="e ${sign}">${edge > 0 ? '+' : ''}${edge}</div><div class="k">Projection ${edge >= 0 ? 'over' : 'under'} line ${escapeHtml(String(line))}</div></div>
-      ${parts.map(([n, v]) => `<div class="v2-cb"><span>${n}</span><div class="v2-cbt"><i style="width:${Math.round((v || 0) * 100)}%"></i></div><b>${(v ?? 0).toFixed(2)}</b></div>`).join('')}
-      <p class="v2-hint">Strong starts at 75, lean at 55. This measures reliability, not win probability.</p>
-    </section>
-    <section class="v2-card v2-rec ${sideCls}">
-      <h3 class="v2-label ${sideCls === 'over' ? 'g' : sideCls === 'under' ? 'r' : ''}">Recommendation</h3>
-      <div class="v ${sideCls}">${word}${vc === 'pass' ? '' : ' ' + escapeHtml(String(line))}</div>
-      <p>${escapeHtml(sentence)}</p>
+      <h3 class="v2-label">AI verdict &amp; trends</h3>
+      <div class="nx-badge ${sideCls}">${word} ·${fmtConf(confidence)}% confidence · ${tier.toUpperCase()}</div>
+      ${trends.length ? `<ul class="nx-tr">${trends.map(t => `<li>${mark(t.ok)}<span>${t.html}</span></li>`).join('')}</ul>` : '<p class="v2-none">Not enough games yet to list trends.</p>'}
       ${v2Agreement(facts, ctx, propType, line, projection)}
+    </section>
+    ${v2GameDetails(ctx, facts)}
+    <section class="v2-card">
+      <h3 class="v2-label">Confidence breakdown</h3>
+      ${parts.length ? parts.map(([n, v]) => `<div class="v2-cb"><span>${n}</span><div class="v2-cbt"><i style="width:${Math.round((v || 0) * 100)}%"></i></div><b>${(v ?? 0).toFixed(2)}</b></div>`).join('') : '<p class="v2-none">No breakdown for this pick.</p>'}
+      <p class="v2-hint">Strong starts at 75, lean at 55. This measures reliability, not win probability.</p>
     </section>
     <section class="v2-card"><h3 class="v2-label g">For this pick</h3>${v2FactorList(facts.key, true, 'No strong signals support this side right now.')}</section>
     <section class="v2-card v2-risk"><h3 class="v2-label r">Against this pick</h3>${v2FactorList(facts.risk, false, 'No major risks flagged by the numbers.')}</section>`;
@@ -4250,15 +4388,14 @@ function renderResult(raw, player, opp, propType, line, ctx, precomputedVerdict,
     ${blowout?`<div class="section-divider">Blowout Scenario</div><div class="analysis-box">${aiHtml(blowout)}</div>`:''}
     ${fullAnalysis?`<div class="analysis-text">${escapeHtml(fullAnalysis).replace(/\n/g,'<br>')}</div>`:''}`;
 
-  const sidebar = v2Sidebar(ctx, v2f, edge, projection, line, propType, verdict, vc, confidence);
+  const sidebar = v2Sidebar(ctx, v2f, edge, projection, line, propType, verdict, vc, confidence, precomputedVerdict?.conflict || null, opp);
 
   const tabDefs = [['overview','Overview'], ['shotchart','Shot Chart'], ['advanced','Advanced']];
   return `
     ${sourceBanner}
     <div class="result-shell">
       <div class="result-main-col">
-        ${v2Header(ctx, player, opp, propType, line, projection, edge, league, playerId)}
-        ${v2ConfBar(confidence, vc, line, edge, propType)}
+        ${v2Header(ctx, player, opp, propType, line, projection, edge, league, playerId, vc, confidence, precomputedVerdict?.conflict || null)}
         <div class="result-toptabs" id="result-toptabs-${league}" role="tablist" aria-label="Result sections">
           ${tabDefs.map(([k,label],i) => `<div class="result-toptab ${i===0?'active':''}" data-key="${k}" aria-selected="${i===0}" onclick="switchResultTab('${league}','${k}')">${label}</div>`).join('')}
         </div>
@@ -4951,6 +5088,17 @@ function escapeHtml(str) {
   }[c]));
 }
 
+// A sportsbook's logo (the icons in public/books/) shown beside its name. The odds feed names a book by its title ("FanDuel", "Circa Sports", "BetOnline.ag"),
+// so the file is found from the title with everything but letters and digits dropped. A book with no logo file gets a small initials badge instead.
+const BOOK_ICONS = { fanduel: 'fanduel', draftkings: 'draftkings', betmgm: 'betmgm', betrivers: 'betrivers', caesars: 'caesars', fanatics: 'fanatics', circasports: 'circa' };
+const BOOK_INITIALS = { bovada: 'BOV', betonlineag: 'BOL', betus: 'BUS', mybookieag: 'MYB', lowvigag: 'LV' };
+function bookMark(name) {
+  const k = String(name ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!k) return '';
+  if (BOOK_ICONS[k]) return `<img class="bkl" src="/books/${BOOK_ICONS[k]}.png" alt="${escapeHtml(name)} logo" width="18" height="18">`;
+  return `<span class="bkl bkl-i" aria-hidden="true">${escapeHtml(BOOK_INITIALS[k] || k.slice(0, 3).toUpperCase())}</span>`;
+}
+
 // ── KEYBOARD ACCESS ─────────────────────────────────────────────
 // Parts of the page that react to a click but are drawn as plain <div>/<span>/<th> get a button's keyboard behaviour here:
 // focusable, announced with a role, and Enter or Space presses them. New ones are picked up as the page redraws.
@@ -5087,7 +5235,22 @@ function parseVerdict(text, ctx) {
   else if (edge <= -1.5) { verdict = 'UNDER';      direction = 'UNDER'; }
   else if (edge < 0)     { verdict = 'LEAN_UNDER'; direction = 'UNDER_LEAN'; }
   else                   { verdict = 'PASS';        direction = 'NEUTRAL'; }
-  return { verdict, confidence, edge, projection, direction };
+  // The projection-minus-line gap picks a side, but the win chance (worked out from the blend with the books' line, their prices and the spread of
+  // outcomes) can say the other side is likelier. Showing a big green OVER next to a negative-EV Over is misleading, so when the two disagree
+  // there is no call. Only done when the win chance was worked out for the same line the user entered.
+  let conflict = null;
+  const lm = ctx?.liveMarket;
+  if (verdict !== 'PASS' && lm && postedLine && Math.abs(Number(lm.line) - postedLine) < 0.01
+      && Number.isFinite(lm.overProbability) && Number.isFinite(lm.underProbability)) {
+    const wantsOver = verdict === 'OVER' || verdict === 'LEAN_OVER';
+    const pCalled = wantsOver ? lm.overProbability : lm.underProbability;
+    const pOther  = wantsOver ? lm.underProbability : lm.overProbability;
+    if (pCalled < pOther) {
+      conflict = { rawVerdict: verdict, rawSide: wantsOver ? 'over' : 'under', pOver: lm.overProbability, pUnder: lm.underProbability };
+      verdict = 'PASS'; direction = 'NEUTRAL';
+    }
+  }
+  return { verdict, confidence, edge, projection, direction, conflict };
 }
 function extractFactors(text) {
   const f = [];
@@ -5401,7 +5564,7 @@ const lineSource = p => {
   const c = p?.consensusLine;
   if (p?.line == null || c == null || Math.abs(p.line - c) < 0.5) return '';
   const who = escapeHtml(p.book || 'one book');
-  return `<small class="bd-mkt" title="Most books post ${escapeHtml(c)}. This number is from ${who}.">${who} · books ${escapeHtml(c)}</small>`;
+  return `<small class="bd-mkt" title="Most books post ${escapeHtml(c)}. This number is from ${who}.">${bookMark(p.book)}${who} · books ${escapeHtml(c)}</small>`;
 };
 // The call (OVER or UNDER) follows the model's projection. When the better PRICE is on the other side and has a real edge, say so, so the call and the
 // price are two things shown side by side instead of one contradicting the other.
@@ -5421,18 +5584,30 @@ function tdMatchup(p, team, opp) {
   const g = ((TD.data && TD.data.games) || []).find(x => x.league === p.league && ((tdLast(x.away) === t && tdLast(x.home) === o) || (tdLast(x.home) === t && tdLast(x.away) === o)));
   return g ? `${nick(g.away)} @ ${nick(g.home)}` : `${team} vs ${opp}`;
 }
+// The game a pick is in (found from the pick's two teams, the way tdMatchup does), for its team logos and tip time.
+function tdGameFor(p) {
+  const t = tdLast(p.team), o = tdLast(p.opponent);
+  return ((TD.data && TD.data.games) || []).find(x => x.league === p.league && ((tdLast(x.away) === t && tdLast(x.home) === o) || (tdLast(x.home) === t && tdLast(x.away) === o))) || null;
+}
 function tdTopCard(p, i) {
   const idx = tdOpenIdx(p), conf = tdShown(p), fb = p.line == null;
   const over = p.direction === 'OVER', ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT;
   const opp = (p.opponent || '').split(' ').pop(), team = (p.team || '').split(' ').pop();
+  const g = tdGameFor(p), side = fb ? '' : over ? 'ov' : 'un', tier = conf >= 75 ? 'strong' : conf >= 55 ? 'lean' : 'thin';
+  const unit = PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase());
+  const wp = p.realEdge?.finalProb, neg = hot || (ev != null && ev < 0);
+  const logos = (g ? [g.away, g.home] : [p.team, p.opponent]).map(t => [t, teamLogoUrl(p.league, t)]).filter(x => x[1]).map(([t, u]) => `<img src="${u}" alt="${escapeHtml(t)} logo" onerror="this.style.display='none'">`).join('');
+  const evTxt = ev == null ? (fb ? 'EV n/a · no line yet' : '') : `${fmtEv(ev)} EV${hot ? ' ⚠' : ''}`;
+  const evTitle = hot ? 'Unusually large: more often the model being overconfident than free money, so no stake is suggested.' : ev != null && ev < 0 ? 'Below break-even at the best posted price' : 'Expected profit per $1 at the best posted price';
+  const sub = [wp != null ? `${Math.round(wp)}% win chance` : '', evTxt ? `<span${neg ? ' class="neg"' : ''} title="${evTitle}">${evTxt}</span>` : ''].filter(Boolean).join(' · ');
   return `<div class="td-card td-tp${p.injuryStatus === 'out' || p.injuryStatus === 'doubtful' ? ' td-out' : ''}" data-pick="${idx}" role="button" tabindex="0">
     <span class="td-rk">#${i + 1}</span>
-    <div class="td-tp-h">${pickAvatar(p.league, p.playerId, p.player)}<div><div class="td-tp-n">${escapeHtml(p.player)}${injBadge(p)}${p.bestBet ? ' <span class="td-best">BEST BET</span>' : ''}</div><div class="td-tp-s">${escapeHtml(tdMatchup(p, team, opp))}</div></div></div>
-    <div class="td-call">${fb ? `<span class="td-big">≈ PROJ ${escapeHtml(p.projection)}</span>` : `<span class="td-big ${over ? 'pos' : 'neg'}">${escapeHtml(p.direction)} ${escapeHtml(p.line)}</span>`}<span class="td-pill">${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())}</span></div>
-    ${lineSource(p)}${priceNote(p)}
-    <div class="td-m"><div><span>${TD.projMode === 'blend' ? 'Market blend' : 'Projection'}</span><b>${escapeHtml(tdProj(p))}</b>${lineGap(p)}${modelNote(p)}</div>
-      <div><span>Confidence</span><b>${fmtConf(conf)}</b><div class="td-cbar"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div></div>
-      <div><span>EV</span><b${hot || (ev != null && ev < 0) ? ' class="neg"' : ''} title="${hot ? 'Unusually large: more often the model being overconfident than free money, so no stake is suggested.' : ev != null && ev < 0 ? 'Below break-even at the best posted price' : 'Expected profit per $1 at the best posted price'}">${ev == null && fb ? 'n/a' : fmtEv(ev)}${hot ? ' ⚠' : ''}</b>${ev != null && ev < 0 ? '<small class="td-model">below break-even</small>' : ev == null && fb ? '<small class="td-model">no line yet</small>' : ''}</div></div>${injNote(p)}</div>`;
+    <div class="td-tp-h"><div class="tdx-av${side ? ' ' + side : ''}">${pickAvatar(p.league, p.playerId, p.player)}</div><div class="tdx-id"><div class="td-tp-n">${escapeHtml(p.player)}${injBadge(p)}${p.bestBet ? ' <span class="td-best">BEST BET</span>' : ''}</div><div class="td-tp-s">${escapeHtml(tdMatchup(p, team, opp))}${g && g.gameTime ? ' · ' + escapeHtml(g.gameTime) : ''}</div>
+      <div class="tdx-call">${fb ? `<span class="tdx-big">≈ PROJ ${escapeHtml(p.projection)}</span>` : `<span class="tdx-big ${side}">${escapeHtml(p.direction)} ${escapeHtml(p.line)}</span>`}<span class="tdx-unit">${unit}</span></div>
+      ${lineSource(p)}${priceNote(p)}${sub ? `<div class="tdx-sub">${sub}</div>` : ''}</div>${logos ? `<div class="tdx-logos">${logos}</div>` : ''}</div>
+    <div class="tdx-conf"><div class="tdx-cl"><span title="How far to trust the projection. It is not the chance of winning.">Confidence</span><b class="${tier}">${fmtConf(conf)}</b></div>
+      <div class="td-cbar ${tier}"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div>
+      <div class="tdx-pj">${TD.projMode === 'blend' ? 'Market blend' : 'Projection'}: ${escapeHtml(tdProj(p))} ${unit}${fb ? '' : ` · Line: ${escapeHtml(p.line)}`}${lineGap(p)}${modelNote(p)}</div></div>${injNote(p)}</div>`;
 }
 
 // One row per pick in a game's top three: who, which side and number, our chance, and the expected value at the best price.
@@ -5441,7 +5616,7 @@ function tdPickRow(p) {
   const evTxt = fmtEv(ev);
   return `<div class="td-gp" data-pick="${idx}" role="button" tabindex="0">
     <span class="td-rk">#${p.gameRank}</span>
-    <div class="td-gp-n"><b>${escapeHtml(p.player)}</b><small>${escapeHtml(p.book || '')}${price != null ? ' ' + (price > 0 ? '+' : '') + escapeHtml(price) : ''}</small></div>
+    <div class="td-gp-n"><b>${escapeHtml(p.player)}</b><small>${bookMark(p.book)}${escapeHtml(p.book || '')}${price != null ? ' ' + (price > 0 ? '+' : '') + escapeHtml(price) : ''}</small></div>
     <span class="td-pill ${over ? 'pos' : 'neg'}">${escapeHtml(p.direction)} ${escapeHtml(p.line)} ${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())}</span>
     <span class="td-gp-c">${p.realEdge?.finalProb != null ? Math.round(p.realEdge.finalProb) + '%' : ''}</span>
     <span class="td-gp-ev ${ev >= 0 ? 'pos' : 'neg'}">${evTxt}</span>${p.value ? '<span class="td-val">VALUE</span>' : ''}${p.bestBet ? '<span class="td-best" title="Passes the best-bet rules: confidence 65+, positive expected value, one of the best 6 today. Tracked separately in the admin Grading tab.">BEST BET</span>' : ''}
@@ -5452,7 +5627,7 @@ function tdTenRow(p, rank) {
   const ev = p.realEdge?.expectedValue, over = p.direction === 'OVER', idx = tdOpenIdx(p), price = p.realEdge?.price;
   return `<div class="td-gp" data-pick="${idx}" role="button" tabindex="0">
     <span class="td-rk">#${rank}</span>
-    <div class="td-gp-n"><b>${escapeHtml(p.player)}</b>${injBadge(p)}<small>${escapeHtml(p.book || '')}${price != null ? ' ' + bdOdds(price) : ''}${p.consensusLine != null && Math.abs(p.line - p.consensusLine) >= 0.5 ? ' · books ' + escapeHtml(p.consensusLine) : ''}</small></div>
+    <div class="td-gp-n"><b>${escapeHtml(p.player)}</b>${injBadge(p)}<small>${bookMark(p.book)}${escapeHtml(p.book || '')}${price != null ? ' ' + bdOdds(price) : ''}${p.consensusLine != null && Math.abs(p.line - p.consensusLine) >= 0.5 ? ' · books ' + escapeHtml(p.consensusLine) : ''}</small></div>
     <span class="td-pill ${over ? 'pos' : 'neg'}">${escapeHtml(p.direction)} ${escapeHtml(p.line)} ${PROP_LABEL[p.propType] || escapeHtml(String(p.propType).toUpperCase())}</span>
     <span class="td-gp-c" title="Strength: how reliable the numbers behind this are. It is not the chance of winning.">${fmtConf(tdShown(p))}</span>
     <span class="td-gp-ev ${ev >= 0 ? 'pos' : 'neg'}">${fmtEv(ev)}</span>
@@ -5503,6 +5678,8 @@ function matchupLockedHtml() {
 // The schedule and the odds feed do not always spell a team the same way ("LA Clippers" and "Los Angeles Clippers"), so a game is matched by its
 // two team nicknames, the last word of each name, which is unique within a league.
 const tdLast = n => String(n || '').trim().toLowerCase().split(/\s+/).pop();
+// The usual three letters for a team (ESPN's logo codes: gs is GSW, ny is NYK ...), for the spread on a game card.
+const tdAbbr = (lg, t) => { const a = (lg === 'wnba' ? WNBA_TEAM_ABBR : NBA_TEAM_ABBR)[String(t || '').toLowerCase().trim()] || ''; return (lg === 'wnba' ? {} : { utah: 'UTA', gs: 'GSW', ny: 'NYK', no: 'NOP', sa: 'SAS', wsh: 'WAS' })[a] || a.toUpperCase(); };
 const tdSameGame = (p, g) => p.league === g.league && tdLast(p.awayTeam) === tdLast(g.away) && tdLast(p.homeTeam) === tdLast(g.home);
 function tdGameCard(g) {
   const key = `${g.league}|${g.away}@${g.home}`;
@@ -5520,8 +5697,8 @@ function tdGameCard(g) {
   const aL = teamLogoUrl(g.league, g.away), hL = teamLogoUrl(g.league, g.home);
   const logo = (u, team) => u ? `<img class="td-lg" src="${u}" alt="${escapeHtml(team || 'Team')} logo" onerror="this.style.display='none'">` : '';
   return `<div class="td-card td-gm" data-gm="${escapeHtml(key)}">
-    <div class="td-gm-t"><div class="td-teams">${logo(aL, g.away)}<span>${escapeHtml(g.away.split(' ').pop())}</span><em>@</em>${logo(hL, g.home)}<span>${escapeHtml(g.home.split(' ').pop())}</span></div><span class="td-hint">${escapeHtml(g.gameTime || g.status || 'TBD')}</span></div>
-    <div class="td-lines" data-lines="${escapeHtml(key)}"></div>
+    <div class="td-gm-t"><div class="td-teams">${logo(aL, g.away)}<span>${escapeHtml(g.away.split(' ').pop())}</span><em>@</em>${logo(hL, g.home)}<span>${escapeHtml(g.home.split(' ').pop())}</span></div><div class="td-lines" data-lines="${escapeHtml(key)}"></div></div>
+    <div class="td-gm-s td-hint"><span>${escapeHtml(g.gameTime || g.status || 'TBD')}</span><span data-extra="${escapeHtml(key)}"></span></div>
     ${pickSec}
     <div class="td-gm-f"><span>${TD.data.loadingBoard || TD.data.locked ? '' : `<b>${pk.length}</b> props priced`}</span><button type="button" class="td-link" data-matchup="${escapeHtml(g.away)}|${escapeHtml(g.home)}|${g.league}">Matchup</button></div></div>`;
 }
@@ -5563,7 +5740,7 @@ function tdBooksHtml(p) {
   const when = tdAgo(TD.fresh?.lines?.[p.league]);
   const prop = PROP_LABEL[p.propType] || String(p.propType).toUpperCase();
   const tags = r => [r === bo ? 'best over' : '', r === bu ? 'best under' : ''].filter(Boolean).map(t => `<span class="bk-tag">${t}</span>`).join('');
-  const body = rows.map(r => `<tr${r.book === p.book && r.line === p.line ? ' class="sel"' : ''}><td>${escapeHtml(r.book)}${tags(r)}</td><td class="r"><b>${escapeHtml(r.line)}</b></td><td class="r">${r.over != null ? bdOdds(r.over) : '—'}</td><td class="r">${r.under != null ? bdOdds(r.under) : '—'}</td></tr>`).join('');
+  const body = rows.map(r => `<tr${r.book === p.book && r.line === p.line ? ' class="sel"' : ''}><td>${bookMark(r.book)}${escapeHtml(r.book)}${tags(r)}</td><td class="r"><b>${escapeHtml(r.line)}</b></td><td class="r">${r.over != null ? bdOdds(r.over) : '—'}</td><td class="r">${r.under != null ? bdOdds(r.under) : '—'}</td></tr>`).join('');
   return `<div class="bd-books" role="region" aria-label="${escapeHtml(`All books for ${p.player} ${prop}`)}">
     <div class="bk-head"><b>${rows.length} books · ${prop}</b><span>${cons != null ? 'books\' line ' + escapeHtml(cons) : ''}${when ? ' · lines ' + escapeHtml(when) : ''}</span></div>
     <div class="bk-scroll"><table class="bk-t"><thead><tr><th scope="col">Book</th><th scope="col" class="r">Line</th><th scope="col" class="r">Over</th><th scope="col" class="r">Under</th></tr></thead><tbody>${body}</tbody></table></div>
@@ -5589,7 +5766,7 @@ function tdBoardRow(p, times) {
     <div class="bd-who">${pickAvatar(p.league, p.playerId, p.player)}<div><b>${escapeHtml(p.player)}</b><small>${escapeHtml((p.awayTeam || '').split(' ').pop())} @ ${escapeHtml((p.homeTeam || '').split(' ').pop())}${when ? ' · ' + escapeHtml(when) : ''}</small></div></div>
     <div class="bd-lp"><span class="bd-pt">${prop}</span><span class="bd-nums"><b class="bd-line">${escapeHtml(p.line)}</b><i aria-hidden="true">→</i><span class="bd-proj" title="${TD.projMode === 'blend' ? 'Market-blend projection' : 'Our projection'}">${escapeHtml(tdProj(p))}</span></span>${lineSource(p)}${modelNote(p)}</div>
     <div class="bd-edge">${edge == null ? '<b class="off">—</b>' : `<b class="${agree ? '' : 'off'}" title="${agree ? 'The projection is on the same side of the line as the call' : 'The market-blended projection is on the other side of the line. The call follows the model\'s own projection.'}">${bdSigned(edge)}</b><span class="bd-eb" aria-hidden="true"><i style="${edge >= 0 ? 'left:50%' : 'right:50%'};width:${half.toFixed(1)}%"></i></span>`}</div>
-    <div class="bd-price"><b>${price != null ? bdOdds(price) : '—'}</b><small>${escapeHtml(p.book || '')}</small><small class="bd-ev ${ev != null && ev >= 0 ? 'pos' : 'neg'}" ${hot ? 'title="Unusually large: more often the model being overconfident than free money."' : ''}>EV ${fmtEv(ev)}${hot ? ' <span class="neg">⚠</span>' : ''}${isValuePick(p) ? ' <span class="td-val" title="The price on this side has an expected value of 3% or more">VALUE</span>' : ''}</small>${priceNote(p)}${p.books && p.books.length > 1 ? `<button type="button" class="bd-bk" data-books="${idx}" aria-expanded="false">all ${p.books.length} books</button>` : ''}</div>
+    <div class="bd-price"><b>${price != null ? bdOdds(price) : '—'}</b><small>${bookMark(p.book)}${escapeHtml(p.book || '')}</small><small class="bd-ev ${ev != null && ev >= 0 ? 'pos' : 'neg'}" ${hot ? 'title="Unusually large: more often the model being overconfident than free money."' : ''}>EV ${fmtEv(ev)}${hot ? ' <span class="neg">⚠</span>' : ''}${isValuePick(p) ? ' <span class="td-val" title="The price on this side has an expected value of 3% or more">VALUE</span>' : ''}</small>${priceNote(p)}${p.books && p.books.length > 1 ? `<button type="button" class="bd-bk" data-books="${idx}" aria-expanded="false">all ${p.books.length} books</button>` : ''}</div>
     <div class="bd-side"><span class="td-pill ${over ? 'pos' : 'neg'}">${over ? '↑' : '↓'} ${escapeHtml(p.direction)}</span></div>
     <div class="bd-conf"><span class="td-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></span><span class="num" title="Strength: how reliable the numbers behind this are. It is not the chance of winning.">${fmtConf(conf)}</span></div>
     <button type="button" class="bd-add" data-add="${idx}" aria-pressed="${inList}" aria-label="${inList ? 'In your Prop List: ' : 'Add to your Prop List: '}${escapeHtml(`${p.player} ${prop} ${p.direction} ${p.line}`)}">${inList ? '✓' : '+'}</button>
@@ -5793,9 +5970,13 @@ async function tdLoadLines(games) {
       if (!el) continue;
       const homeFav = o.spread?.home != null && parseFloat(o.spread.home) < 0;
       const fav = homeFav ? o.home : o.away, sp = homeFav ? o.spread.home : o.spread.away;
-      const chip = (k, v) => `<div class="td-mchip"><span>${k}</span><b>${v}</b></div>`;
-      el.innerHTML = (sp != null ? chip(escapeHtml((fav?.name || '').split(' ').pop()), String(sp).replace('-', '−')) : '') + (o.total != null ? chip('Total', o.total) : '') +
-        (o.moneyline?.home != null ? chip(escapeHtml((o.home?.name || '').split(' ').pop()) + ' ML', String(o.moneyline.home).replace('-', '−')) : '');
+      // the favourite and its spread, with a bar that grows from the middle toward the favourite's side (10 points fills it)
+      if (sp != null) {
+        const n = parseFloat(String(sp)), pct = isFinite(n) ? Math.min(Math.abs(n) / 10, 1) * 50 : 0, txt = String(sp).replace('-', '−');
+        el.innerHTML = `<b>${escapeHtml(tdAbbr(g.league, fav?.name) || (fav?.name || '').split(' ').pop().toUpperCase())} ${escapeHtml(txt)}</b><span class="td-spbar" title="Spread: ${escapeHtml((fav?.name || '').split(' ').pop())} ${escapeHtml(txt)}"><i style="${homeFav ? 'left' : 'right'}:50%;width:${pct}%"></i></span>`;
+      }
+      const xs = document.querySelector(`[data-extra="${CSS.escape(`${g.league}|${g.away}@${g.home}`)}"]`);
+      if (xs) xs.textContent = [o.total != null ? 'O/U ' + o.total : '', o.moneyline?.home != null ? `${(o.home?.name || '').split(' ').pop()} ML ${String(o.moneyline.home).replace('-', '−')}` : ''].filter(Boolean).map(t => ' · ' + t).join('');
     } catch (_) { /* a game with no posted line just shows none */ }
   }
 }
@@ -6442,6 +6623,7 @@ function updateBetslipCount() {
     el.style.display = betslip.length ? 'inline-block' : 'none';
     el.textContent = betslip.length;
   }
+  paintAcctBits();
 }
 
 async function loadBetslip() {
@@ -6683,6 +6865,20 @@ function acctToast(msg) {
 
 // The Today page's side card and others depend on who is signed in, so they follow every sign-in and sign-out.
 function repaintForAuth() { if (typeof TD !== 'undefined' && TD.data && document.getElementById('panel-today')?.classList.contains('active')) { TD.data = null; renderTodayPage(); } }   // signing in, out or going Pro changes what the server sends
+// Props on the Prop List whose line has moved since they were saved: the same ones the Track page flags as LINE MOVED. The bell in the header lists them.
+function acctAlerts() { return betslip.filter(b => !b.result && b.closingLine != null && b.closingLine !== b.line); }
+function acctAlertsHtml() {
+  const a = acctAlerts();
+  return a.length
+    ? a.map(b => `<button type="button" role="menuitem" onclick="closeNtfMenu();switchTab('betslip')"><span>${escapeHtml(b.player)} ${escapeHtml(PROP_LABEL[b.propType] || String(b.propType || '').toUpperCase())}</span><small>⚠ Line moved ${escapeHtml(b.line)} → ${escapeHtml(b.closingLine)}</small></button>`).join('')
+    : '<p class="ntf-empty">Nothing new. If a line moves on a prop in your Prop List, it shows here.</p>';
+}
+// The counts in the header (props on the list, line moves) follow the list without repainting the account menu or the page.
+function paintAcctBits() {
+  const sub = document.getElementById('hdx-sub'); if (sub) sub.textContent = `${betslip.length} on your list`;
+  const a = acctAlerts().length, nb = document.getElementById('hdx-nbadge'); if (nb) { nb.textContent = a; nb.hidden = !a; }
+  const m = document.getElementById('ntf-menu'), nl = document.getElementById('ntf-list'); if (m && nl && !m.hidden) nl.innerHTML = acctAlertsHtml();
+}
 function paintAccount() {
   repaintForAuth();
   const el = document.getElementById('acct-slot'); if (!el) return;
@@ -6699,7 +6895,19 @@ function paintAccount() {
   const planBtn = !AUTH.paywall ? '' : AUTH.plan === 'pro'
     ? (b.canManage ? '<button type="button" role="menuitem" onclick="closeAcctMenu();openPortal()">Manage subscription</button>' : '')
     : '<button type="button" role="menuitem" onclick="closeAcctMenu();openUpgrade(\'general\')">Upgrade to Pro</button>';
-  el.innerHTML = `<button type="button" class="acct-btn in" id="acct-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleAcctMenu()"><span class="acct-av">${escapeHtml(AUTH.user.email[0].toUpperCase())}</span><span class="acct-em">${em}</span></button>
+  const bell = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 4 1.5 5 1.5 5h-13S5 12 5 8z"/><path d="M8.3 16a1.8 1.8 0 0 0 3.4 0"/></svg>';
+  const bolt = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 2L4 11.5h5L8.5 18 16 8.5h-5z"/></svg>';
+  // The plan pill only exists where there is a paywall. Pro: opens the account menu (plan, renewal date). Free: goes to the upgrade.
+  const planPill = !AUTH.paywall ? '' : AUTH.plan === 'pro'
+    ? `<button type="button" class="hdx-pill pro" onclick="toggleAcctMenu()">${bolt}<span class="t">Pro Plan</span></button>`
+    : `<button type="button" class="hdx-pill" onclick="openUpgrade('general')">${bolt}<span class="t">Free · Upgrade</span></button>`;
+  const name = String(AUTH.user.email || '').split('@')[0] || 'Account';
+  el.innerHTML = `<div class="hdx">
+      <button type="button" class="hdx-pill" id="ntf-btn" aria-haspopup="true" aria-expanded="false" aria-label="Notifications" onclick="toggleNtfMenu()">${bell}<span class="t">Notifications</span><span class="hdx-badge" id="hdx-nbadge" hidden>0</span></button>
+      ${planPill}
+      <button type="button" class="hdx-me" id="acct-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${em}" onclick="toggleAcctMenu()"><span class="acct-av">${escapeHtml(AUTH.user.email[0].toUpperCase())}</span><span class="hdx-nm"><b>${escapeHtml(name)}</b><small id="hdx-sub">0 on your list</small></span></button>
+    </div>
+    <div class="acct-menu ntf-menu" id="ntf-menu" role="dialog" aria-label="Notifications" hidden><div class="who">Notifications</div><div id="ntf-list"></div></div>
     <div class="acct-menu" id="acct-menu" role="menu" hidden>
       <div class="who">${em}</div>
       ${unconfirmed}${planRow}${planBtn}
@@ -6711,13 +6919,22 @@ function paintAccount() {
       <button type="button" role="menuitem" onclick="closeAcctMenu();acctSignOut()">Sign out</button>
       <button type="button" role="menuitem" class="danger" onclick="closeAcctMenu();openDeleteAccount()">Delete my account</button>
     </div>`;
+  paintAcctBits();
 }
 function toggleAcctMenu() {
   const m = document.getElementById('acct-menu'), b = document.getElementById('acct-btn'); if (!m) return;
+  closeNtfMenu();
   m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden));
 }
 function closeAcctMenu() { const m = document.getElementById('acct-menu'); if (m) { m.hidden = true; document.getElementById('acct-btn')?.setAttribute('aria-expanded', 'false'); } }
-document.addEventListener('click', e => { if (!e.target.closest('.acct-slot')) closeAcctMenu(); });
+function toggleNtfMenu() {
+  const m = document.getElementById('ntf-menu'), b = document.getElementById('ntf-btn'); if (!m) return;
+  const opening = m.hidden; closeAcctMenu();
+  m.hidden = !opening; b.setAttribute('aria-expanded', String(opening));
+  if (opening) document.getElementById('ntf-list').innerHTML = acctAlertsHtml();
+}
+function closeNtfMenu() { const m = document.getElementById('ntf-menu'); if (m) { m.hidden = true; document.getElementById('ntf-btn')?.setAttribute('aria-expanded', 'false'); } }
+document.addEventListener('click', e => { if (!e.target.closest('.acct-slot')) { closeAcctMenu(); closeNtfMenu(); } });
 
 const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
