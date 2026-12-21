@@ -1913,7 +1913,7 @@
 </div>
 
 <div id="panel-scout" class="panel">
-  <section class="pm" id="pm-sec" aria-labelledby="pm-h"><div class="pm-head"><h2 id="pm-h">Best points matchups</h2><div class="pm-stat" role="group" aria-label="Stat"><button type="button" data-pms="pts" aria-pressed="true">Points</button><button type="button" data-pms="reb" aria-pressed="false">Rebounds</button><button type="button" data-pms="ast" aria-pressed="false">Assists</button></div><p id="pm-sub">Tonight's players with a soft defense against their position, rising minutes, a fast game, and a scoring streak that counts only when the defense is soft.</p><div class="pm-filters" role="group" aria-label="Filters">
+  <section class="pm" id="pm-sec" aria-labelledby="pm-h"><div class="pm-head"><h2 id="pm-h">Best points matchups</h2><div class="pm-stat" role="group" aria-label="Stat"><button type="button" data-pms="pts" aria-pressed="true">Points</button><button type="button" data-pms="reb" aria-pressed="false">Rebounds</button><button type="button" data-pms="ast" aria-pressed="false">Assists</button><button type="button" data-pms="pra" aria-pressed="false">Pts+Reb+Ast</button></div><p id="pm-sub">Tonight's players with a soft defense against their position, rising minutes, a fast game and a bigger role. A scoring streak counts only when the defense is soft.</p><div class="pm-filters" role="group" aria-label="Filters">
       <div class="pm-fg"><span class="pm-fl" id="pmf-pace-l">Pace</span><div class="pm-seg" role="group" aria-labelledby="pmf-pace-l"><button type="button" data-pmf="pace" data-v="any" aria-pressed="true">Any</button><button type="button" data-pmf="pace" data-v="fast" aria-pressed="false">Fast games</button></div></div>
       <div class="pm-fg"><span class="pm-fl" id="pmf-sig-l">Signals</span><div class="pm-seg" role="group" aria-labelledby="pmf-sig-l"><button type="button" data-pmf="sig" data-v="any" aria-pressed="true">Any</button><button type="button" data-pmf="sig" data-v="3" aria-pressed="false">3+</button></div></div>
       <div class="pm-fg"><span class="pm-fl" id="pmf-pos-l">Position</span><div class="pm-seg" role="group" aria-labelledby="pmf-pos-l"><button type="button" data-pmf="pos" data-v="all" aria-pressed="true">All</button><button type="button" data-pmf="pos" data-v="G" aria-pressed="false">Guards</button><button type="button" data-pmf="pos" data-v="F" aria-pressed="false">Forwards</button><button type="button" data-pmf="pos" data-v="C" aria-pressed="false">Centers</button></div></div>
@@ -2056,9 +2056,10 @@ const WNBA_TEAM_ABBR = {
 };
 // ── Best points / rebounds / assists matchups (Board > Games) ─────────────────────────────────────────────────────────────
 const PM_STAT = {
-  pts: { word: 'points', label: 'Scoring', prop: 'points', sub: 'Tonight\'s players with a soft defense against their position, rising minutes, a fast game, and a scoring streak that counts only when the defense is soft.' },
-  reb: { word: 'rebounds', label: 'Rebounding', prop: 'rebounds', chance: 'Rebound chances', sub: 'Ranked by rising minutes first, then a defense that gives up rebounds to their position. In testing, game pace and rebounding streaks did not predict rebounds, so they are shown but not ranked.' },
-  ast: { word: 'assists', label: 'Assists', prop: 'assists', chance: 'Potential assists', sub: 'Ranked by a defense that gives up assists to their position, rising minutes, and a fast game. In testing, an assist streak did not predict assists, so it is shown but not ranked.' },
+  pts: { word: 'points', label: 'Scoring', prop: 'points', sub: 'Tonight\'s players with a soft defense against their position, rising minutes, a fast game and a bigger role. A scoring streak counts only when the defense is soft.' },
+  reb: { word: 'rebounds', label: 'Rebounding', prop: 'rebounds', chance: 'Rebound chances', sub: 'Ranked by rising minutes and bigger rebounders first, then a defense that gives up rebounds to their position. In testing, game pace and rebounding streaks did not predict rebounds, so they are shown but not ranked.' },
+  ast: { word: 'assists', label: 'Assists', prop: 'assists', chance: 'Potential assists', sub: 'Ranked by a defense that gives up assists to their position, rising minutes, a fast game and a bigger role. In testing, an assist streak did not predict assists, so it is shown but not ranked.' },
+  pra: { word: 'Pts+Reb+Ast', label: 'Pts+Reb+Ast', prop: 'pra', sub: 'Ranked by a defense that gives up points, rebounds and assists to their position, rising minutes, a fast game and a bigger role. In testing, a streak added nothing on top of those, so it is shown but not ranked.' },
 };
 let pmStat = 'pts', pmCache = {}, pmMore = false;
 const PM_F = { pace: 'any', sig: 'any', pos: 'all' };   // the page's filters, applied to the list the server sent
@@ -2139,7 +2140,7 @@ function pcSignals(r) {
   const zo = !z ? '' : z.fit >= 1 ? 'up' : z.fit <= -1 ? 'dn' : '';
   const co = !ch ? '' : ch.pct >= 8 ? 'up' : ch.pct <= -8 ? 'dn' : '';
   const pa = !pc ? '' : pc.diff >= 1 ? 'up' : pc.diff <= -1 ? 'dn' : '';
-  const signals = [sc, mu, mi, pmStat === 'pts' ? zo : co, pc && pc.counted ? pa : ''].filter(x => x === 'up').length;
+  const signals = [sc, mu, mi, pmStat === 'pts' ? zo : pmStat === 'pra' ? '' : co, pc && pc.counted ? pa : ''].filter(x => x === 'up').length;
   return { sc, mu, mi, zo, co, pa, signals };
 }
 const pmPasses = r => (PM_F.pace !== 'fast' || (r.pace && r.pace.diff >= 1)) && (PM_F.sig !== '3' || pcSignals(r).signals >= 3) && (PM_F.pos === 'all' || r.position === PM_F.pos);
@@ -2178,7 +2179,8 @@ function renderPmMock(body, d) {
         ${pcTile('', st.label, escapeHtml(String(r.scoring.last5)), sc, `last 5 · ${escapeHtml(String(r.scoring.season))} season`, pcSpark(r.scoring.games, r.scoring.season, sc), sc === 'up' ? 'trending up' : 'trending down')}
         ${pcTile('', 'Matchup', escapeHtml(String(def.allowed)), mu, `allowed to ${escapeHtml(grp)} a game`, pcMeter(def.rank, def.of), mu === 'up' ? 'soft defense' : 'tough defense')}
         ${pcTile('', 'Minutes', escapeHtml(String(r.minutes.last5)), mi, `last 5 · ${escapeHtml(String(r.minutes.season))} season`, pcBars(r.minutes.games, r.minutes.season), mi === 'up' ? 'trending up' : 'trending down')}
-        ${pmStat !== 'pts' ? (ch ? pcTile('', st.chance, escapeHtml(String(ch.last5)), co, `last 5 · ${escapeHtml(String(ch.season))} season`, pcBars(ch.games, ch.season), co === 'up' ? 'trending up' : 'trending down') : pcTile('', st.chance, '–', '', 'No tracking data yet', '', ''))
+        ${pmStat === 'pra' ? (r.split ? pcTile('', 'Last 5 split', `${escapeHtml(String(r.split.pts))} / ${escapeHtml(String(r.split.reb))} / ${escapeHtml(String(r.split.ast))}`, '', 'points / rebounds / assists a game', '', '') : '')
+        : pmStat !== 'pts' ? (ch ? pcTile('', st.chance, escapeHtml(String(ch.last5)), co, `last 5 · ${escapeHtml(String(ch.season))} season`, pcBars(ch.games, ch.season), co === 'up' ? 'trending up' : 'trending down') : pcTile('', st.chance, '–', '', 'No tracking data yet', '', ''))
         : z ? pcTile('', 'Zone strength', `${z.fit > 0 ? '+' : z.fit < 0 ? '−' : ''}${Math.abs(z.fit)}%`, zo, `FG% in his zones<br>${escapeHtml(z.top.zone)} (${z.top.sharePct}% of shots)${zRank ? ': ' + zRank : ''}`, pcCourt(z.top.zone, zTone), zo === 'up' ? 'defense weak in his zones' : 'defense strong in his zones')
             : pcTile('', 'Zone strength', '–', '', 'No shot data yet', '', '')}
       </div>
@@ -2187,7 +2189,7 @@ function renderPmMock(body, d) {
     ${match.length > 10 ? `<button type="button" class="pm-showmore" data-pm-more>${pmMore ? 'Show top 10' : `Show all ${match.length}`}</button>` : ''}
     ${filtering && !d.locked ? `<p class="pm-count">${match.length} of tonight's top ${real.length} ${match.length === 1 ? 'matches' : 'match'} these filters.</p>` : ''}
     ${d.locked && d.locked.hidden ? `<p class="pm-more-pro">${d.locked.hidden} more ranked ${escapeHtml(PM_STAT[pmStat].word)} matchups tonight with Pro.</p>` : ''}
-    <p class="pm-note">Grade: A+ is the top 4% of tonight's ${d.considered || n} players, Strong the next 8%. Signals counts what is trending his way. Pace is the two teams' possessions a game averaged, against the league's ${escapeHtml(String(d.leaguePace ?? ''))}.${pmStat !== 'pts' ? ` ${PM_STAT[pmStat].chance} are nba.com tracking numbers, shown but not ranked yet.` : ''} The scoring line is his last 5 games with his season average dashed; minute bars are green above his season average; the court shades his busiest zone (green: the defense is among the 8 softest there, red: among the 8 toughest). Zone strength is shown only, not used in the ranking. A scouting list, not picks.</p>`;
+    <p class="pm-note">Grade: A+ is the top 4% of tonight's ${d.considered || n} players, Strong the next 8%. Signals counts what is trending his way. Pace is the two teams' possessions a game averaged, against the league's ${escapeHtml(String(d.leaguePace ?? ''))}. Bigger roles (his season average of the stat, against tonight's other players) also count, so regulars rank above bench players with the same matchup.${PM_STAT[pmStat].chance ? ` ${PM_STAT[pmStat].chance} are nba.com tracking numbers, shown but not ranked yet.` : ''} The scoring line is his last 5 games with his season average dashed; minute bars are green above his season average; the court shades his busiest zone (green: the defense is among the 8 softest there, red: among the 8 toughest). Zone strength is shown only, not used in the ranking. A scouting list, not picks.</p>`;
 }
 // One cached answer per stat and per account state, so signing in or out never shows the other plan's list.
 const pmKey = () => `${pmStat}|${AUTH.user ? AUTH.user.id || AUTH.user.email || 'u' : ''}|${JSON.stringify(AUTH.plan || null)}`;
@@ -2209,7 +2211,7 @@ async function loadPointsMatchups(force) {
   }
 }
 function pmSetStat(v) {
-  pmStat = ['pts', 'reb', 'ast'].includes(v) ? v : 'pts'; pmMore = false;
+  pmStat = ['pts', 'reb', 'ast', 'pra'].includes(v) ? v : 'pts'; pmMore = false;
   document.querySelectorAll('[data-pms]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pms === pmStat)));
   const h = document.getElementById('pm-h'), sub = document.getElementById('pm-sub');
   if (h) h.textContent = `Best ${PM_STAT[pmStat].word} matchups`;

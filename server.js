@@ -3469,7 +3469,7 @@ let pointsMatchupsCache = null;
 app.get('/api/points-matchups', async (req, res) => {
   try {
     const today = getToday();
-    const stat = ['reb', 'ast'].includes(req.query.stat) ? req.query.stat : 'pts', propType = { pts: 'points', reb: 'rebounds', ast: 'assists' }[stat];
+    const stat = ['reb', 'ast', 'pra'].includes(req.query.stat) ? req.query.stat : 'pts', propType = { pts: 'points', reb: 'rebounds', ast: 'assists', pra: 'pra' }[stat];
     const hit = pointsMatchupsCache && pointsMatchupsCache[stat];
     const send = body => res.json(planGated(req) ? planGate.lockedStatMatchups(body) : body);   // free accounts get the top card only
     if (hit && hit.day === today && Date.now() - hit.at < 10 * 60 * 1000) return send(hit.body);
