@@ -5028,6 +5028,9 @@ let analyzeDay = '', analyzeCount = 0;
 // be the app's own template, so it cannot be used as a free general-purpose AI. 'prop' is the prop analyzer,
 // which needs a ticket from /api/analysis/start while the paywall is on.
 const TEAM_PROMPT_START = 'You are WIN AI. Write a short scouting read of';
+// The prop analyzer's own prompt (public/index.html, buildPrompt) always opens like this. Anything else is not the analyzer, so it is refused
+// instead of being forwarded to the paid key as a free general-purpose AI. This stops casual misuse; it is not a substitute for sign-in.
+const PROP_PROMPT_START = 'You are WIN AI, an elite ';
 app.post('/api/analyze', analyzeRateLimiter, (req, res, next) => {
   const kind = req.body?.kind === 'team' ? 'team' : 'prop';
   req.analyzeKind = kind;
@@ -5037,6 +5040,7 @@ app.post('/api/analyze', analyzeRateLimiter, (req, res, next) => {
   if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
   if (prompt.length > 30000) return res.status(413).json({ error: 'Prompt too long.' });
   if (req.analyzeKind === 'team' && (!prompt.startsWith(TEAM_PROMPT_START) || prompt.length > 12000)) return res.status(400).json({ error: 'Not a team breakdown request.' });
+  if (req.analyzeKind === 'prop' && !prompt.startsWith(PROP_PROMPT_START)) return res.status(400).json({ error: 'Not a prop analysis request.' });
   // Pro accounts have their own daily limit, so they do not count toward the shared ceiling.
   if (!isAdmin(req) && !(paywallOn() && isProReq(req))) {
     const today = getToday();

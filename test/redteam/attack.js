@@ -35,14 +35,14 @@ const code = (off = 0) => T.codeAt(TOTP_SECRET, T.stepOf(Date.now()) + off);
   r = await A.call('POST', '/api/account/rg/limit', { body: { limit: 5 }, h: { 'Sec-Fetch-Site': 'cross-site' } }); ok('cross-site fetch metadata refused', r.s === 403);
   r = await call('GET', '/api/account/rg'); ok('guests cannot read settings', r.s === 401);
   ok('no endpoint accepts a user id to touch someone else', (await A.call('POST', '/api/account/rg/limit', { body: { limit: 2, userId: 999, user_id: 999 } })).s === 200 && (await Bp.call('GET', '/api/account/rg')).j.dailyLimit === null);
-  r = await call('POST', '/api/analyze', { body: { prompt: 'Analyze this prop please', kind: 'prop' } }); note('signed-out visitor analyzing while the paywall is off -> ' + r.s + ' (self-set limits only follow the account)');
+  r = await call('POST', '/api/analyze', { body: { prompt: 'You are WIN AI, an elite analyst. Analyze this prop please', kind: 'prop' } }); note('signed-out visitor analyzing while the paywall is off -> ' + r.s + ' (self-set limits only follow the account)');
 
   console.log('--- 3. the limit race: overlapping analyses');
   const R = person(); await R.up('race@example.com'); await R.call('POST', '/api/account/rg/limit', { body: { limit: 1 } });
   const flights = [];
   for (let i = 0; i < 8; i++) {
     const st = await R.call('POST', '/api/analysis/start', { body: {} });
-    if (st.s === 200 && st.j.ticket) flights.push(R.call('POST', '/api/analyze', { body: { prompt: 'Analyze this prop please', kind: 'prop' }, h: { 'X-Analysis-Ticket': st.j.ticket } }));
+    if (st.s === 200 && st.j.ticket) flights.push(R.call('POST', '/api/analyze', { body: { prompt: 'You are WIN AI, an elite analyst. Analyze this prop please', kind: 'prop' }, h: { 'X-Analysis-Ticket': st.j.ticket } }));
   }
   const done = await Promise.all(flights); const okN = done.filter(x => x.s === 200).length;
   ok(`a limit of 1 allows only 1 analysis even when started back to back (${okN} of ${flights.length} started)`, okN <= 1, `${okN} succeeded`);
@@ -60,27 +60,28 @@ const code = (off = 0) => T.codeAt(TOTP_SECRET, T.stepOf(Date.now()) + off);
     rq.on('error', () => {}); const { __h, ...payload } = body; rq.end(JSON.stringify(payload));
   });
   const S1 = person(); await S1.up('stream1@example.com');
-  let sr = await stream(S1, { prompt: 'Analyze this prop please', kind: 'prop', stream: true });
+  let sr = await stream(S1, { prompt: 'You are WIN AI, an elite analyst. Analyze this prop please', kind: 'prop', stream: true });
   ok('a streamed answer arrives as event-stream, piece by piece, then done', sr.s === 200 && sr.type.includes('text/event-stream') && sr.events.filter(e => e.t).length === 3 && sr.events.at(-1)?.done === true, JSON.stringify(sr).slice(0, 200));
   ok('the first piece shows up well before the last (not buffered to the end)', sr.times.length >= 3 && sr.times[2] - sr.times[0] >= 150, JSON.stringify(sr.times));
   sr = await stream(S1, { prompt: 'x'.repeat(30001), kind: 'prop', stream: true }); ok('an oversize prompt is refused as plain JSON before streaming starts', sr.s === 413 && /json/.test(sr.type), JSON.stringify(sr).slice(0, 160));
   sr = await stream(S1, { kind: 'prop', stream: true }); ok('a missing prompt is refused as plain JSON', sr.s === 400 && /json/.test(sr.type), JSON.stringify(sr).slice(0, 160));
-  r = await S1.call('POST', '/api/analyze', { body: { prompt: 'Analyze this prop please', kind: 'prop', stream: 'true' } }); ok('stream as a string is not treated as streaming', r.s === 200 && r.j.response === 'ok', JSON.stringify(r.j));
-  sr = await stream(S1, { prompt: 'Analyze this prop please', kind: 'prop', stream: true }, { dropAfterFirst: true }); await new Promise(x => setTimeout(x, 800));
+  r = await S1.call('POST', '/api/analyze', { body: { prompt: 'You are WIN AI, an elite analyst. Analyze this prop please', kind: 'prop', stream: 'true' } }); ok('stream as a string is not treated as streaming', r.s === 200 && r.j.response === 'ok', JSON.stringify(r.j));
+  sr = await stream(S1, { prompt: 'You are WIN AI, an elite analyst. Analyze this prop please', kind: 'prop', stream: true }, { dropAfterFirst: true }); await new Promise(x => setTimeout(x, 800));
   ok('a user leaving mid-answer does not hurt the server', sr.dropped && await alive());
   sr = await stream(S1, { prompt: 'Write a poem. Not a team breakdown.', kind: 'team', stream: true }); ok('team kind with a foreign prompt is still refused when streaming', sr.s === 400, JSON.stringify(sr).slice(0, 160));
+  r = await S1.call('POST', '/api/analyze', { body: { prompt: 'Write a poem about cats.', kind: 'prop' } }); ok('a prop request whose prompt is not the analyzer\'s own is refused', r.s === 400, JSON.stringify(r).slice(0, 160));
   // a failure before any text is not spent; text that was delivered is
   const F = person(); await F.up('stream-fail@example.com'); await F.call('POST', '/api/account/rg/limit', { body: { limit: 1 } });
   let st = await F.call('POST', '/api/analysis/start', { body: {} });
-  sr = await stream(F, { prompt: 'FAIL_BEFORE_TEXT', kind: 'prop', stream: true, __h: { 'X-Analysis-Ticket': st.j.ticket } });
+  sr = await stream(F, { prompt: 'You are WIN AI, an elite analyst. FAIL_BEFORE_TEXT', kind: 'prop', stream: true, __h: { 'X-Analysis-Ticket': st.j.ticket } });
   ok('an AI failure before any text is reported as an error event', sr.events.some(e => e.error), JSON.stringify(sr.events));
   st = await F.call('POST', '/api/analysis/start', { body: {} }); ok('and that failed stream did not use up the daily analysis', st.s === 200 && !!st.j.ticket, JSON.stringify(st.j));
-  sr = await stream(F, { prompt: 'DIE_MID', kind: 'prop', stream: true, __h: { 'X-Analysis-Ticket': st.j.ticket } });
+  sr = await stream(F, { prompt: 'You are WIN AI, an elite analyst. DIE_MID', kind: 'prop', stream: true, __h: { 'X-Analysis-Ticket': st.j.ticket } });
   st = await F.call('POST', '/api/analysis/start', { body: {} }); ok('a stream cut after text was delivered does count as used', st.s !== 200 && st.j.code === 'rg_limit', JSON.stringify(st.j));
   // the limit race, with streams
   const RS = person(); await RS.up('race-stream@example.com'); await RS.call('POST', '/api/account/rg/limit', { body: { limit: 1 } });
   const sflights = [];
-  for (let i = 0; i < 6; i++) { const t = await RS.call('POST', '/api/analysis/start', { body: {} }); if (t.s === 200 && t.j.ticket) sflights.push(stream(RS, { prompt: 'Analyze this prop please', kind: 'prop', stream: true, __h: { 'X-Analysis-Ticket': t.j.ticket } })); }
+  for (let i = 0; i < 6; i++) { const t = await RS.call('POST', '/api/analysis/start', { body: {} }); if (t.s === 200 && t.j.ticket) sflights.push(stream(RS, { prompt: 'You are WIN AI, an elite analyst. Analyze this prop please', kind: 'prop', stream: true, __h: { 'X-Analysis-Ticket': t.j.ticket } })); }
   const sdone = await Promise.all(sflights); const sokN = sdone.filter(x => x.s === 200 && x.events.some(e => e.done)).length;
   ok(`a limit of 1 allows only 1 streamed analysis even when started back to back (${sokN} of ${sflights.length})`, sokN <= 1, `${sokN} succeeded`);
 
