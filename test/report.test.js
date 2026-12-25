@@ -117,7 +117,7 @@ test('the report tracks the Top 3 from the first locked day: that day, all days,
   assert.deepEqual([d.toDate.wins, d.toDate.losses, d.toDate.n], [2, 2, 4]); assert.equal(d.waiting, 1);
   assert.deepEqual([d.day.wins, d.day.losses], [1, 1]); assert.equal(d.byLeague.wnba.losses, 1);
   assert.equal(d.restOfPicks.n, 2, 'picks from the 10th on, not the 9th');
-  assert.equal(d.list.length, 2); assert.match(r.text, /TOP 3 \(the most confident picks of the day.*tracked since 2026-11-10/); assert.match(r.text, /✓ D OVER 10.5/);
+  assert.equal(d.list.length, 2); assert.match(r.text, /TOP 3 \(the headline picks of the day, as shown.*tracked since 2026-11-10/); assert.match(r.text, /✓ D OVER 10.5/);
 });
 
 test('a Top 3 / Top 10 pick whose player did not play is DNP: not a win, not a loss, not waiting', () => {
@@ -149,4 +149,19 @@ test('the Top 10 is scored from the same locked list: ranks 1 to 3 are the Top 3
   // waiting picks (no stat yet) are counted as waiting in both, and never as a loss
   const w = buildGradingReport({ date: day, picks: [], top3: [t3(day, 'W1', 'OVER', 10.5, null, { rank: 5 })] });
   assert.equal(w.data.top10.waiting, 1); assert.equal(w.data.top3.waiting, 0); assert.equal(w.data.top10.toDate.n, 0);
+});
+
+test('from rule 2 the Top 3 is the plays marked top3, and the new rule has its own record', () => {
+  const { buildGradingReport } = require('../lib/report');
+  const mk = (date, rank, top3, rule, actual, direction = 'OVER') => ({ date, league: 'nba', rank, top3, rule, player: `P${date}${rank}`, propType: 'points', line: 10.5, direction, actual });
+  const top3 = [
+    mk('2026-12-20', 1, undefined, 1, 12), mk('2026-12-20', 2, undefined, 1, 9), mk('2026-12-20', 3, undefined, 1, 9), mk('2026-12-20', 4, undefined, 1, 15),
+    mk('2026-12-24', 1, false, 2, 9), mk('2026-12-24', 4, true, 2, 8, 'UNDER'), mk('2026-12-24', 5, true, 2, 12), mk('2026-12-24', 6, true, 2, 13),
+  ];
+  const r = buildGradingReport({ date: '2026-12-24', top3 });
+  assert.equal(r.data.top3.toDate.n, 6, 'three old-rule plays (ranks 1-3) and three marked plays');
+  assert.equal(r.data.top3.toDate.wins, 4);
+  assert.equal(r.data.top3v2.toDate.n, 3); assert.equal(r.data.top3v2.toDate.wins, 3); assert.equal(r.data.top3v2.startedOn, '2026-12-24');
+  assert.equal(r.data.top10.toDate.n, 8, 'all ten are still graded');
+  assert.match(r.text, /TOP 3, NEW RULE/);
 });

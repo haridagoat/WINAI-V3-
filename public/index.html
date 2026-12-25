@@ -1536,6 +1536,7 @@
   .td-out{border-color:rgba(255,93,93,.45);} .td-out .pk-av{filter:grayscale(1);}
   .td-tp .td-tp-h{padding-right:38px;}   /* the rank (#2) sits in the corner: a long name plus a badge must not run under it */
   .td-best{font-family:var(--label);font-weight:700;font-size:10.5px;letter-spacing:.12em;padding:1px 6px;border-radius:5px;border:1px solid var(--border2);color:var(--text);background:var(--surface2);white-space:nowrap;}
+  .td-why{margin:6px 0 0;font-size:12.5px;color:var(--muted2);}
   .td-valnote{margin:0 0 14px;} .td-valnote .td-val{vertical-align:1px;}
   @media (max-width:560px){.td-gp{grid-template-columns:24px minmax(0,1fr) auto auto;} .td-gp-c{display:none;}}
   .td-gm-f{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:10px;color:var(--muted2);font-size:14px;}
@@ -5495,14 +5496,16 @@ async function renderTodayPage() {
     if (window._tdToken !== token) return;
     const fallback = fallbackOf(nbaTeam, wnbaTeam);
     const fbPlays = [], lockedTops = [], lockedMore = [];
-    // The headline Top 3 is the day's three most confident picks, locked by the server until tomorrow: the same list on every visit.
+    // The headline Top 3 is chosen by the server (the day's top Best Bet, then the most consistent picks rated under 80) and locked until
+    // tomorrow: the same list on every visit.
     await Promise.all(['nba', 'wnba'].filter(lg => games.some(g => g.league === lg)).map(async lg => {
       const tp = await get(`/api/top-plays?league=${lg}`, { fallbackPlays: [], topPlays: [] });
       // A locked pick arrives as { locked: true, rank } with nothing else; its negative rank keeps the slots in order, after the real pick.
       if (fallback[lg]) (tp.fallbackPlays || []).forEach(p => fbPlays.push(p.locked ? { ...p, league: lg, confidence: -p.rank } : { ...p, league: lg }));
       else {
         (tp.topPlays || []).forEach(p => lockedTops.push(p.locked ? { ...p, league: lg, confidence: -p.rank } : { ...p, league: lg, value: isValuePick(p) }));
-        (tp.topTen || []).slice(3).forEach(p => lockedMore.push({ ...p, league: lg, value: isValuePick(p) }));   // ranks 4 to 10, locked and graded along with the Top 3
+        const inTop = new Set((tp.topPlays || []).filter(p => !p.locked).map(p => `${p.player}|${p.propType}`));
+        (tp.topTen || []).filter(p => !inTop.has(`${p.player}|${p.propType}`)).forEach(p => lockedMore.push({ ...p, league: lg, value: isValuePick(p) }));   // the rest of the day's ten most confident, locked and graded too
       }
     }));
     if (window._tdToken !== token) return;
@@ -5589,6 +5592,12 @@ function tdGameFor(p) {
   const t = tdLast(p.team), o = tdLast(p.opponent);
   return ((TD.data && TD.data.games) || []).find(x => x.league === p.league && ((tdLast(x.away) === t && tdLast(x.home) === o) || (tdLast(x.home) === t && tdLast(x.away) === o))) || null;
 }
+// Why a Top 3 pick was chosen, in one line: how often he went the pick's way lately (rule 2 picks the most consistent), or that it is the Best Bet.
+function tdWhy(p) {
+  const h = p.hit10; if (!h || !(h.n > 0) || p.line == null || !/^(OVER|UNDER)$/.test(p.direction || '')) return '';
+  const k = p.direction === 'UNDER' ? h.under : h.over;
+  return `<p class="td-why">${p.direction === 'UNDER' ? 'Under' : 'Over'} ${escapeHtml(String(p.line))} in ${k} of his last ${h.n}</p>`;
+}
 function tdTopCard(p, i) {
   const idx = tdOpenIdx(p), conf = tdShown(p), fb = p.line == null;
   const over = p.direction === 'OVER', ev = p.realEdge?.expectedValue, hot = ev != null && ev * 100 >= EV_TRUST_LIMIT;
@@ -5604,7 +5613,7 @@ function tdTopCard(p, i) {
     <span class="td-rk">#${i + 1}</span>
     <div class="td-tp-h"><div class="tdx-av${side ? ' ' + side : ''}">${pickAvatar(p.league, p.playerId, p.player)}</div><div class="tdx-id"><div class="td-tp-n">${escapeHtml(p.player)}${injBadge(p)}${p.bestBet ? ' <span class="td-best">BEST BET</span>' : ''}</div><div class="td-tp-s">${escapeHtml(tdMatchup(p, team, opp))}${g && g.gameTime ? ' · ' + escapeHtml(g.gameTime) : ''}</div>
       <div class="tdx-call">${fb ? `<span class="tdx-big">≈ PROJ ${escapeHtml(p.projection)}</span>` : `<span class="tdx-big ${side}">${escapeHtml(p.direction)} ${escapeHtml(p.line)}</span>`}<span class="tdx-unit">${unit}</span></div>
-      ${lineSource(p)}${priceNote(p)}${sub ? `<div class="tdx-sub">${sub}</div>` : ''}</div>${logos ? `<div class="tdx-logos">${logos}</div>` : ''}</div>
+      ${lineSource(p)}${priceNote(p)}${tdWhy(p)}${sub ? `<div class="tdx-sub">${sub}</div>` : ''}</div>${logos ? `<div class="tdx-logos">${logos}</div>` : ''}</div>
     <div class="tdx-conf"><div class="tdx-cl"><span title="How far to trust the projection. It is not the chance of winning.">Confidence</span><b class="${tier}">${fmtConf(conf)}</b></div>
       <div class="td-cbar ${tier}"><i style="width:${Math.max(0, Math.min(100, conf))}%"></i></div>
       <div class="tdx-pj">${TD.projMode === 'blend' ? 'Market blend' : 'Projection'}: ${escapeHtml(tdProj(p))} ${unit}${fb ? '' : ` · Line: ${escapeHtml(p.line)}`}${lineGap(p)}${modelNote(p)}</div></div>${injNote(p)}</div>`;
@@ -5622,7 +5631,7 @@ function tdPickRow(p) {
     <span class="td-gp-ev ${ev >= 0 ? 'pos' : 'neg'}">${evTxt}</span>${p.value ? '<span class="td-val">VALUE</span>' : ''}${p.bestBet ? '<span class="td-best" title="Passes the best-bet rules: confidence 65+, positive expected value, one of the best 6 today. Tracked separately in the admin Grading tab.">BEST BET</span>' : ''}
   </div>`;
 }
-// Ranks 4 to 10 of the day's locked list: who, side and number, strength, and EV. The same row style as a game's top picks.
+// The other seven of the day's locked top 10: who, side and number, strength, and EV. The same row style as a game's top picks.
 function tdTenRow(p, rank) {
   const ev = p.realEdge?.expectedValue, over = p.direction === 'OVER', idx = tdOpenIdx(p), price = p.realEdge?.price;
   return `<div class="td-gp" data-pick="${idx}" role="button" tabindex="0">
@@ -5803,7 +5812,7 @@ function paintToday() {
   _todayPicks = [];
   const L = TD.league, inL = x => L === 'both' || x.league === L;
   const games = D.games.filter(inL);
-  // The day's three most confident picks, as locked by the server. Until they arrive (or if the server has none), fall back to ranking the board here.
+  // The day's three headline picks, as locked by the server. Until they arrive (or if the server has none), fall back to ranking the board here.
   const locked = (D.lockedTops || []).filter(inL).sort((a, b) => (b.confidence - a.confidence) || byValueDesc(a, b)).slice(0, 3);
   const real = D.props.filter(p => inL(p) && p.direction && p.realEdge?.expectedValue != null).sort(byValueDesc);   // no minimum: always the best three
   const seen = new Set(), tops = locked.length ? locked : real.filter(p => !seen.has(p.player) && seen.add(p.player)).slice(0, 3);
@@ -5816,12 +5825,12 @@ function paintToday() {
 
   const empty = !nGames
     ? `<section><div class="td-card"><div class="td-empty"><b>No games today</b>${L === 'wnba' && tdWnbaOff() ? 'The WNBA is in its off season. ' : ''}${L === 'both' ? 'Nothing is on the NBA or WNBA schedule for today.' : 'Nothing is on the ' + L.toUpperCase() + ' schedule for today.'} Open Daily Matchups to look at a future game.</div></div></section>` : '';
-  const realTops = locked.filter(x => !x.locked), topBelow = realTops.length && realTops.every(x => (x.realEdge?.expectedValue ?? -1) < 0) ? '<p class="td-note td-valnote">None of today\'s most confident picks clear break-even at the best price. They are the most confident, not the best value.</p>' : '';
-  // Ranks 4 to 10 of the same locked list, behind a button: the Top 3 stay the headline, and all ten are graded.
+  const realTops = locked.filter(x => !x.locked), topBelow = realTops.length && realTops.every(x => (x.realEdge?.expectedValue ?? -1) < 0) ? '<p class="td-note td-valnote">None of today\'s top picks clear break-even at the best price. They are picked for confidence, not value.</p>' : '';
+  // The rest of the day's ten most confident (those not in the Top 3), behind a button: the Top 3 stay the headline, and all ten are graded.
   const cmpConf = (a, b) => (b.confidence - a.confidence) || byValueDesc(a, b);
-  const rest = locked.length ? [...locked, ...(D.lockedMore || []).filter(inL)].sort(cmpConf).slice(0, 10).slice(3) : [];
-  const tenSec = gatedTop ? '<div class="td-ten-bar"><span class="td-note">Ranks 4 to 10 of the day\'s list are Pro too.</span></div>' : rest.length ? `<div class="td-ten-bar"><button type="button" class="td-link" id="td-ten-btn" aria-expanded="${TD.ten}" aria-controls="td-ten">${TD.ten ? 'Hide ranks 4 to ' + (rest.length + 3) : 'Show the top ' + (rest.length + 3)}</button><span class="td-note">all ${rest.length + 3} are locked for the day and graded</span></div>${TD.ten ? `<div class="td-card td-ten" id="td-ten" role="group" aria-label="Top ${rest.length + 3} picks, ranks 4 to ${rest.length + 3}">${rest.map((p, i) => tdTenRow(p, i + 4)).join('')}</div>` : ''}` : '';
-  const topSec = !topList.length && D.loadingPicks ? `<section><div class="td-card"><div class="td-empty" style="padding:22px 12px"><b>Working out today's picks</b>The games are below. Picks appear here as soon as they are ready, which can take a minute or two after a restart.</div></div></section>` : topList.length ? `<section><div class="td-sh"><h2>Top picks</h2><span class="td-hint">${gatedTop ? '1 of ' + topList.length + ' shown · the rest are Pro' : locked.length ? 'the most confident today · locked until tomorrow' : tops.length ? 'one per player · ranked by expected value' : 'model projections only: no live lines'}</span></div>${topBelow}<div class="td-tops">${topList.map((p, i) => (p.locked ? tdLockedTop(p, i) : tdTopCard(p, i))).join('')}</div>${tenSec}</section>` : '';
+  const rest = locked.length ? (D.lockedMore || []).filter(inL).sort(cmpConf).slice(0, 10) : [];
+  const tenSec = gatedTop ? '<div class="td-ten-bar"><span class="td-note">The rest of the day\'s top 10 are Pro too.</span></div>' : rest.length ? `<div class="td-ten-bar"><button type="button" class="td-link" id="td-ten-btn" aria-expanded="${TD.ten}" aria-controls="td-ten">${TD.ten ? 'Hide the ' + rest.length + ' more' : 'Show ' + rest.length + ' more of the day\'s 10 most confident'}</button><span class="td-note">all are locked for the day and graded</span></div>${TD.ten ? `<div class="td-card td-ten" id="td-ten" role="group" aria-label="Top ${rest.length + 3} picks, ranks 4 to ${rest.length + 3}">${rest.map((p, i) => tdTenRow(p, i + 4)).join('')}</div>` : ''}` : '';
+  const topSec = !topList.length && D.loadingPicks ? `<section><div class="td-card"><div class="td-empty" style="padding:22px 12px"><b>Working out today's picks</b>The games are below. Picks appear here as soon as they are ready, which can take a minute or two after a restart.</div></div></section>` : topList.length ? `<section><div class="td-sh"><h2>Top picks</h2><span class="td-hint">${gatedTop ? '1 of ' + topList.length + ' shown · the rest are Pro' : locked.length ? 'a Best Bet, then the most consistent picks · locked until tomorrow' : tops.length ? 'one per player · ranked by expected value' : 'model projections only: no live lines'}</span></div>${topBelow}<div class="td-tops">${topList.map((p, i) => (p.locked ? tdLockedTop(p, i) : tdTopCard(p, i))).join('')}</div>${tenSec}</section>` : '';
   const gameSec = nGames ? `<section><div class="td-sh"><h2>Tonight's games</h2><span class="td-hint">${nGames} game${nGames === 1 ? '' : 's'}</span></div><div class="td-games">${games.map(tdGameCard).join('')}</div></section>` : '';
   // Phones only (hidden on wide screens by CSS): a row of the day's games right under the title, so they are not two screens down. Tapping one jumps to its card.
   const gameStrip = nGames ? `<nav class="td-strip" aria-label="Tonight's games">${games.map(g => `<button type="button" class="td-sg" data-goto-gm="${escapeHtml(`${g.league}|${g.away}@${g.home}`)}"><span class="td-sg-s">${escapeHtml(g.gameTime || g.status || 'TBD')}</span><span class="td-sg-t">${escapeHtml(g.away.split(' ').pop())} @ ${escapeHtml(g.home.split(' ').pop())}</span></button>`).join('')}</nav>` : '';

@@ -103,3 +103,37 @@ test('a pick logged under the old rule whose side differs from the projection\'s
   assert.equal(P.supersedeOldSideRule(entries, results, { today, league: 'nba' }), 0, 'a second pass changes nothing');
   assert.equal(P.supersedeOldSideRule(null, results, { today, league: 'nba' }), 0);
 });
+
+// The headline Top 3, rule 2 (Dec 2026): the day's top Best Bet, then the most consistent picks rated under 80; filled from 80+, lowest first.
+const { pickTop3, hitShare, TOP3_RULE } = require('../lib/picks');
+const p = (player, confidence, direction, hit, extra = {}) => ({ player, propType: 'points', confidence, direction, hit10: hit == null ? null : { over: direction === 'OVER' ? hit : 10 - hit, under: direction === 'UNDER' ? hit : 10 - hit, n: 10 }, ...extra });
+test('Top 3 rule 2: one Best Bet, then the most consistent under 80', () => {
+  const slate = [p('A', 88, 'OVER', 9), p('B', 84, 'UNDER', 8), p('C', 79, 'OVER', 5), p('D', 77, 'UNDER', 8), p('E', 76, 'OVER', 9), p('F', 72, 'UNDER', 6), p('G', 70, 'OVER', 8)];
+  const bb = [p('Q', 68, 'OVER', 4, { bestBet: true, realEdge: { expectedValue: 0.03 } }), p('R', 70, 'UNDER', 6, { bestBet: true, realEdge: { expectedValue: 0.08 } }), p('S', 75, 'OVER', 9, { bestBet: false, realEdge: { expectedValue: 0.2 } })];
+  const top = pickTop3(slate, bb);
+  assert.deepEqual(top.map(x => x.player), ['R', 'E', 'D'], 'the highest-EV Best Bet, then 9 of 10 (E), then 8 of 10 with the higher confidence (D, 77, over G, 70)');
+  assert.deepEqual(top.map(x => x.top3Why), ['best bet', 'consistent', 'consistent']);
+  assert.deepEqual(pickTop3(slate).map(x => x.player), ['E', 'D', 'G'], 'no Best Bet today: all three are the most consistent under 80');
+  assert.ok(!pickTop3(slate, bb).some(x => x.player === 'A' || x.player === 'B'), '80+ picks are left out however consistent');
+});
+test('Top 3 rule 2: fills from 80+ lowest first, one per player, and handles missing data', () => {
+  assert.deepEqual(pickTop3([p('A', 90, 'OVER', 9), p('B', 85, 'UNDER', 9), p('C', 82, 'OVER', 2), p('D', 70, 'OVER', 3)]).map(x => [x.player, x.top3Why]),
+    [['D', 'consistent'], ['C', 'filled'], ['B', 'filled']]);
+  assert.deepEqual(pickTop3([p('X', 70, 'OVER', null), p('Y', 65, 'UNDER', 6)]).map(x => x.player), ['Y', 'X'], 'no last-10 record ranks after one with a record');
+  assert.deepEqual(pickTop3([p('R', 70, 'UNDER', 6)], [p('R', 70, 'UNDER', 6, { bestBet: true, realEdge: { expectedValue: 0.1 } })]).length, 1, 'the same player is not taken twice');
+  assert.equal(hitShare(p('U', 70, 'UNDER', 7)), 0.7); assert.equal(hitShare(p('O', 70, 'OVER', 7)), 0.7); assert.equal(hitShare({}), null);
+  assert.deepEqual(pickTop3([]), []); assert.deepEqual(pickTop3(null, null), []);
+  // only the ten most confident under 80 are considered, so a low-confidence pick with a perfect record further down does not jump in
+  const deep = [...Array.from({ length: 10 }, (_, i) => p('O' + i, 79 - i * 0.5, 'OVER', 6)), p('Low', 55, 'UNDER', 10)];
+  assert.ok(!pickTop3(deep).some(x => x.player === 'Low'));
+  assert.equal(TOP3_RULE.version, 2); assert.equal(TOP3_RULE.maxConfidence, 80); assert.equal(TOP3_RULE.pool, 10);
+});
+test('the server builds the Top 3 with rule 2, saves each pick\'s last-10 record, and records which picks were shown and why', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(src, /top3 = picksLib\.pickTop3\(all, gamePicks\)/);
+  assert.match(src, /topPlays: top3\.map\(toPlay\)/);
+  assert.match(src, /top3Ranks: top3\.map\(rankIn\)/);
+  assert.match(src, /hit10: hitRecord\(signalCtx && signalCtx\.playerStats, cand\.propType, line\)/);
+  assert.match(src, /rule: data\.top3Rule \|\| 1, plays:/);
+  assert.match(src, /top3: chosen\.has\(`\$\{p\.player\}\|\$\{p\.propType\}`\)/);
+});

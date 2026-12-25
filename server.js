@@ -2969,9 +2969,18 @@ function buildCandidateResult({ league, cand, playerName, playerTeam, opponent, 
     projection: rawProjection.projection, modelProjection: rawProjection.projection, blendedProjection: projection.marketBlendProjection ?? rawProjection.projection, confidence: projection.confidence,
     edge, ...(prob || {}),
     realEdge: best ? buildRealEdge(best) : null,
+    hit10: hitRecord(signalCtx && signalCtx.playerStats, cand.propType, line),
     signals,
     scan,
   };
+}
+// How often he cleared the line, and stayed under it, in his last 10 games (null with fewer than 5). The Top 3 uses it as "consistency".
+function hitRecord(playerStats, propType, line) {
+  const games = playerStats && Array.isArray(playerStats.last10Games) ? playerStats.last10Games : [];
+  let vals; try { vals = games.map(g => signalsLib.statValue(g, propType)).filter(v => Number.isFinite(v)); } catch (_) { return null; }   // bad data: no record, never a failed pick
+  const L = parseFloat(line);
+  if (!(L > 0) || vals.length < 5) return null;
+  return { over: vals.filter(v => v > L).length, under: vals.filter(v => v < L).length, n: vals.length };
 }
 
 // What the analyzer shows against the live market: the better side at its own best number, with the market-anchored chance and EV.
@@ -4716,10 +4725,13 @@ async function computeTopPlays(league) {
 
   const gamePicks = picksLib.flattenPicks(picksLib.topPicksPerGame(results));       // the three best props in each game, by expected value
   bestBets.markLive(gamePicks);                                                     // so a Top 3 card can carry the same best-bet tag as its game row
-  // The three most confident props on the whole slate, one per player, whatever their expected value (ordering is by confidence, ties to the higher EV).
+  // The ten most confident props on the whole slate, one per player, whatever their expected value (ordering is by confidence, ties to the higher EV).
+  // The headline Top 3 is chosen by picksLib.pickTop3 (rule 2: the day's top Best Bet, then the most consistent picks rated under 80). All ten most
+  // confident are still locked and graded; a Top 3 pick from outside them is added to the saved list with its rank (99 = not in that list).
   // A Top 3 pick that is not one of its game's three best by value is not a best bet candidate (bestBet stays false), since the best-bet rules pick from the game picks.
   // Once the first complete scan of the day has produced three, they are frozen for the rest of the day (see freezeTopPlays): lines move and games get topped up, but the list on the page does not.
-  const ranked = picksLib.mostConfident(results, 10);
+  const all = picksLib.mostConfident(results, Infinity), ranked = all.slice(0, 10), top3 = picksLib.pickTop3(all, gamePicks);
+  const rankIn = r => { const i = all.findIndex(x => x.player === r.player && x.propType === r.propType); return i === -1 ? 99 : i + 1; };
   const toPlay = r => ({
       player: r.player, playerId: lookupPlayerId(league, r.player), team: r.team, opponent: r.opponent,
       homeTeam: r.homeTeam ?? null, awayTeam: r.awayTeam ?? null,
@@ -4728,13 +4740,15 @@ async function computeTopPlays(league) {
       projection: r.projection, modelProjection: r.modelProjection ?? null, blendedProjection: r.blendedProjection ?? null, edge: r.edge, confidence: r.confidence,
       overProbability: r.overProbability ?? null, underProbability: r.underProbability ?? null,
       priceSide: r.priceSide ?? null, priceEv: r.priceEv ?? null, consensusLine: r.consensusLine ?? null, bookCount: r.bookCount ?? null, marketEdge: r.marketEdge ?? null,
-      realEdge: r.realEdge ?? null, bestBet: !!r.bestBet,
+      realEdge: r.realEdge ?? null, bestBet: !!r.bestBet, hit10: r.hit10 ?? null, top3Why: r.top3Why ?? null,
   });
   return {
     league, generatedAt: new Date().toISOString(),
     scanned: candidates.length, evaluated: results.length,
-    topPlays: ranked.slice(0, 3).map(toPlay),
-    topTen: ranked.map(toPlay),                         // the same list carried to ten: the headline Top 3 is its first three, and all ten are locked and graded
+    topPlays: top3.map(toPlay),
+    topTen: ranked.map(toPlay),                         // the ten most confident, in order; locked and graded with the Top 3
+    top3Ranks: top3.map(rankIn),                        // where each Top 3 pick sits in the slate's confidence order (11+ = from outside the ten)
+    top3Rule: picksLib.TOP3_RULE.version,
   };
 }
 
@@ -4749,7 +4763,9 @@ function freezeTopPlays(league, data, today = getToday()) {
   try {
     store.setMeta(TOP3_KEY(league), JSON.stringify({ dateKey: today, v: SLATE_LOGIC_VERSION, fmt: 2, frozenAt: new Date().toISOString(), data }));
     const hist = parseMeta('top3:history', []).filter(h => !(h.date === today && h.league === league));
-    hist.unshift({ date: today, league, frozenAt: new Date().toISOString(), plays: (data.topTen && data.topTen.length ? data.topTen : data.topPlays).map((p, i) => ({ rank: i + 1, player: p.player, team: p.team, opponent: p.opponent, propType: p.propType, line: p.line, direction: p.direction, confidence: p.confidence, ev: p.realEdge?.expectedValue ?? null })) });
+    const chosen = new Set((data.topPlays || []).map(p => `${p.player}|${p.propType}`)), ten = data.topTen && data.topTen.length ? data.topTen : data.topPlays;
+    const inTen = new Set(ten.map(p => `${p.player}|${p.propType}`)), extra = (data.topPlays || []).map((p, i) => [p, (data.top3Ranks || [])[i]]).filter(([p, r]) => !inTen.has(`${p.player}|${p.propType}`) && r > 10);
+    hist.unshift({ date: today, league, frozenAt: new Date().toISOString(), rule: data.top3Rule || 1, plays: [...ten.map((p, i) => [p, i + 1]), ...extra].map(([p, rank]) => ({ rank, top3: chosen.has(`${p.player}|${p.propType}`), player: p.player, team: p.team, opponent: p.opponent, propType: p.propType, line: p.line, direction: p.direction, confidence: p.confidence, ev: p.realEdge?.expectedValue ?? null, hit10: p.hit10 ?? null, why: chosen.has(`${p.player}|${p.propType}`) ? ((data.topPlays || []).find(x => x.player === p.player && x.propType === p.propType)?.top3Why ?? null) : null })) });
     store.setMeta('top3:history', JSON.stringify(hist.slice(0, 120)));
     try { store.addEvent('top3', 'info', `Top 3 for ${league.toUpperCase()} locked for ${today}: ${data.topPlays.map(p => `${p.player} ${p.direction} ${p.line} ${p.propType} (conf ${Math.round(p.confidence)})`).join('; ')}${(data.topTen || []).length > 3 ? `; ${data.topTen.length - 3} more tracked in the Top 10` : ''}`); } catch (_) {}
     return true;
@@ -6785,7 +6801,7 @@ function collectReportInputs(date) {
   const pickCounts = { waiting: all.filter(e => e.result == null && !e.gradeNote).length, setAside: all.filter(e => e.result == null && e.gradeNote).length };
   const scan = {}; for (const lg of ['nba', 'wnba']) scan[lg] = { counts: store.scanCounts(lg), graded: store.gradedScanProps(lg) };
   const closing = { total: all.length, auto: all.filter(e => e.closingLine != null && e.closingCapture === 'auto').length, scan: all.filter(e => e.closingLine != null && e.closingCapture === 'scan').length, missed: all.filter(e => e.closingLine == null && e.closingCapture === 'missed').length };
-  const top3 = []; for (const h of parseMeta('top3:history', [])) (h.plays || []).forEach((p, i) => top3.push({ rank: p.rank ?? i + 1, date: h.date, league: h.league, player: p.player, propType: p.propType, line: p.line, direction: p.direction, confidence: p.confidence, ev: p.ev, actual: store.scanPropActual(h.date, h.league, p.player, p.propType), dnp: store.scanPropNote(h.date, h.league, p.player, p.propType) === 'DNP' }));
+  const top3 = []; for (const h of parseMeta('top3:history', [])) (h.plays || []).forEach((p, i) => top3.push({ rank: p.rank ?? i + 1, top3: p.top3, rule: h.rule || 1, date: h.date, league: h.league, player: p.player, propType: p.propType, line: p.line, direction: p.direction, confidence: p.confidence, ev: p.ev, actual: store.scanPropActual(h.date, h.league, p.player, p.propType), dnp: store.scanPropNote(h.date, h.league, p.player, p.propType) === 'DNP' }));
   const b = currentCreditBudget();
   return { date, picks, allPicks, pickCounts, scan, top3, closing, bias: biasTable, calibration: calibrationModel ? { active: calibrationModel.active, reason: calibrationModel.reason } : null, credits: b.known ? b.remaining : null };
 }
@@ -6823,7 +6839,7 @@ app.get('/api/admin/grading-report', requireAdmin, (req, res) => {
 });
 // Every locked Top 3, newest first, each pick with its result once the game is graded (the same grading the report uses).
 app.get('/api/admin/top3', requireAdmin, (req, res) => {
-  const days = parseMeta('top3:history', []).map(h => ({ date: h.date, league: h.league, frozenAt: h.frozenAt,
+  const days = parseMeta('top3:history', []).map(h => ({ date: h.date, league: h.league, frozenAt: h.frozenAt, rule: h.rule || 1,
     plays: (h.plays || []).map(p => { const actual = store.scanPropActual(h.date, h.league, p.player, p.propType), dnp = store.scanPropNote(h.date, h.league, p.player, p.propType) === 'DNP'; return { ...p, actual, dnp, result: top3Result({ ...p, actual, dnp }) }; }) }));
   res.json({ days });
 });
